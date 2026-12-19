@@ -1,0 +1,253 @@
+name: verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      train:
+        description: "train a supernet on the runner's CPUs and keep the weights as an artifact"
+        type: choice
+        options: [none, mnist, fashion, cifar10, tinyimagenet]
+        default: none
+      epochs:
+        description: "epochs in floating point"
+        default: "8"
+      quantised:
+        description: "epochs with rounding"
+        default: "3"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: 1 · arithmetic, compiler, small networks on every engine
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Lint the Verilog
+        run: |
+          for top in cam_core cam_serial cam_stream; do
+            verilator --lint-only -Wall -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY --top-module $top rtl/*.v
+          done
+      - name: Tests
+        run: python -m pytest -q tests --ignore tests/test_docs.py
+
+  engines:
+    name: 2 · every word of every layer, random networks
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Multi-mode engine, all tasks and profiles, 8 and 4 bits
+        run: python sim/test_rtl.py
+      - name: One multiplier
+        run: python sim/test_rtl.py --serial
+      - name: One circuit per layer, three networks and foldings
+        run: python sim/test_stream.py
+      - name: HLS C++, native numbers and numbers that check their width
+        run: python sim/test_hls.py
+      - name: Is a single wrong bit seen?
+        run: python sim/test_negative.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-engines
+          path: results/*.json
+
+  simple:
+    name: 3 · simple datasets, MNIST and Fashion-MNIST
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-simple
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Test pictures
+        run: python -m camnet.data --test mnist fashion
+      - name: Accuracy of the integer networks, 10,000 pictures each
+        run: python experiments/accuracy.py mnist fashion mnist_stream fashion_stream
+      - name: The adaptive mode
+        run: python experiments/cascade.py mnist fashion
+      - name: Trained networks on the Verilog, every word
+        run: python sim/test_rtl.py --trained --images 2 --tasks mnist fashion
+      - name: 500 digits through the circuit with one stage per layer
+        run: python sim/test_stream.py --trained mnist 500
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-simple-datasets
+          path: results/*.json
+
+  processor:
+    name: 5 · the processor-only version, PC and ARM code
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-simple
+      - name: Install QEMU, the ARM compiler and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user g++-arm-linux-gnueabihf
+          pip install -r requirements.txt
+      - name: Plain loops, compiler and NEON against the reference
+        run: |
+          python -m camnet.data --test mnist
+          python sim/test_ps.py
+
+  board:
+    name: 6 · overlays, the board's programs and the notebooks, simulated
+    runs-on: ubuntu-24.04
+    needs: simple
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-all
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt nbconvert ipykernel
+      - name: The set-up of the board
+        run: python pynq/setup_board.py
+      - name: Driver, DMA and three accelerators, fast and slow memory
+        run: python sim/test_overlay.py
+      - name: The command line of the board
+        run: python pynq/run.py mnist fashion --images 50 --processor --simulate
+      - name: The four notebooks
+        env:
+          SMARTCAM_SIMULATE: "1"
+        run: jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=3000 --output-dir build/notebooks pynq/notebooks/1_first_steps.ipynb pynq/notebooks/2_simple_datasets.ipynb
+      - uses: actions/upload-artifact@v6
+        with:
+          name: board-simulated
+          path: |
+            results/overlay.json
+            build/notebooks/*.ipynb
+
+  bitstream:
+    name: 7 · the gates in ${{ matrix.file }}
+    runs-on: ubuntu-24.04
+    needs: simple
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [smartcam]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-all
+      - uses: actions/checkout@v5
+        with:
+          repository: openXC7/prjxray-db
+          ref: 8d6875ce04dbc9917aae791811e2fa4a72217ab4
+          path: prjxray-db
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Take the file apart and build it again
+        run: python overlay/bitstream.py same overlay/${{ matrix.file }}.bit --database prjxray-db
+      - name: Bits to gates, and the board's driver on the gates
+        run: |
+          python -m camnet.data --test mnist fashion
+          python sim/test_bitstream.py overlay/${{ matrix.file }}.bit --database prjxray-db
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bitstream-${{ matrix.file }}
+          path: |
+            overlay/${{ matrix.file }}.bit
+            overlay/${{ matrix.file }}.hwh
+            results/bitstream.json
+
+  synthesis:
+    name: 8 · Yosys synthesis for the Zynq-7020
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Yosys and NumPy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y yosys
+          pip install numpy
+      - name: Every block and the three accelerators
+        run: python syn/synth.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: synthesis
+          path: results/synthesis.json
+
+  train:
+    name: training on the runner
+    if: github.event_name == 'workflow_dispatch' && inputs.train != 'none'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install PyTorch and the Python packages
+        run: |
+          pip install -r requirements.txt
+          pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Supernet in floating point, then with rounding
+        run: python train/train.py ${{ inputs.train }} --epochs ${{ inputs.epochs }} --quantised ${{ inputs.quantised }} --threads $(nproc) --tag actions
+      - name: Integers and their accuracy
+        run: |
+          python train/export.py build/train/${{ inputs.train }}_actions.pt
+          python experiments/accuracy.py ${{ inputs.train }}_actions
+      - uses: actions/upload-artifact@v6
+        with:
+          name: trained-${{ inputs.train }}
+          path: |
+            weights/${{ inputs.train }}_actions.npz
+            results/*_actions.json
