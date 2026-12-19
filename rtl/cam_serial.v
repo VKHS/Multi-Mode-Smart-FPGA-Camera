@@ -164,7 +164,7 @@ module cam_serial #(parameter FA = 13, parameter WA = 11) (
     cam_bytes #(FA) u_map0 (.clk(clk), .we(hwe[0]), .wa(hwa), .wd(hwd[63:0]), .ra(reading ? rda : fa), .q(q0));
     cam_bytes #(FA) u_map1 (.clk(clk), .we(hwe[1]), .wa(hwa), .wd(hwd[127:64]), .ra(reading ? rda : fa), .q(q1));
     cam_bytes #(WA+4) u_point (.clk(clk), .we(lwe[0]), .wa({ldr[WA-1:0], ldb}), .wd(ld), .ra(pa), .q(pq));
-    cam_table #(10, 3) u_depth (.clk(clk), .we(lwe[1]), .wa(ldr[9:0]), .beat(ldb), .wd(ld), .ra(da), .q(dq));
+    cam_table #(10, 3, 1) u_depth (.clk(clk), .we(lwe[1]), .wa(ldr[9:0]), .beat(ldb), .wd(ld), .ra(da), .q(dq));
     assign fq = {q1, q0};
     reg  [7:0] t [0:255];                         // the pixel between the two steps
     reg  [7:0] tq;
@@ -196,8 +196,8 @@ module cam_serial #(parameter FA = 13, parameter WA = 11) (
     // ------------------------------------------------------------------ constants and the step to eight bits. Results are at least eight clocks apart.
     wire [383:0] kd, kp;
     reg  [8:0]   ra;
-    cam_table #(9, 6) u_cd (.clk(clk), .we(lwe[3]), .wa(ldr[8:0]), .beat(ldb), .wd(ld), .ra(ra), .q(kd));
-    cam_table #(9, 6) u_cp (.clk(clk), .we(lwe[2]), .wa(ldr[8:0]), .beat(ldb), .wd(ld), .ra(ra), .q(kp));
+    cam_table #(9, 6, 1) u_cd (.clk(clk), .we(lwe[3]), .wa(ldr[8:0]), .beat(ldb), .wd(ld), .ra(ra), .q(kd));
+    cam_table #(9, 6, 1) u_cp (.clk(clk), .we(lwe[2]), .wa(ldr[8:0]), .beat(ldb), .wd(ld), .ra(ra), .q(kp));
     reg  signed [31:0] hold;
     reg  [1:0]  kind, kind2;
     reg  [7:0]  num, num2;                        // of the result in the lane; the next one may be on its way already
