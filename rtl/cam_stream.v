@@ -1,0 +1,377 @@
+// One circuit per layer: every layer of one fixed network has its own multipliers, and all layers work at the same time on different lines of the
+// picture. Weights and activations have four bits, so a product is a few look-up tables and no DSP slice; the weights are constants in the logic.
+//
+//     pixels -> window 3 x 3 -> depthwise -> queue -> pointwise -> queue -> window 3 x 3 -> ... -> sums -> classes
+//
+// The modules of this file are the parts. cam_stream_net.v, written by camnet/streaming.py, sets their sizes and weights and connects them.
+// Every link is a queue with "valid" and "ready"; a word is one pixel with all its channels.
+
+// A queue in look-up tables.
+module st_queue #(parameter W = 8, parameter A = 2) (
+    input  wire         clk, rst,
+    input  wire [W-1:0] d, input wire dv, output wire dr,
+    output wire [W-1:0] q, output wire qv, input wire qr
+);
+    (* ram_style = "distributed" *) reg [W-1:0] mem [0:(1<<A)-1];
+    reg [A-1:0] wp, rp;
+    reg [A:0]   level;
+    assign dr = !level[A];
+    assign qv = level != 0;
+    assign q  = mem[rp];
+    always @(posedge clk) begin
+        if (dv && dr) mem[wp] <= d;
+        if (rst) begin
+            wp <= 0;   rp <= 0;   level <= 0;
+        end else begin
+            wp    <= wp + (dv && dr);
+            rp    <= rp + (qv && qr);
+            level <= level + (dv && dr) - (qv && qr);
+        end
+    end
+endmodule
+
+// One of N words, as a balanced tree of multiplexers. With constants at its input this is a ROM in look-up tables.
+module st_pick #(parameter W = 8, parameter N = 4) (input wire [W*N-1:0] all, input wire [9:0] k, output wire [W-1:0] y);
+    localparam H = (N + 1) / 2;
+    genvar i;
+    generate
+        if (N == 1) begin : leaf
+            assign y = all;
+        end else begin : node
+            wire [W*H-1:0] half;
+            for (i = 0; i < H; i = i + 1) begin : pair
+                if (2*i + 1 < N) begin : two
+                    assign half[W*i +: W] = k[0] ? all[W*(2*i + 1) +: W] : all[W*2*i +: W];
+                end else begin : one
+                    assign half[W*i +: W] = all[W*2*i +: W];
+                end
+            end
+            st_pick #(W, H) u_next (.all(half), .k({1'b0, k[9:1]}), .y(y));
+        end
+    endgenerate
+endmodule
+
+// Windows of 3 x 3 pixels with a border of zeros. The module walks over (N + 1) x (N + 1) positions: in the first N rows and columns it takes a pixel,
+// and from the second on it gives the window whose centre lies one row and one column back. Two lines are stored, nothing else.
+// With stride 2 the windows come in bursts, every second position of every second row. A queue of 2^Q windows lets the walk go on meanwhile.
+module st_window #(parameter N = 32, parameter W = 8, parameter S = 1, parameter C = 6, parameter Q = 0) (
+    input  wire           clk, rst,
+    input  wire [W-1:0]   d, input wire dv, output wire dr,
+    output wire [9*W-1:0] q, output wire qv, input wire qr          // position k = 3 row + column in bits W k ...
+);
+    reg  [C-1:0]   r, c;
+    (* ram_style = "distributed" *) reg [2*W-1:0] line [0:(1<<C)-1];  // the two pixels above, for every column
+    reg  [6*W-1:0] old;                                             // columns c - 2 and c - 1 of three rows
+    reg  [9*W-1:0] o;
+    reg            ov;
+    wire           or_;
+    wire           room = !ov || or_;
+    wire           need = r < N && c < N;
+    wire           step = room && (dv || !need);
+    assign dr = need && room;
+    wire [W-1:0]   z    = {W{1'b0}};
+    wire [W-1:0]   now  = need ? d : z;
+    wire [2*W-1:0] up   = c < N ? line[c] : {2*W{1'b0}};            // {row r - 2, row r - 1}
+    wire [W-1:0]   a0   = r > 1 ? up[W +: W] : z, a1 = r > 0 ? up[0 +: W] : z;
+    wire           give = r != 0 && c != 0 && (S == 1 || (r[0] && c[0]));
+    wire           near = c > 0, far = c > 1;
+    always @(posedge clk) begin
+        if (or_) ov <= 1'b0;
+        if (step) begin
+            if (c < N) line[c] <= {up[0 +: W], now};
+            old <= {now, old[5*W +: W], a1, old[3*W +: W], a0, old[W +: W]};
+            o   <= {now, near ? old[5*W +: W] : z, far ? old[4*W +: W] : z,
+                    a1,  near ? old[3*W +: W] : z, far ? old[2*W +: W] : z,
+                    a0,  near ? old[1*W +: W] : z, far ? old[0*W +: W] : z};
+            ov  <= give;
+            c   <= c == N ? 0 : c + 1'b1;
+            if (c == N) r <= r == N ? 0 : r + 1'b1;
+        end
+        if (rst) begin
+            r <= 0;   c <= 0;   ov <= 1'b0;
+        end
+    end
+    generate
+        if (Q == 0) begin : direct
+            assign {q, qv, or_} = {o, ov, qr};
+        end else begin : queued
+            st_queue #(9*W, Q) u_queue (.clk(clk), .rst(rst), .d(o), .dv(ov), .dr(or_), .q(q), .qv(qv), .qr(qr));
+        end
+    endgenerate
+endmodule
+
+// Sums of products, folded: F = channels of the result / P parts, G groups of I inputs per part. In every clock P sums of I products grow.
+//   pointwise: the input is one pixel of G I channels. depthwise: I = 9, G = 1, and every part sees its own P channels of the window.
+// Then offset, multiplication and shift (cam_lane.v) bring every sum back to AO bits.
+module st_layer #(
+    parameter DEPTHWISE = 0, parameter P = 4, parameter F = 4, parameter I = 8, parameter G = 1, parameter AI = 4, parameter AO = 4, parameter WB = 4, parameter SB = 20,
+    parameter SHARED = 0,                                          // depthwise: all channels read the same input (the first layer of a grey picture)
+    parameter XW = 32,                                             // bits of the input word
+    parameter QA = 4,                                              // the queue behind the lanes holds 2^QA pixels
+    parameter [F*G*P*I*WB-1:0] WEIGHTS = 0, parameter [F*P*48-1:0] CONSTANTS = 0
+) (
+    input  wire              clk, rst,
+    input  wire [XW-1:0]     x, input wire xv, output wire xr,
+    output wire [P*F*AO-1:0] y, output wire yv, input wire yr
+);
+    localparam FB = F > 1 ? $clog2(F) : 1, GB = G > 1 ? $clog2(G) : 1;
+    reg  [FB-1:0] f;
+    reg  [GB-1:0] g;
+    reg  [QA:0]   room;                                            // results that the queue behind the lanes can still take: more than the pipeline holds
+    wire          lastg = g == G - 1, lastf = f == F - 1;
+    wire          go    = xv && (f != 0 || g != 0 || room != 0);
+    wire          take  = yv && yr;
+    assign xr = go && lastg && lastf;
+    always @(posedge clk) begin
+        if (go) begin
+            g <= lastg ? 0 : g + 1'b1;
+            if (lastg) f <= lastf ? 0 : f + 1'b1;
+        end
+        room <= room - (go && f == 0 && g == 0) + take;
+        if (rst) begin
+            f <= 0;   g <= 0;   room <= 1 << QA;
+        end
+    end
+    // clock 1: operands. clock 2: products. clock 3: sum of the products. clock 4: running sum
+    localparam CW = XW / 9;                                        // depthwise: bits of one position of the window
+    wire [P*I*WB-1:0] w;
+    wire [P*I*AI-1:0] xs;
+    wire [P*48-1:0]   k;
+    reg  [P*I*WB-1:0] w1;
+    reg  [P*I*AI-1:0] x1;
+    reg  [P*48-1:0]   kr;
+    reg  [3:0]        v, first, last;
+    reg  [FB-1:0]     f1, f2, f3;
+    genvar q, n;
+    generate
+        st_pick #(P*I*WB, F*G) u_weights (.all(WEIGHTS), .k(f*G + g), .y(w));
+        st_pick #(P*48, F) u_constants (.all(CONSTANTS), .k(f3), .y(k));
+        if (DEPTHWISE) begin : window
+            for (n = 0; n < 9; n = n + 1) begin : position
+                wire [P*AI-1:0] c;
+                if (SHARED) assign c = {P{x[n*AI +: AI]}};
+                else st_pick #(P*AI, F) u_channels (.all(x[n*CW +: CW]), .k(f), .y(c));
+                for (q = 0; q < P; q = q + 1) assign xs[(q*9 + n)*AI +: AI] = c[q*AI +: AI];
+            end
+        end else begin : pixel
+            wire [I*AI-1:0] c;
+            st_pick #(I*AI, G) u_inputs (.all(x), .k(g), .y(c));
+            assign xs = {P{c}};
+        end
+    endgenerate
+    always @(posedge clk) begin
+        w1    <= w;
+        x1    <= xs;
+        kr    <= k;
+        v     <= rst ? 4'd0 : {v[2:0], go};
+        first <= {first[2:0], g == 0};
+        last  <= {last[2:0], lastg};
+        f1 <= f;   f2 <= f1;   f3 <= f2;
+    end
+    wire [P*8-1:0] b;
+    generate
+        for (q = 0; q < P; q = q + 1) begin : part
+            reg signed [AI+WB-1:0] m [0:I-1];
+            reg signed [SB-1:0]    t, s;
+            reg signed [SB-1:0]    c;
+            integer j;
+            always @(*) begin
+                c = 0;
+                for (j = 0; j < I; j = j + 1) c = c + m[j];
+            end
+            for (n = 0; n < I; n = n + 1) begin : product
+                wire signed [WB-1:0] wn = w1[(q*I + n)*WB +: WB];
+                wire signed [AI:0]   xn = {1'b0, x1[(q*I + n)*AI +: AI]};
+                (* use_dsp = "no" *) wire signed [AI+WB:0] mn = wn * xn;
+                always @(posedge clk) m[n] <= mn[AI+WB-1:0];
+            end
+            always @(posedge clk) begin
+                t <= c;
+                s <= t + (first[2] ? {SB{1'b0}} : s);
+            end
+            cam_lane u_lane (.clk(clk), .a({{(25-SB){s[SB-1]}}, s}), .b(kr[48*q +: 25]), .m(kr[48*q + 25 +: 17]), .s(kr[48*q + 42 +: 4]), .y(b[8*q +: 8]));
+        end
+    endgenerate
+    // the lanes answer after seven clocks; parts are collected into a pixel
+    reg  [7:0]         d;
+    reg  [P*F*AO-1:0]  z;
+    wire [P*AO-1:0]    now;
+    reg  [FB-1:0]      e;
+    reg                zv;
+    integer            h;
+    generate
+        for (q = 0; q < P; q = q + 1) begin : limit
+            assign now[q*AO +: AO] = AO < 8 && (b[8*q +: 8] >> AO) != 0 ? {AO{1'b1}} : b[8*q +: AO];
+        end
+    endgenerate
+    always @(posedge clk) begin
+        d  <= rst ? 8'd0 : {d[6:0], v[3] && last[3]};
+        zv <= 1'b0;
+        if (d[6]) begin
+            for (h = 0; h < F; h = h + 1) if (e == h) z[h*P*AO +: P*AO] <= now;
+            e  <= e == F - 1 ? 0 : e + 1'b1;
+            zv <= e == F - 1;
+        end
+        if (rst) begin
+            e  <= 0;
+            zv <= 1'b0;
+        end
+    end
+    wire never;
+    st_queue #(P*F*AO, QA) u_out (.clk(clk), .rst(rst), .d(z), .dv(zv), .dr(never), .q(y), .qv(yv), .qr(yr));
+endmodule
+
+// The end: sums of every channel over all pixels, then one product per clock for the classes. The weights have eight bits here.
+module st_classes #(parameter PIXELS = 64, parameter CH = 32, parameter K = 10, parameter A = 4, parameter [K*CH*8-1:0] WEIGHTS = 0, parameter [K*32-1:0] OFFSETS = 0) (
+    input  wire            clk, rst,
+    input  wire [CH*A-1:0] x, input wire xv, output wire xr,
+    output reg  [63:0]     edata, output reg evalid, input wire eready,     // sixteen sums, two per word, as from the multi-mode engine
+    output reg  [15:0]     best, output reg done
+);
+    localparam T = A + $clog2(PIXELS), CB = $clog2(CH);
+    reg  [CH*T-1:0]             total, hold;
+    reg  [$clog2(PIXELS)-1:0]   n;
+    reg                         busy;
+    reg  [3:0]                  k, k1, k2, k3, k4;
+    reg  [CB-1:0]               c;
+    wire                        endn = n == PIXELS - 1;
+    assign xr = !(endn && busy);
+    wire                        go   = busy && !(evalid && !eready);
+    integer i;
+    always @(posedge clk) begin
+        if (go) hold <= {hold[0 +: T], hold[CH*T-1 : T]};             // one channel per clock; after CH clocks all are back at their places
+        if (xv && xr)
+            for (i = 0; i < CH; i = i + 1) begin
+                total[T*i +: T] <= (n == 0 ? {T{1'b0}} : total[T*i +: T]) + x[A*i +: A];
+                if (endn) hold[T*i +: T] <= total[T*i +: T] + x[A*i +: A];
+            end
+    end
+    // channel after channel, class after class. clock 1: operands, 2: product, 3: sum, 4: plus offset, 5: out
+    reg  [3:0]           v, f, l;
+    reg  signed [7:0]    w;
+    wire [7:0]           wk;
+    wire [31:0]          ok;
+    reg  signed [T:0]    a;
+    reg  signed [T+8:0]  m;
+    reg  signed [31:0]   s, r, top;
+    st_pick #(8, K*CH) u_weights (.all(WEIGHTS), .k(k*CH + c), .y(wk));
+    st_pick #(32, K) u_offsets (.all(OFFSETS), .k(k3), .y(ok));
+    always @(posedge clk) begin
+        done <= 1'b0;
+        if (evalid && eready) evalid <= 1'b0;
+        if (go) begin
+            c <= c + 1'b1;                                            // CH is a power of two
+            if (&c) k <= k + 4'd1;
+            if (&c && k == 4'd15) busy <= 1'b0;
+        end
+        if (xv && xr) begin
+            n <= endn ? 0 : n + 1'b1;
+            if (endn) busy <= 1'b1;
+        end
+        v <= {v[2:0], go};
+        f <= {f[2:0], c == 0};
+        l <= {l[2:0], &c};
+        {k4, k3, k2, k1} <= {k3, k2, k1, k};
+        w <= k < K ? wk : 8'd0;
+        a <= {1'b0, hold[0 +: T]};
+        m <= w * a;
+        if (v[1]) s <= m + (f[1] ? 32'sd0 : s);
+        r <= s + (k3 < K ? $signed(ok) : -32'sd1073741824);
+        if (v[3] && l[3]) begin
+            edata <= {r, edata[63:32]};
+            if (k4[0]) evalid <= 1'b1;
+            if (k4 == 4'd0 || r > top) begin
+                top  <= r;
+                best <= {12'd0, k4};
+            end
+            done <= k4 == 4'd15;
+        end
+        if (rst) begin
+            n <= 0;   c <= 0;   k <= 4'd0;   busy <= 1'b0;   evalid <= 1'b0;   v <= 4'd0;   done <= 1'b0;
+        end
+    end
+endmodule
+
+// The same streams and commands as cam_core.v, so the driver does not change: pictures go into the circuit, tables and layer commands are skipped.
+module cam_stream (
+    input  wire        clk, rst,
+    input  wire [63:0] s_tdata,
+    input  wire        s_tvalid,
+    output wire        s_tready,
+    output reg  [63:0] m_tdata,
+    output reg         m_tvalid, m_tlast,
+    input  wire        m_tready,
+    output reg  [15:0] o_class,
+    output wire [3:0]  o_state
+);
+    localparam HEAD = 2'd0, SKIP = 2'd1, IMAGE = 2'd2, STOP = 2'd3;
+    reg  [1:0]  state;
+    reg  [23:0] count;
+    reg  [63:0] word;
+    reg  [3:0]  left;                             // pixels of the word that still wait
+    reg  [9:0]  flight;                           // pictures between the first pixel and the last class
+    reg         busy;
+    reg  [31:0] clocks;
+    wire        pr, evalid, done;
+    wire [63:0] edata;
+    wire [15:0] best;
+    wire        slot = !m_tvalid || m_tready;
+    wire        free = left == 4'd0 || (left == 4'd1 && pr);
+    wire        beat = s_tvalid && s_tready;
+    wire        picture = beat && state == HEAD && s_tdata[3:0] == 4'd2;
+    assign s_tready = !rst && (state == HEAD || state == SKIP || (state == IMAGE && free));
+    assign o_state  = {2'b00, flight != 0 || left != 0, state != HEAD || busy};
+    cam_stream_net u_net (.clk(clk), .rst(rst), .p(word[7:0]), .pv(left != 4'd0), .pr(pr), .edata(edata), .evalid(evalid), .eready(slot), .best(best), .done(done));
+    always @(posedge clk) begin
+        if (m_tready) m_tvalid <= 1'b0;
+        if (evalid && slot) begin
+            m_tdata  <= edata;
+            m_tvalid <= 1'b1;
+            m_tlast  <= 1'b0;
+        end
+        if (beat) busy <= 1'b1;
+        clocks <= busy ? clocks + 32'd1 : 32'd1;
+        flight <= flight + picture - done;
+        if (left != 4'd0 && pr) begin
+            word <= word >> 8;
+            left <= left - 4'd1;
+        end
+        case (state)
+            HEAD: if (beat) begin
+                count <= s_tdata[3:0] == 4'd1 ? s_tdata[55:32] : s_tdata[3:0] == 4'd2 ? {10'd0, s_tdata[47:34]} : 24'd3;
+                case (s_tdata[3:0])
+                    4'd1, 4'd3: state <= SKIP;    // tables and layers: this circuit has its own
+                    4'd2:       state <= IMAGE;   // grey, eight pixels per word
+                    4'd5:       state <= STOP;
+                    default:    state <= HEAD;
+                endcase
+            end
+            SKIP: if (beat) begin
+                count <= count - 24'd1;
+                if (count == 24'd1) state <= HEAD;
+            end
+            IMAGE: if (beat) begin
+                word  <= s_tdata;
+                left  <= 4'd8;
+                count <= count - 24'd1;
+                if (count == 24'd1) state <= HEAD;
+            end
+            STOP: if (flight == 10'd0 && !evalid && slot) begin
+                m_tdata  <= {16'd0, best, clocks};
+                m_tvalid <= 1'b1;
+                m_tlast  <= 1'b1;
+                o_class  <= best;
+                busy     <= 1'b0;
+                state    <= HEAD;
+            end
+        endcase
+        if (rst) begin
+            state    <= HEAD;
+            m_tvalid <= 1'b0;
+            left     <= 4'd0;
+            flight   <= 10'd0;
+            busy     <= 1'b0;
+            o_class  <= 16'd0;
+        end
+    end
+endmodule
