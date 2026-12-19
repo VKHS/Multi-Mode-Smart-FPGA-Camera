@@ -68,7 +68,8 @@ module cam_dma #(parameter LW = 23, parameter KIND = 8'd2) (
     wire [6:0]  level0;
     wire        pop0 = m_tvalid && m_tready;
     cam_fifo #(64, 6) u_f0 (.clk(clk), .rst(rst || clear), .we(rv), .wd(rw), .re(pop0), .rd(m_tdata), .valid(m_tvalid), .level(level0));
-    wire [4:0]  to_edge0 = 5'd16 - a0[3:0];
+    reg  [4:0]  to_edge0;                       // words up to the next multiple of 128 bytes
+    reg         few0, some0, warm0;             // less than 16 words left; any word left; the three registers are up to date
     reg         claim;
     always @(posedge clk) begin
         rready <= 1;                            // a request is made only when the FIFO has room for the answer
@@ -78,9 +79,13 @@ module cam_dma #(parameter LW = 23, parameter KIND = 8'd2) (
         claim <= 0;
         room   <= room + pop0 - (claim ? n0 : 5'd0);
         flying <= flying - rv + (claim ? n0 : 5'd0);
+        to_edge0 <= 5'd16 - a0[3:0];
+        few0     <= ask[LW-4:4] == 0;
+        some0    <= ask != 0;
+        warm0    <= act0;
         case (s0)
-            0: if (act0 && ask != 0 && run0 && !ask_reset) begin
-                n0 <= ask < to_edge0 ? ask[4:0] : to_edge0;
+            0: if (act0 && warm0 && some0 && run0 && !ask_reset) begin
+                n0 <= few0 && ask[3:0] < to_edge0 ? {1'b0, ask[3:0]} : to_edge0;
                 s0 <= 1;
             end
             1: if (ask_reset) s0 <= 0;
