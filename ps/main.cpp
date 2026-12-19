@@ -1,13 +1,31 @@
 // camps model.bin profile pictures.raw [--count N] [--threads T] [--version plain|compiler|neon] [--repeat R] [--sums file]
 // Classifies raw pictures (size x size x colours bytes each) and prints the best classes and the time per picture.
+//
+// camps prepare frame.raw height width channels size colours out.raw [repeat]
+// Cuts and scales one frame of a camera (frame.h).
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 #include "engine.h"
+#include "frame.h"
+
+static int prepare(char **a, int repeat) {
+    const int h = std::atoi(a[1]), w = std::atoi(a[2]), c = std::atoi(a[3]), size = std::atoi(a[4]), colours = std::atoi(a[5]);
+    std::vector<uint8_t> frame(size_t(h) * w * c), out(size_t(size) * size * colours);
+    FILE *f = std::fopen(a[0], "rb");
+    if (!f || std::fread(frame.data(), 1, frame.size(), f) != frame.size()) { std::puts("cannot read the frame"); return 2; }
+    std::fclose(f);
+    for (int r = 0; r < repeat; r++) cam::prepare_frame(frame.data(), h, w, c, long(w) * c, c, 1, size, colours, out.data());
+    f = std::fopen(a[6], "wb");
+    std::fwrite(out.data(), 1, out.size(), f);
+    std::fclose(f);
+    return 0;
+}
 
 int main(int argc, char **argv) {
+    if (argc >= 9 && !std::strcmp(argv[1], "prepare")) return prepare(argv + 2, argc > 9 ? std::atoi(argv[9]) : 1);
     if (argc < 4) {
         std::puts("usage: camps model.bin profile pictures.raw [--count N] [--threads T] [--version plain|compiler|neon] [--repeat R] [--sums file]");
         return 2;

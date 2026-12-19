@@ -225,6 +225,17 @@ def resize(x, size):
     return ((t + s * s // 2) // (s * s)).astype(np.uint8).transpose(0, 2, 3, 1)
 
 
+def prepare(frame, size, colours):
+    """A frame of the camera -> what the network reads: the middle square, grey or in colour, as an area average. ps/frame.h does the same faster."""
+    h, w, c = frame.shape
+    s = min(h, w)
+    x = frame[(h - s) // 2:(h - s) // 2 + s, (w - s) // 2:(w - s) // 2 + s]
+    if c > colours:
+        x = ((x.astype(np.uint16) * np.array([77, 150, 29], np.uint16)).sum(2, dtype=np.uint16) >> 8).astype(np.uint8)[..., None]
+    x = resize(x[None], size)[0]
+    return np.repeat(x, 3, 2) if c < colours else x
+
+
 if __name__ == "__main__":
     import argparse
 

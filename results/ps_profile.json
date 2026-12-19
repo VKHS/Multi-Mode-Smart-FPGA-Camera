@@ -704,24 +704,76 @@
    ]
   },
   "prepare 32 3": {
-   "instructions": 87963190,
+   "instructions": 194868007,
    "ms": [
-    135.328,
-    270.656
+    299.797,
+    599.594
    ]
   },
   "prepare 64 3": {
-   "instructions": 197516120,
+   "instructions": 410572911,
    "ms": [
-    303.871,
-    607.742
+    631.651,
+    1263.3
    ]
   },
   "prepare 32 1": {
-   "instructions": 17681389,
+   "instructions": 114497456,
    "ms": [
-    27.2021,
-    54.4043
+    176.15,
+    352.3
+   ]
+  }
+ },
+ "frame": {
+  "32 3": {
+   "pipeline": 1785190.0,
+   "stall_low": 490789.0,
+   "stall_high": 1978970.0,
+   "instructions": 2071909,
+   "ms": [
+    3.50151,
+    5.79102
+   ]
+  },
+  "64 3": {
+   "pipeline": 2786250.0,
+   "stall_low": 496509.0,
+   "stall_high": 2001870.0,
+   "instructions": 3863589,
+   "ms": [
+    5.05039,
+    7.36633
+   ]
+  },
+  "32 1": {
+   "pipeline": 943068.0,
+   "stall_low": 487864.0,
+   "stall_high": 1967030.0,
+   "instructions": 1087137,
+   "ms": [
+    2.20143,
+    4.47707
+   ]
+  },
+  "16 1": {
+   "pipeline": 825532.0,
+   "stall_low": 487822.0,
+   "stall_high": 1967000.0,
+   "instructions": 866513,
+   "ms": [
+    2.02054,
+    4.2962
+   ]
+  },
+  "square 240, 32 3": {
+   "pipeline": 703073.0,
+   "stall_low": 42663.7,
+   "stall_high": 183360.0,
+   "instructions": 978298,
+   "ms": [
+    1.14729,
+    1.36374
    ]
   }
  }

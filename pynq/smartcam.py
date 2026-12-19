@@ -20,6 +20,7 @@ From the metal up:
     SmartCamera   tasks, modes, preparation of the picture, names of the classes
 """
 import os
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -29,7 +30,8 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
-from camnet.data import CLASSES, resize
+from camnet import data, engine
+from camnet.data import CLASSES
 from camnet.integers import Network
 from camnet.nets import MODES
 from camnet.program import Program
@@ -228,6 +230,14 @@ class Answer:
         return f"{self.name} ({100 * self.confidence:.0f} %), mode {self.mode}, {where}"
 
 
+def scale(frame, size, colours):
+    """The middle square of a frame [h, w, 1 or 3] -> [size, size, colours]. In C++ (ps/frame.h), because a frame of the webcam has a million bytes."""
+    try:
+        return engine.prepare(frame, size, colours)
+    except (OSError, subprocess.CalledProcessError):                        # no compiler: the same numbers from NumPy, a hundred times slower
+        return data.prepare(frame, size, colours)
+
+
 class SmartCamera:
     """Tasks (datasets) and modes. All networks in `tasks` live in the chip at the same time, as far as they fit.
 
@@ -256,21 +266,8 @@ class SmartCamera:
         """Middle square, area average down to the input size of the mode, grey or colour as the task wants it."""
         x = np.asarray(picture, np.uint8)
         x = x[..., None] if x.ndim == 2 else x
-        h, w = x.shape[:2]
-        s = min(h, w)
-        x = x[(h - s) // 2:(h - s) // 2 + s, (w - s) // 2:(w - s) // 2 + s]
         colours = self.nets[self.task].colours
-        if x.shape[2] > colours:
-            x = ((77 * x[..., 0].astype(np.uint16) + 150 * x[..., 1] + 29 * x[..., 2]) >> 8).astype(np.uint8)[..., None]
-        elif x.shape[2] < colours:
-            x = np.repeat(x, 3, 2)
-        if s == self.size:
-            return x
-        if s > 2 * self.size:                                           # large frames: first a fast step with whole blocks
-            k = s // (2 * self.size)
-            n = s // k * k
-            x = x[:n, :n].reshape(n // k, k, n // k, k, -1).mean((1, 3)).astype(np.uint8)
-        return resize(x[None], self.size)[0]
+        return x if x.shape == (self.size, self.size, colours) else scale(x, self.size, colours)
 
     def __call__(self, picture):
         t = [time.perf_counter()]

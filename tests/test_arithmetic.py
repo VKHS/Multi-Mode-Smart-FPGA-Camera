@@ -70,3 +70,19 @@ def test_trained_networks_fit(name):
     assert net.check() < 1 << 24
     limit = 7 if name.endswith(("w4", "stream")) else 127
     assert max(int(np.abs(p.astype(int)).max()) for p in net.pw[1:]) <= limit
+
+
+def test_frame_to_picture():
+    """The C++ version of the preparation, for every kind of frame that a source can deliver."""
+    from camnet import data, engine
+
+    rng = np.random.default_rng(5)
+    for h, w, c in ((480, 640, 3), (97, 61, 3), (48, 48, 1), (32, 32, 3), (33, 50, 1), (20, 30, 3)):
+        f = rng.integers(0, 256, (h, w, c), np.uint8)
+        views = [f, f[:, :, ::-1], f[::-1], f[:, ::-1]] + ([np.asfortranarray(f)] if h < 100 else [])
+        for v in views:
+            for size in (16, 24, 32, 64):
+                for colours in (1, 3):
+                    assert (engine.prepare(v, size, colours) == data.prepare(v, size, colours)).all(), (h, w, c, size, colours)
+    white = np.full((720, 1280, 3), 255, np.uint8)
+    assert (engine.prepare(white, 32, 1) == 255).all() and (engine.prepare(white, 32, 3) == 255).all()

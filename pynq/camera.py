@@ -90,13 +90,11 @@ class Newest(threading.Thread):
 # ---------------------------------------------------------------------- one frame
 def like_the_dataset(frame, task):
     """Digits and clothes are bright on black in the datasets. A sheet of paper is the other way round: it is inverted and its contrast stretched."""
+    from smartcam import scale
+
     if task not in ("mnist", "fashion") or min(frame.shape[:2]) <= 64:
         return frame
-    h, w = frame.shape[:2]
-    s = min(h, w)
-    x = frame[(h - s) // 2:(h + s) // 2, (w - s) // 2:(w + s) // 2].astype(np.float32).mean(2)
-    k = max(1, s // 128)
-    x = x[:s // k * k, :s // k * k].reshape(s // k, k, s // k, k).mean((1, 3))
+    x = scale(frame, 128, 1)[..., 0].astype(np.float32)
     edge = np.concatenate([x[0], x[-1], x[:, 0], x[:, -1]])
     if np.median(edge) > 127:
         x, edge = 255 - x, 255 - edge

@@ -61,7 +61,18 @@ def main():
                     row.append(bad)
             print(f"{kind:8s} {net.task:13s} {name:9s} {'equal' if not any(row) else f'DIFFERENT {row}'} ({len(row)} runs)", flush=True)
     print(f"{total:,} sums compared on {' and '.join(programs)}, {wrong} differ")
-    return wrong != 0
+    pixels = different = 0
+    for (h, w, c), size, colours in (((480, 640, 3), 32, 3), ((480, 640, 3), 16, 1), ((240, 320, 1), 32, 1), ((97, 61, 3), 24, 3), ((120, 160, 1), 64, 3)):
+        frame = np.random.default_rng(h).integers(0, 256, (h, w, c), np.uint8)
+        want = data.prepare(frame, size, colours)
+        for program in programs.values():
+            with tempfile.TemporaryDirectory() as d:
+                frame.tofile(f"{d}/frame")
+                subprocess.run([*program, "prepare", f"{d}/frame", *map(str, (h, w, c, size, colours)), f"{d}/out"], check=True)
+                got = np.fromfile(f"{d}/out", np.uint8).reshape(want.shape)
+            pixels, different = pixels + got.size, different + int((got != want).sum())
+    print(f"frames of a camera, cut and scaled: {pixels:,} bytes compared, {different} differ")
+    return wrong + different != 0
 
 
 if __name__ == "__main__":

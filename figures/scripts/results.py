@@ -434,6 +434,49 @@ def bits():
     return save_plot(fig, "bits")
 
 
+def frame():
+    """Where the time of one webcam frame goes, with and without the logic."""
+    e = load("ps_profile")
+    one, part, two = e["frame"]["32 3"]["ms"], [15 * v for v in e["frame"]["square 240, 32 3"]["ms"]], e["two_core_speedup"]
+    period, limit = 1e3 / 30, 72
+    rows = []
+    for looks, cut, text in ((1, one, "one look"), (15, part, "15 looks")):
+        for mode in ("accurate", "fast"):
+            n = MODES["cifar10"][mode]
+            ps, pl = [looks * v / two for v in e["engine"][f"cifar10 {n} neon"]["ms"]], looks * ms("cifar10", n)
+            rows += [(f"{text}, {mode}", "processor alone", cut, ps, PS), ("", "with the logic", cut, [pl, pl], PL)]
+    fig, ax = plt.subplots(figsize=(11, 4.4))
+    for i, (name, how, cut, net, color) in enumerate(rows):
+        y = len(rows) - i - 0.28 * (i % 2 == 0) - 0.55 * (i // 4) + 0.55
+        a, b = sum(cut) / 2, sum(net) / 2
+        ax.barh(y, a, height=0.5, color="#b9b9b9", zorder=2)
+        ax.barh(y, min(b, limit - a), left=a, height=0.5, color=color, zorder=2)
+        lo, hi = cut[0] + net[0], cut[1] + net[1]
+        if hi < limit:
+            ax.plot([lo, hi], [y, y], color=INK, lw=1, zorder=3)
+            for v in (lo, hi):
+                ax.plot([v, v], [y - 0.1, y + 0.1], color=INK, lw=1, zorder=3)
+        f = lambda v: f"{v:.0f}" if v >= 10 else f"{v:.1f}"
+        ax.text(min(hi, limit) + 0.8, y, f"{f(lo)} to {f(hi)} ms" + (" →" if hi > limit else ""), va="center", fontsize=TICK, zorder=4)
+        ax.text(-0.6, y, how, va="center", ha="right", fontsize=TICK, color=SOFT)
+        if name:
+            ax.text(-13, y - 0.36, name, va="center", ha="right", fontsize=NOTE)
+    ax.axvline(period, color=ALERT, lw=1.2, ls=(0, (4, 3)), zorder=1)
+    ax.text(period, len(rows) + 1.0, "next frame of the webcam", fontsize=TICK, color=ALERT, ha="center", va="bottom")
+    ax.set_xlim(0, limit + 14)
+    ax.set_ylim(0.0, len(rows) + 0.95)
+    ax.set_yticks([])
+    ax.spines["left"].set_visible(False)
+    ax.grid(True, axis="x")
+    ax.set_xticks(range(0, 81, 10))
+    ax.set_xlabel("milliseconds per frame of 640 × 480 pixels, CIFAR-10 networks")
+    for k, (c, t) in enumerate((("#b9b9b9", "cut and scale, one core"), (PS, "network on two cores"), (PL, "network in the logic"))):
+        ax.plot([], [], "s", color=c, ms=9, label=t)
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.02))
+    fig.tight_layout()
+    return save_plot(fig, "frame")
+
+
 def resources():
     """How much of the chip each design takes."""
     b = load("overlay_build")
@@ -458,7 +501,7 @@ def resources():
     return save_plot(fig, "resources")
 
 
-FIGURES = [samples, maps, pareto, learning, bits, ps_ladder, pl_ladder, utilisation, sweep, cascade, calibration, switching, resources]
+FIGURES = [samples, maps, pareto, learning, bits, ps_ladder, pl_ladder, utilisation, sweep, cascade, calibration, switching, frame, resources]
 
 if __name__ == "__main__":
     names = sys.argv[1:]

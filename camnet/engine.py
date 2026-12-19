@@ -25,6 +25,22 @@ def library(folder=ROOT / "build" / "ps"):
     return lib
 
 
+def prepare(frame, size, colours):
+    """camnet.data.prepare in C++: a frame of the camera [h, w, 1 or 3] -> [size, size, colours]. Views with any step work, so OpenCV's order of colours
+    (frame[:, :, ::-1]) needs no copy."""
+    global _library
+    if _library is None:
+        _library = ctypes.CDLL(str(library()))
+    h, w, c = frame.shape
+    out = np.empty((size, size, colours), np.uint8)
+    step = lambda v: ctypes.c_long(int(v))
+    _library.cam_prepare(ctypes.c_void_p(frame.ctypes.data), h, w, c, *map(step, frame.strides), size, colours, ctypes.c_void_p(out.ctypes.data))
+    return out
+
+
+_library = None
+
+
 class Engine:
     def __init__(self, net, threads=2):
         self.net = net

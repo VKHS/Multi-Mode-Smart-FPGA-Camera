@@ -30,6 +30,10 @@ B = ROOT / "build" / "ps"
 QEMU = os.environ.get("QEMU_ARM", "qemu-arm")
 
 
+def disassembly():
+    return subprocess.run(["arm-linux-gnueabihf-objdump", "-d", "-C", "--no-show-raw-insn", str(B / "camps_arm")], check=True, capture_output=True, text=True).stdout
+
+
 def emulate(command, cache=1, extra=()):
     out = B / "profile.txt"
     subprocess.run([QEMU, "-cpu", "cortex-a9", *extra, "-plugin", f"{B}/libtbcount.so,out={out},cache={cache}", *map(str, command)], check=True, capture_output=True)
@@ -67,8 +71,22 @@ def python_version(*args):
     return instructions(emulate([root / "usr/bin/python3.12", ROOT / "ps/profile/python_versions.py", *args], 0, extra))
 
 
+def frame(size, colours, h=480, w=640):
+    """Cutting and scaling a webcam frame, or a square of it, in C++ (ps/frame.h), one core."""
+    np.random.default_rng(0).integers(0, 256, (h, w, 3), np.uint8).tofile(B / "frame.raw")
+    runs = [analyse(emulate([B / "camps_arm", "prepare", B / "frame.raw", h, w, 3, size, colours, B / "small.raw", r]), *CODE) for r in (2, 3)]
+    c = clocks(runs[1]) - clocks(runs[0])
+    return dict(pipeline=c[0], stall_low=c[1], stall_high=c[2], instructions=runs[1]["instructions"] - runs[0]["instructions"], ms=[1e3 * (c[0] + c[1]) / CLK, 1e3 * (c[0] + c[2]) / CLK])
+
+
+def frames():
+    out = {f"{s} {c}": frame(s, c) for s, c in ((32, 3), (64, 3), (32, 1), (16, 1))}
+    out["square 240, 32 3"] = frame(32, 3, 240, 240)                      # one of the 15 squares of `camera.py --grid 5x3`
+    return out
+
+
 def prepare():
-    """What it takes to cut a webcam frame and to scale it down, in NumPy."""
+    """The same in NumPy."""
     out = {}
     python_version("prepare", "32", "3", "1")                             # leaves the compiled modules behind
     for size, colours in ((32, 3), (64, 3), (32, 1)):
@@ -83,16 +101,21 @@ def rounded(o):
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["prepare"]:                                       # only this part, into the existing file
+    if sys.argv[1:2] == ["prepare"]:                                       # only this part, into the existing file
         path = ROOT / "results" / "ps_profile.json"
         res = json.loads(path.read_text())
-        res["python"].update(rounded(prepare()))
+        build(True)
+        (B / "dis.txt").write_text(disassembly())
+        CODE = read_disassembly(B / "dis.txt")
+        res["frame"] = rounded(frames())
+        print(json.dumps(res["frame"], indent=1))
+        if "ARM_ROOT" in os.environ and "--numpy" in sys.argv:
+            res["python"].update(rounded(prepare()))
         path.write_text(json.dumps(res, indent=1) + "\n")
         sys.exit()
     build(True)
-    dis = B / "dis.txt"
-    dis.write_text(subprocess.run(["arm-linux-gnueabihf-objdump", "-d", "-C", "--no-show-raw-insn", str(B / "camps_arm")], check=True, capture_output=True, text=True).stdout)
-    CODE = read_disassembly(dis)
+    (B / "dis.txt").write_text(disassembly())
+    CODE = read_disassembly(B / "dis.txt")
     res = dict(clock_hz=CLK, l2_ns=L2_NS, ddr_ns=DDR_NS, two_core_speedup=THREADS2, engine={}, python={})
     show = lambda k, r: print(f"{k:34s} {r['macs'] / 1e6:6.2f} M MAC, one core {r['ms'][0]:8.2f} to {r['ms'][1]:8.2f} ms, {r['macs'] / r['pipeline']:.2f} MAC per clock, {r.get('functions')}", flush=True)
     for task, names in (("cifar10", None), ("tinyimagenet", None), ("mnist", None)):
@@ -101,6 +124,7 @@ if __name__ == "__main__":
             for version in ("neon", "compiler", "plain") if task == "cifar10" and name.endswith("r32") else ("neon",):
                 r = res["engine"][f"{task} {name} {version}"] = engine(net, name, version)
                 show(f"{task} {name} {version}", r)
+    res["frame"] = frames()
     if "ARM_ROOT" in os.environ:
         python_version("loops", "32")                                    # leaves the compiled modules behind
         a, b = python_version("loops", "32"), python_version("loops", "1056")
