@@ -1,0 +1,296 @@
+"""The live camera: frames from a USB webcam, a class for every frame, and a web page with the picture, the probabilities and one button per mode.
+
+    python3 pynq/camera.py                               # webcam at the USB port of the board; open http://<board>:8080 in a browser
+    python3 pynq/camera.py --source cifar10              # no webcam: the test pictures of a dataset take its place
+    python3 pynq/camera.py --source film.mp4 --task cifar10 --mode auto
+    python3 pynq/camera.py --grid 5x3                    # 15 overlapping squares per frame in one transfer: where is the object?
+    python3 pynq/camera.py --source mnist --simulate     # without a board
+
+One thread reads the source and keeps the newest frame only, so the answer always belongs to the present. The main loop classifies it. The web server
+runs beside both; it can watch and switch, nothing else. Modes: eco, fast, balanced, accurate, and auto = fast, then accurate if the confidence is low.
+"""
+import argparse
+import io
+import json
+import os
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlparse
+
+import numpy as np
+
+sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
+
+
+# ---------------------------------------------------------------------- sources
+class Webcam:
+    """A camera number, a film or a stream address: everything that OpenCV opens."""
+
+    def __init__(self, source):
+        import cv2
+
+        self.cap = cv2.VideoCapture(int(source) if str(source).isdigit() else str(source))
+        if not self.cap.isOpened():
+            raise RuntimeError(f"OpenCV cannot open the source {source!r}")
+        if str(source).isdigit():
+            self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
+            self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+            self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+
+    def read(self):
+        good, frame = self.cap.read()
+        return frame[:, :, ::-1] if good else None
+
+
+class Dataset:
+    """The test pictures of a dataset as a camera with `rate` frames per second. label: the true class of the last frame."""
+
+    def __init__(self, task, rate=5.0):
+        from measure import test_set
+
+        self.d, self.k, self.pause, self.label = test_set(task), -1, 1 / rate, None
+
+    def read(self):
+        if self.k >= 0:
+            time.sleep(self.pause)
+        self.k = (self.k + 1) % len(self.d.x_test)
+        self.label = self.d.classes[self.d.y_test[self.k]]
+        x = self.d.x_test[self.k]
+        return x if x.shape[2] == 3 else np.repeat(x, 3, 2)
+
+
+class Newest(threading.Thread):
+    """Reads the source as fast as it delivers and keeps one frame."""
+
+    def __init__(self, source):
+        super().__init__(daemon=True)
+        self.source, self.frame, self.number, self.ended, self.new = source, None, 0, False, threading.Condition()
+        self.start()
+
+    def run(self):
+        while not self.ended:
+            f = self.source.read()
+            with self.new:
+                if f is None:
+                    self.ended = True
+                else:
+                    self.frame, self.number = f, self.number + 1
+                self.new.notify_all()
+
+    def after(self, number, seconds=5.0):
+        """Wait for a frame that is newer than `number`."""
+        with self.new:
+            self.new.wait_for(lambda: self.number > number or self.ended, seconds)
+            return (self.frame, self.number) if self.number > number else (None, number)
+
+
+# ---------------------------------------------------------------------- one frame
+def like_the_dataset(frame, task):
+    """Digits and clothes are bright on black in the datasets. A sheet of paper is the other way round: it is inverted and its contrast stretched."""
+    if task not in ("mnist", "fashion") or min(frame.shape[:2]) <= 64:
+        return frame
+    h, w = frame.shape[:2]
+    s = min(h, w)
+    x = frame[(h - s) // 2:(h + s) // 2, (w - s) // 2:(w + s) // 2].astype(np.float32).mean(2)
+    k = max(1, s // 128)
+    x = x[:s // k * k, :s // k * k].reshape(s // k, k, s // k, k).mean((1, 3))
+    edge = np.concatenate([x[0], x[-1], x[:, 0], x[:, -1]])
+    if np.median(edge) > 127:
+        x, edge = 255 - x, 255 - edge
+    low, high = np.percentile(edge, 90) + 12, np.percentile(x, 99.5)
+    return (np.clip((x - low) / max(20.0, high - low), 0, 1) * 255).astype(np.uint8)
+
+
+def squares(frame, columns, rows):
+    """Overlapping squares that cover the frame: [(x, y, side)]."""
+    h, w = frame.shape[:2]
+    s = int(min(h / (1 + (rows - 1) / 2), w / (1 + (columns - 1) / 2)))
+    at = lambda n, full: [round(i * (full - s) / max(1, n - 1)) for i in range(n)] if n > 1 else [(full - s) // 2]
+    return [(x, y, s) for y in at(rows, h) for x in at(columns, w)]
+
+
+class Loop:
+    """Source -> camera -> state for the page. `step` handles one frame; settings change between frames."""
+
+    def __init__(self, cam, source, task, mode, limit=0.8, grid=None):
+        self.cam, self.source, self.newest = cam, source, Newest(source)
+        self.task, self.mode, self.limit, self.grid = task, mode, limit, grid
+        self.number, self.frames, self.times, self.state, self.picture, self.ready = 0, 0, [], {}, None, threading.Condition()
+
+    def modes(self, task=None):
+        names = list(self.cam.modes[task or self.task])
+        return names + ["auto"] if {"fast", "accurate"} <= set(names) else names
+
+    def choose(self, task=None, mode=None):
+        """From the page. Unknown names change nothing."""
+        if task in self.cam.modes:
+            self.task = task
+            if self.mode not in self.modes():
+                self.mode = self.modes()[0]
+        if mode in self.modes():
+            self.mode = mode
+
+    def step(self):
+        frame, number = self.newest.after(self.number)
+        if frame is None:
+            return False
+        self.number = number
+        task, mode, label = self.task, self.mode, getattr(self.source, "label", None)
+        t, cam, box = time.perf_counter(), self.cam, None
+        cam.select(task, "fast" if mode == "auto" else mode)
+        if self.grid:
+            places = squares(frame, *self.grid)
+            p = cam.many([frame[y:y + s, x:x + s] for x, y, s in places])
+            k = int(p.max(1).argmax())
+            order = np.argsort(-p[k])[:5]
+            top, used, box = [(cam.names[task][i], float(p[k][i])) for i in order], mode, places[k]
+            logic = cam.logic.clocks / cam.logic.mhz / 1e3 if cam.logic.mhz else 0.0
+        else:
+            x = like_the_dataset(frame, task)
+            a = cam.adaptive(x, self.limit) if mode == "auto" else cam(x)
+            top, used, logic = a.top, a.mode, a.ms["logic"]
+        now = time.perf_counter()
+        self.times = [v for v in self.times if v > now - 2] + [now]
+        self.frames += 1
+        with self.ready:
+            self.picture = frame
+            self.state = dict(task=task, mode=mode, used=used, tasks=list(cam.modes), modes=self.modes(task), top=top, box=box, size=list(frame.shape[1::-1]), profile=cam.modes[task][used], label=label,
+                              logic_ms=round(logic, 3), frame_ms=round(1e3 * (now - t), 2), rate=round((len(self.times) - 1) / max(1e-9, now - self.times[0]), 1), frames=self.frames)
+            self.ready.notify_all()
+        return True
+
+    def run(self, frames=0):
+        try:
+            while self.step() and self.frames != frames:
+                pass
+        except KeyboardInterrupt:
+            pass
+        self.newest.ended = True
+
+
+# ---------------------------------------------------------------------- web page
+PAGE = """<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Smart camera</title><style>
+body{margin:0;font:15px system-ui,sans-serif;background:#11151c;color:#e8ecf2;display:flex;flex-wrap:wrap;gap:24px;padding:24px}
+#v{position:relative;width:min(640px,92vw)}#v img{width:100%;image-rendering:auto;border-radius:10px;display:block;background:#000}#b{position:absolute;border:3px solid #00b894;border-radius:6px;display:none}
+#p{flex:1;min-width:280px;max-width:520px}h1{font-size:30px;margin:0 0 4px}.r{display:flex;align-items:center;margin:5px 0}.r span:first-child{width:130px;overflow:hidden;white-space:nowrap}
+.m{height:14px;background:#00b894;border-radius:4px;margin-right:8px}button{font:inherit;color:inherit;background:#232a36;border:1px solid #3a4456;border-radius:8px;padding:8px 14px;margin:3px;cursor:pointer}
+button.on{background:#257de0;border-color:#257de0}small{color:#98a3b5}</style><div id=v><img src=/stream><div id=b></div></div><div id=p><h1 id=n>...</h1><small id=i></small><div id=t></div><p><small>mode</small><br><span id=m></span>
+<p><small>network</small><br><span id=k></span></div><script>
+const $=i=>document.getElementById(i),set=q=>fetch('/set?'+q,{method:'POST'});
+function buttons(e,list,on,key){if(e.dataset.s!=list+on){e.dataset.s=list+on;e.replaceChildren(...list.map(x=>{const b=document.createElement('button');b.textContent=x;b.className=x==on?'on':'';b.onclick=()=>set(key+'='+x);return b}))}}
+async function tick(){try{const s=await(await fetch('/state')).json();if(s.top){$('n').textContent=s.top[0][0]+'  '+Math.round(100*s.top[0][1])+' %';
+$('i').textContent=`${s.mode=='auto'?'auto: '+s.used:s.used} (${s.profile}) · ${s.logic_ms} ms in the logic · ${s.frame_ms} ms per frame · ${s.rate} frames/s`+(s.label?` · true class: ${s.label}`:'');
+$('t').replaceChildren(...s.top.map(([n,p])=>{const r=document.createElement('div');r.className='r';const a=document.createElement('span');a.textContent=n;const m=document.createElement('div');m.className='m';m.style.width=(2+240*p)+'px';
+const v=document.createElement('span');v.textContent=(100*p).toFixed(1)+' %';r.append(a,m,v);return r}));buttons($('m'),s.modes,s.mode,'mode');buttons($('k'),s.tasks,s.task,'task');
+const b=$('b');b.style.display=s.box?'block':'none';if(s.box){const[x,y,d]=s.box,[w,h]=s.size;b.style.left=100*x/w+'%';b.style.top=100*y/h+'%';b.style.width=100*d/w+'%';b.style.height=100*d/h+'%'}}}catch(e){}setTimeout(tick,120)}tick()</script>"""
+
+
+def jpeg(frame):
+    if max(frame.shape[:2]) < 200:                                     # small test pictures: enlarge, so that the page shows pixels and not a blur
+        frame = frame.repeat(8, 0).repeat(8, 1)
+    try:
+        import cv2
+
+        return cv2.imencode(".jpg", frame[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
+    except ImportError:
+        from PIL import Image
+
+        b = io.BytesIO()
+        Image.fromarray(np.ascontiguousarray(frame)).save(b, "JPEG", quality=80)
+        return b.getvalue()
+
+
+def serve(loop, port, host=""):
+    """The page, the pictures as multipart JPEG, the state as JSON, and the switch."""
+
+    class Handler(BaseHTTPRequestHandler):
+        def reply(self, kind, body, code=200):
+            self.send_response(code)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self):
+            path = urlparse(self.path).path
+            if path == "/":
+                self.reply("text/html; charset=utf-8", PAGE.encode())
+            elif path == "/state":
+                self.reply("application/json", json.dumps(loop.state).encode())
+            elif path == "/stream":
+                self.send_response(200)
+                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=frame")
+                self.end_headers()
+                seen = 0
+                try:
+                    while not loop.newest.ended:
+                        with loop.ready:
+                            loop.ready.wait_for(lambda: loop.frames > seen, 2)
+                            picture, seen = loop.picture, loop.frames
+                        if picture is not None:
+                            j = jpeg(picture)
+                            self.wfile.write(b"--frame\r\nContent-Type: image/jpeg\r\nContent-Length: " + str(len(j)).encode() + b"\r\n\r\n" + j + b"\r\n")
+                        time.sleep(0.04)                                 # 25 pictures per second are enough for the eye, and leave the processor alone
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            else:
+                self.reply("text/plain", b"not here", 404)
+
+        def do_POST(self):
+            u = urlparse(self.path)
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            if u.path == "/set":
+                loop.choose(q.get("task"), q.get("mode"))
+            self.reply("application/json", b"{}")
+
+        def log_message(self, *a):
+            pass
+
+    server = ThreadingHTTPServer((host, port), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--source", default="0", help="number of the webcam, a film, or a dataset")
+    ap.add_argument("--task", choices=["mnist", "fashion", "cifar10", "tinyimagenet"])
+    ap.add_argument("--mode", default="auto")
+    ap.add_argument("--limit", type=float, default=0.8, help="confidence below which the mode auto asks the accurate network")
+    ap.add_argument("--grid", help="columns x rows, such as 5x3")
+    ap.add_argument("--rate", type=float, default=5.0, help="frames per second of a dataset")
+    ap.add_argument("--frames", type=int, default=0, help="stop after so many frames")
+    ap.add_argument("--port", type=int, default=8080, help="0: no page, the answers are printed")
+    ap.add_argument("--host", default="", help="address to listen at; default: every network of the board, so anybody in them can watch")
+    ap.add_argument("--processor", action="store_true", help="without the logic")
+    ap.add_argument("--simulate", action="store_true")
+    a = ap.parse_args()
+    if a.simulate:
+        os.environ["SMARTCAM_SIMULATE"] = "1"
+    from camnet.integers import WEIGHTS
+    from camnet.nets import TASKS
+    from smartcam import SmartCamera, open_board
+
+    task = a.task or (a.source if a.source in TASKS else "cifar10")
+    tasks = [task] if task == "tinyimagenet" else [t for t in ("mnist", "fashion", "cifar10") if (WEIGHTS / f"{t}.npz").exists()]
+    cam = SmartCamera(None if a.processor else open_board(), tasks=tasks)
+    source = Dataset(a.source, a.rate) if a.source in TASKS else Webcam(a.source)
+    loop = Loop(cam, source, task, a.mode, a.limit, tuple(map(int, a.grid.split("x"))) if a.grid else None)
+    if a.port:
+        serve(loop, a.port, a.host)
+        print(f"open http://<address of the board>:{a.port}   (stop: Ctrl-C)")
+        loop.run(a.frames)
+    else:
+        while loop.step():
+            s = loop.state
+            print(f"{s['frames']:5d}  {s['top'][0][0]:14s} {100 * s['top'][0][1]:3.0f} %  {s['used']:9s} {s['logic_ms']:.3f} ms in the logic" + (f"   true class: {s['label']}" if s["label"] else ""), flush=True)
+            if loop.frames == a.frames:
+                break
+
+
+if __name__ == "__main__":
+    main()
