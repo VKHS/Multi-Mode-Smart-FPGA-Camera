@@ -55,7 +55,9 @@ def main():
     print(f"{cam.logic.kind}: {sum(r['sums'] for r in rows):,} sums, {bad} errors, {c['clocks']:,} clocks, {time.time() - t:.0f} s")
     file = ROOT / "results" / "bitstream.json"
     old = json.loads(file.read_text()) if file.exists() else {}
-    file.write_text(json.dumps({**old, name: dict(kind=cam.logic.kind, errors=int(bad), rows=rows, **{k: v for k, v in info.items()}, **c)}, indent=1) + "\n")
+    c["violations"] = c.pop("errors")
+    entry = dict(kind=cam.logic.kind, errors=int(bad), rows=rows, **info, **c)
+    file.write_text(json.dumps({**old, name: entry}, indent=1) + "\n")
     return bad != 0
 
 
