@@ -1,0 +1,153 @@
+# Multi-Mode Smart FPGA Camera: Configurable Quantized CNN for Real-Time Vision
+
+[![verification](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml)
+[![ORCID](https://img.shields.io/badge/ORCID-0000--0003--4870--2768-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-4870-2768)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Abdolvahab Khalili Sadaghiani** · ORCID [0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768) · Department of Electrical Engineering, Linköping University
+
+Image classification on the PYNQ-Z2, explained and built twice: first **entirely on the processor**, then **in programmable logic** with three different strategies. The result is a camera that is not tied to one network. It carries a family of MobileNet-style networks of different width and input size, and changes between
+"fast" and "accurate" from one picture to the next, without loading anything into the chip.
+
+* **One engine for all shapes**: 304 multiplications per clock on 176 DSP slices, depthwise and pointwise step at work at the same time, in Verilog and in HLS C++.
+* **One set of weights for all widths**: a supernet, trained with integer arithmetic in the loop; eight-bit weights, or four bits per section.
+* **Modes are data**: a picture brings its own program of seven or eight commands. A mode change costs zero clocks.
+* **Three strategies on the same chip with the same driver**: one multiplier, the multi-mode engine, and one circuit per layer with 92,000 pictures per second.
+* **Finished overlays**: [`.bit` and `.hwh` files](overlay/README.md), the [Python program of the processor side](pynq/README.md) with a live web page, and four notebooks.
+* **A chain of checks** from the training to the bits in the file: every version computes the same integers, and every integer is compared.
+
+<p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
+
+> **Status, 19 December 2026.** The simple datasets, the engine and its overlay are complete. The networks for CIFAR-10 and Tiny ImageNet are being trained on GitHub's processors, and two further overlays are being routed; their numbers, figures and notebooks follow.
+
+## Results at a glance
+
+<!-- table:glance -->
+| dataset | mode | accuracy | two ARM cores, NEON | logic, 100 MHz | pictures per second |
+|---|---|---:|---:|---:|---:|
+| MNIST, 10 classes | `fast` | 98.6 % | 0.29 to 0.30 ms | **0.03 ms** | 31,786 |
+|  | `accurate` | 99.5 % | 1.5 to 1.6 ms | **0.15 ms** | 6,857 |
+| Fashion-MNIST, 10 classes | `fast` | 88.6 % | 0.29 to 0.30 ms | **0.03 ms** | 31,786 |
+|  | `accurate` | 92.4 % | 1.5 to 1.6 ms | **0.15 ms** | 6,857 |
+<!-- end -->
+
+Accuracies are those of the integer networks on the complete test sets. Clocks come from the cycle-accurate simulation of the Verilog, processor times from a model of the Cortex-A9 that executes the real machine code. No board was available: the bitstreams have been [read back into gates and simulated](docs/12-verification.md#124-the-bits-themselves) with the driver, but
+not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doing so.
+
+<p align="center"><a href="docs/13-results.md"><img src="figures/results/pareto.png" width="100%"></a></p>
+
+## Step by step: from one digit to a live camera
+
+| step | input | question | run it |
+|---|---|---|---|
+| 1 | one digit, one layer | do registers, DMA and arithmetic work? | [`1_first_steps.ipynb`](pynq/notebooks/1_first_steps.ipynb) |
+| 2 | **MNIST**, **Fashion-MNIST** (simple) | does the logic give the same answers as the processor, and how much faster? | [`2_simple_datasets.ipynb`](pynq/notebooks/2_simple_datasets.ipynb), `pynq/run.py mnist fashion --processor` |
+| 3 | **CIFAR-10**, **Tiny ImageNet** (medium) | what does each mode cost and gain; does the adaptive mode pay? | [`3_medium_datasets.ipynb`](pynq/notebooks/3_medium_datasets.ipynb), `pynq/run.py cifar10 tinyimagenet` |
+| 4 | a webcam | the smart camera | [`4_live_camera.ipynb`](pynq/notebooks/4_live_camera.ipynb), `pynq/camera.py` |
+
+<p align="center"><a href="docs/01-task.md#13-from-simple-to-medium"><img src="figures/results/samples.png" width="100%"></a></p>
+
+On a PYNQ-Z2, in a terminal of its Jupyter page ([over ssh](docs/14-board.md#141-prepare-the-board-once) there is one step more):
+
+```bash
+cd /home/xilinx/jupyter_notebooks
+git clone https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera smartcam && cd smartcam
+python3 pynq/setup_board.py                     # once: compiles the processor engine, downloads the test pictures
+python3 pynq/run.py mnist fashion --processor   # loads overlay/smartcam.bit; all modes, with and without the logic
+python3 pynq/camera.py                          # live: open http://<address of the board>:8080
+```
+
+On a PC the same programs run on the simulated overlay:
+
+```bash
+pip install -r requirements.txt && sudo apt-get install -y g++ verilator
+python pynq/run.py mnist --images 100 --processor --simulate
+python pynq/camera.py --source fashion --simulate
+```
+
+## Contents
+
+| | chapter | question |
+|---|---|---|
+| 1 | [The task](docs/01-task.md) | what does a smart camera have to decide, and what is measured? |
+| 2 | [The PYNQ-Z2](docs/02-pynq-z2.md) | what does the chip offer, and which budgets follow? |
+| 3 | [Networks and profiles](docs/03-networks.md) | what do the networks compute, and what do width and resolution change? |
+| 4 | [Training](docs/04-training.md) | how does one set of weights serve twelve networks? |
+| 5 | [Integers](docs/05-integers.md) | which arithmetic do all versions share, and how do two products fit one DSP slice? |
+| 6 | [The network on the processor](docs/06-processor.md) | how fast are two Cortex-A9 cores, from a Python loop to NEON? |
+| 7 | [Strategies for the logic](docs/07-strategies.md) | what is each kind of parallelism worth? |
+| 8 | [The multi-mode engine](docs/08-engine.md) | how does one engine keep busy with every shape of network? |
+| 9 | [Modes at run time](docs/09-modes.md) | what does a mode change cost, and when should the camera change its mode? |
+| 10 | [One circuit per layer](docs/10-streaming.md) | what does the opposite design gain and lose? |
+| 11 | [The system](docs/11-system.md) | how do a webcam, Python, a DMA and the engine work together? |
+| 12 | [Verification](docs/12-verification.md) | how do we know that the bits in the file compute the network? |
+| 13 | [Results](docs/13-results.md) | accuracy, speed, resources, from MNIST to Tiny ImageNet |
+| 14 | [On the board](docs/14-board.md) | how do I run it? |
+| | [References](docs/references.md) | papers, manuals, datasets, tools |
+
+## A short tour
+
+### The network on the processor alone
+
+The reference that the logic has to beat is not a slow program. From a Python loop to NEON code in which no clock is wasted lies a factor of three thousand:
+
+<p align="center"><a href="docs/06-processor.md"><img src="figures/results/ps_ladder.png" width="100%"></a></p>
+<p align="center"><a href="docs/06-processor.md#65-the-inner-loop-clock-by-clock"><img src="figures/diagrams/neon.png" width="100%"></a></p>
+
+### Three strategies for the logic
+
+<p align="center"><a href="docs/07-strategies.md"><img src="figures/diagrams/strategies.png" width="100%"></a></p>
+
+What each kind of parallelism is worth, for a wide and for a narrow network:
+
+<p align="center"><a href="docs/07-strategies.md#72-which-loop-to-unroll"><img src="figures/results/pl_ladder.png" width="100%"></a></p>
+
+### One engine for every layer of every profile
+
+<p align="center"><a href="docs/08-engine.md"><img src="figures/diagrams/engine.png" width="100%"></a></p>
+
+Two products share one DSP slice, exactly:
+
+<p align="center"><a href="docs/05-integers.md#53-two-products-in-one-dsp-slice"><img src="figures/diagrams/dsp_packing.png" width="100%"></a></p>
+
+### Modes
+
+Changing the mode means sending other commands. The alternative, another circuit, costs milliseconds:
+
+<p align="center"><a href="docs/09-modes.md"><img src="figures/diagrams/modes.png" width="100%"></a></p>
+
+So the camera can decide within a frame: the fast network answers, and the accurate one is asked only when the fast one is not sure.
+
+<p align="center"><a href="docs/09-modes.md#94-the-adaptive-mode"><img src="figures/results/cascade.png" width="100%"></a></p>
+
+### On the chip
+
+<p align="center"><a href="docs/08-engine.md#88-to-100-mhz"><img src="figures/diagrams/floorplan.png" width="100%"></a></p>
+
+## The repository
+
+| folder | content |
+|---|---|
+| [`docs/`](docs/README.md) | the fourteen chapters |
+| `camnet/` | the networks, their integers, the compiler from a network to commands, the clock model, the generator of the streaming circuit |
+| [`train/`](train/README.md) | training of the supernets, with rounding in the loop |
+| [`ps/`](ps/README.md) | the processor-only engine in C++ and NEON |
+| [`rtl/`](rtl/README.md), [`hls/`](hls/README.md) | the accelerators in Verilog, the engine in HLS C++ |
+| [`overlay/`](overlay/README.md), [`vivado/`](vivado/README.md) | bitstreams, the circuit around the accelerators, two ways to build them |
+| [`pynq/`](pynq/README.md) | the program on the board: driver, live camera, notebooks |
+| [`sim/`](sim/README.md), `tb/`, `tests/` | every version against the reference |
+| [`experiments/`](experiments/README.md), `results/` | the scripts behind the numbers, and the numbers |
+| [`figures/`](figures/scripts) | the scripts that draw every figure |
+| [`data/`](data/README.md), `weights/` | datasets (downloaded), trained integer networks |
+
+## Run everything
+
+```bash
+scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about an hour on two cores
+```
+
+[GitHub Actions](.github/workflows/ci.yml) repeats the checks on every push, from the arithmetic through the simple and the medium datasets to the gates in the bitstreams, and keeps the results as artifacts.
+
+## License
+
+[MIT](LICENSE). The datasets belong to their owners, see [references](docs/references.md#datasets).
