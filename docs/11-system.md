@@ -55,7 +55,7 @@ The frame rate of the system is the rate of the webcam, 30 frames per second. Wh
 <p align="center"><img src="../figures/results/frame.png" width="100%"></p>
 
 For a single look per frame the network is not the problem, with or without the logic. The surprise is the grey part: cutting the middle square out of a frame and averaging it down to 32 × 32 pixels. Written in NumPy, as in the first version of the driver, this step takes 0.3 to 0.6 seconds on the Cortex-A9, a hundred times longer than the network.
-[`ps/frame.h`](../ps/frame.h) does it in C++ in 3.5 to 5.8 ms, with the same whole numbers, so the comparison with the reference stays exact. **An accelerator moves the bottleneck; it does not remove it.** The time that Python needs for registers and caches is not in the figure, because it was not simulated; it has to be measured on the board.
+[`ps/frame.h`](../ps/frame.h) does it in C++ in 3.5 to 5.8 ms, with the same whole numbers, so the comparison with the reference stays exact. With 15 looks per frame it is still the larger half, so the driver gives the squares to both cores. **An accelerator moves the bottleneck; it does not remove it.** The time that Python needs for registers and caches is not in the figure, because it was not simulated; it has to be measured on the board.
 
 The engine needs 0.02 to 0.8 ms of the 33 ms that a frame lasts. What is the rest good for?
 

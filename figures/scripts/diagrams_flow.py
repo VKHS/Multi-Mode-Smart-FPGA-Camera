@@ -192,7 +192,62 @@ def checks():
     return c.save("checks")
 
 
-FIGURES = [supernet, strategies, words, adaptive, checks]
+def tables():
+    """What the four tables of the engine hold when three networks with twelve modes live in the chip."""
+    from camnet.nets import MODES, Profile
+    from camnet.program import CONSTANT_ROWS, DW_ROWS, PI, PO, PW_ROWS, choose_guests
+
+    tasks = ["mnist", "fashion", "cifar10"]
+    up = lambda a, b: -(-a // b)
+    biggest = {t: Profile(t, 1.0, 32).layers() for t in tasks}
+    pw = {t: sum(up(l.outputs, PO) * up(l.inputs, PI) for l in ls) + up(10, PO) * up(ls[-1].outputs, PI) for t, ls in biggest.items()}
+    dw = {t: sum(3 * up(l.inputs, PI) for l in ls) for t, ls in biggest.items()}
+    wanted = []
+    for t in tasks:
+        for m, n in MODES[t].items():
+            w, r = n[1:].split("_r")
+            p = Profile(t, int(w) / 100, int(r))
+            ls = p.layers()
+            wanted.append((t, m, sum(l.outputs for l in ls) // 8 + 2, sum(l.inputs for l in ls) // 8, p.macs))
+    guests = choose_guests([(a, b, (a + b) / macs) for _, _, a, b, macs in wanted])
+    c = Canvas(11, 5.1)
+    c.text(0.3, 4.85, "The tables of the chip with three networks and twelve modes: weights once per network, constants once per mode", size=BASE + 1, ha="left")
+    left, width = 2.75, 7.95
+    shade = {"mnist": "#c5dbf7", "fashion": "#75abea", "cifar10": PW}
+    ink = {"mnist": INK, "fashion": INK, "cifar10": PAPER}
+
+    def bar(y, name, sub, rows, parts):
+        c.text(0.3, y + 0.3, name, size=NOTE, bold=True, ha="left")
+        c.text(0.3, y + 0.1, sub, color=SOFT, ha="left")
+        c.rect(left, y, width, 0.4, "#efefef")
+        x = left
+        for n, color, text, tcolor in parts:
+            w = width * n / rows
+            c.rect(x + 0.01, y, w - 0.02, 0.4, color)
+            if text:
+                c.text(x + w / 2, y + 0.2, text, color=tcolor)
+            x += w
+        used = sum(p[0] for p in parts)
+        c.text(left + width, y + 0.53, f"{used:,} of {rows:,} rows", color=SOFT, ha="right")
+
+    bar(3.75, "Pointwise weights", "128 × 8 bit per row", PW_ROWS, [(pw[t], shade[t], TITLES[t] if t == "cifar10" else {"mnist": "M", "fashion": "F"}[t], ink[t]) for t in tasks])
+    bar(2.85, "Depthwise weights", "24 × 8 bit per row", DW_ROWS, [(dw[t], shade[t], {"mnist": "M", "fashion": "F", "cifar10": "C"}[t], ink[t]) for t in tasks])
+    for k, (y, name) in enumerate(((1.95, "Pointwise constants"), (1.05, "Depthwise constants"))):
+        parts = [(row[2 + k], MODE[row[1]], "", PAPER) for i, row in enumerate(wanted) if i not in guests]
+        parts.append((max(wanted[i][2 + k] for i in guests), "#ffffff", "guest", INK))
+        bar(y, name, "8 × 48 bit per row", CONSTANT_ROWS, parts)
+        x = left + width * sum(p[0] for p in parts[:-1]) / CONSTANT_ROWS
+        c.rect(x + 0.01, y, width * parts[-1][0] / CONSTANT_ROWS - 0.02, 0.4, "none", ec=SOFT, lw=1, ls=(0, (3, 2)))
+    for i, m in enumerate(("eco", "fast", "balanced", "accurate")):
+        c.rect(left + 1.2 * i, 0.55, 0.14, 0.14, MODE[m])
+        c.text(left + 1.2 * i + 0.22, 0.62, m, ha="left")
+    c.text(left + 4.9, 0.62, "M, F, C: MNIST, Fashion-MNIST, CIFAR-10", ha="left", color=SOFT)
+    who = " and ".join(f"{TITLES[wanted[i][0]]} {wanted[i][1]}" for i in guests)
+    c.text(0.3, 0.22, f"Guests: the constants of {who} have no room of their own. They share one space and travel with every picture.", ha="left", color=SOFT)
+    return c.save("tables")
+
+
+FIGURES = [supernet, strategies, words, tables, adaptive, checks]
 
 if __name__ == "__main__":
     names = sys.argv[1:]

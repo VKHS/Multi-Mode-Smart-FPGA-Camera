@@ -35,7 +35,7 @@ The 4-bit network is *better* than the 8-bit profile of the same size. The reaso
 | `st_queue` | a small queue between the stations |
 | `st_classes` | sums per channel, one product per clock for the classes |
 
-The links use *valid* and *ready*. A station that is not ready stops the one before it, and the queues absorb short differences. Their size is not arbitrary: a layer with stride 2 produces its windows in bursts, in every second row. Without room for a burst the whole chain waited for it, and a picture took 1,917 clocks. With a queue
+The links use *valid* and *ready*. A station that is not ready stops the one before it, and the queues absorb short differences. Their size is not arbitrary: a layer with stride 2 produces its windows in bursts, in every second row. Without room for a burst the whole chain waited for it, and a picture took 1,860 clocks. With a queue
 of 16 windows it is 1,091, two above the limit.
 
 ## 10.4 Same driver, other chip

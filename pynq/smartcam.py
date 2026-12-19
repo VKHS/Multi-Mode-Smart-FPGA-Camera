@@ -23,6 +23,7 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -36,6 +37,7 @@ from camnet.integers import Network
 from camnet.nets import MODES
 from camnet.program import Program
 
+CORES = ThreadPoolExecutor(2)                                             # C++ called from Python runs on both cores at the same time
 KINDS = {1: "one multiplier", 2: "multi-mode engine", 3: "one circuit per layer"}
 
 
@@ -292,7 +294,7 @@ class SmartCamera:
 
     def many(self, pictures):
         """Several views of one frame in a single transfer -> probabilities [n, classes]."""
-        sums = self.logic.run_batch(self.task, self.profile, np.stack([self.prepare(p) for p in pictures]))
+        sums = self.logic.run_batch(self.task, self.profile, np.stack(list(CORES.map(self.prepare, pictures))))
         z = sums * self.nets[self.task].logit[self.profile]
         p = np.exp(z - z.max(1, keepdims=True))
         return p / p.sum(1, keepdims=True)

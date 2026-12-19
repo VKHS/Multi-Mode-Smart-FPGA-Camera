@@ -33,10 +33,10 @@ A pointwise layer is four loops: pixels, outputs, inputs, and the sum over the i
 
 **Two pixels** double the speed without a single additional multiplier, because two products that share a weight fit one slice ([Section 5.3](05-integers.md#53-two-products-in-one-dsp-slice)). This is the only step that is free in DSP slices.
 
-**Overlap.** Until here a layer is two commands: depthwise over the whole map, then pointwise over the whole map. While one unit works, the other rests. If the pointwise step starts as soon as the first pixels are ready, both work at the same time, and the time of a layer is the longer of the two instead of the sum: another 30 %. The
+**Overlap.** Until here a layer is two commands: depthwise over the whole map, then pointwise over the whole map. While one unit works, the other rests. If the pointwise step starts as soon as the first pixels are ready, both work at the same time, and the time of a layer is the longer of the two instead of the sum. That saves another 29 %. The
 intermediate map disappears as well: only a ring of 64 words lies between the two units.
 
-Together: 262 times faster than one multiplier, with 304 multipliers. The rest, a sixth, is lost at the edges: filling pipelines, incomplete groups, and layers in which the depthwise step sets the pace.
+Together: 262 times faster than one multiplier, with 304 multipliers. The rest, a seventh, is lost at the edges: filling pipelines, incomplete groups, and layers in which the depthwise step sets the pace.
 
 ## 7.3 Other sizes
 

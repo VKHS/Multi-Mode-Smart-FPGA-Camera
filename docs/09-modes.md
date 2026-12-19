@@ -25,6 +25,8 @@ written into any table.
 | constants (offset, multiplier, shift) | own ones for every profile, 48 bits per channel |
 | commands | own ones, 33 words per picture |
 
+<p align="center"><img src="../figures/diagrams/tables.png" width="100%"></p>
+
 The table of the weights is full: MNIST, Fashion-MNIST and CIFAR-10 together need exactly its 2,048 rows. The tables of the constants have 512 rows, and twelve modes would need 576. So the compiler lets two modes be *guests*: their constants travel with every picture, 776 and 1,520 words, which is 2 to 3 % of their time. It chooses the
 guests so that there are as few as possible. A camera with only one or two tasks has no guests.
 
