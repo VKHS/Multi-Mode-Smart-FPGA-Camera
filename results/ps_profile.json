@@ -1,0 +1,728 @@
+{
+ "clock_hz": 650000000.0,
+ "l2_ns": [
+  11.82,
+  50.8
+ ],
+ "ddr_ns": [
+  33.88,
+  136.6
+ ],
+ "two_core_speedup": 1.92,
+ "engine": {
+  "cifar10 w100_r32 neon": {
+   "macs": 21151744,
+   "pipeline": 8909500.0,
+   "stall_low": 1403750.0,
+   "stall_high": 6033050.0,
+   "instructions": 8524676,
+   "ms": [
+    15.8665,
+    22.9885
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 6178816,
+    "cam::rows": 2664914,
+    "cam::Engine::run_neon": 48685
+   }
+  },
+  "cifar10 w100_r32 compiler": {
+   "macs": 21151744,
+   "pipeline": 48233400.0,
+   "stall_low": 2989810.0,
+   "stall_high": 12849600.0,
+   "instructions": 58170524,
+   "ms": [
+    78.8049,
+    93.9738
+   ],
+   "functions": {
+    "cam::layer_compiler": 45901201,
+    ".divsi3_skip_div0_test": 1269350,
+    "__aeabi_idivmod": 589824
+   }
+  },
+  "cifar10 w100_r32 plain": {
+   "macs": 21151744,
+   "pipeline": 82401400.0,
+   "stall_low": 2989920.0,
+   "stall_high": 12850100.0,
+   "instructions": 143111125,
+   "ms": [
+    131.371,
+    146.541
+   ],
+   "functions": {
+    "cam::layer_plain": 80069240,
+    ".divsi3_skip_div0_test": 1269350,
+    "__aeabi_idivmod": 589824
+   }
+  },
+  "cifar10 w75_r32 neon": {
+   "macs": 12380160,
+   "pipeline": 5977640.0,
+   "stall_low": 640463.0,
+   "stall_high": 2752580.0,
+   "instructions": 5681863,
+   "ms": [
+    10.1817,
+    13.4311
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 3847680,
+    "cam::rows": 2074834,
+    "cam::Engine::run_neon": 40669
+   }
+  },
+  "cifar10 w75_r32 compiler": {
+   "macs": 12380160,
+   "pipeline": 33827900.0,
+   "stall_low": 1703670.0,
+   "stall_high": 7322050.0,
+   "instructions": 42551732,
+   "ms": [
+    54.6639,
+    63.3076
+   ],
+   "functions": {
+    "cam::layer_compiler": 31739578,
+    ".divsi3_skip_div0_test": 1011302,
+    "__aeabi_idivmod": 466944,
+    "__udivsi3": 373066
+   }
+  },
+  "cifar10 w75_r32 plain": {
+   "macs": 12380160,
+   "pipeline": 52238700.0,
+   "stall_low": 1705020.0,
+   "stall_high": 7327830.0,
+   "instructions": 91659420,
+   "ms": [
+    82.9903,
+    91.6408
+   ],
+   "functions": {
+    "cam::layer_plain": 50150201,
+    ".divsi3_skip_div0_test": 1011302,
+    "__aeabi_idivmod": 466944,
+    "__udivsi3": 373120
+   }
+  },
+  "cifar10 w50_r32 neon": {
+   "macs": 5967872,
+   "pipeline": 3439520.0,
+   "stall_low": 82085.2,
+   "stall_high": 352786.0,
+   "instructions": 3245509,
+   "ms": [
+    5.41785,
+    5.83432
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 1909760,
+    "cam::rows": 1484754,
+    "cam::Engine::run_neon": 32653
+   }
+  },
+  "cifar10 w50_r32 compiler": {
+   "macs": 5967872,
+   "pipeline": 20044100.0,
+   "stall_low": 505995.0,
+   "stall_high": 2174660.0,
+   "instructions": 26730329,
+   "ms": [
+    31.6156,
+    34.1828
+   ],
+   "functions": {
+    "cam::layer_compiler": 18626476,
+    ".divsi3_skip_div0_test": 753254,
+    "__aeabi_idivmod": 344064,
+    "__udivsi3": 133418,
+    "cam::Engine::run": 109791
+   }
+  },
+  "cifar10 w50_r32 plain": {
+   "macs": 5967872,
+   "pipeline": 28726500.0,
+   "stall_low": 505057.0,
+   "stall_high": 2170640.0,
+   "instructions": 51161642,
+   "ms": [
+    44.9717,
+    47.5341
+   ],
+   "functions": {
+    "cam::layer_plain": 27308995,
+    ".divsi3_skip_div0_test": 753254,
+    "__aeabi_idivmod": 344064
+   }
+  },
+  "cifar10 w25_r32 neon": {
+   "macs": 1914880,
+   "pipeline": 1622220.0,
+   "stall_low": 15442.8,
+   "stall_high": 66370.2,
+   "instructions": 1552466,
+   "ms": [
+    2.51948,
+    2.59783
+   ],
+   "functions": {
+    "cam::rows": 894674,
+    "cam::kernel_pointwise": 692736,
+    "cam::Engine::run_neon": 24637,
+    "memset": 8187
+   }
+  },
+  "cifar10 w25_r32 compiler": {
+   "macs": 1914880,
+   "pipeline": 9774670.0,
+   "stall_low": 22933.8,
+   "stall_high": 98564.7,
+   "instructions": 14580967,
+   "ms": [
+    15.0732,
+    15.1896
+   ],
+   "functions": {
+    "cam::layer_compiler": 8814284,
+    ".divsi3_skip_div0_test": 495206,
+    "__aeabi_idivmod": 221184,
+    "__udivsi3": 107275,
+    "cam::Engine::run": 79839,
+    "__aeabi_uidivmod": 49160
+   }
+  },
+  "cifar10 w25_r32 plain": {
+   "macs": 1914880,
+   "pipeline": 12505500.0,
+   "stall_low": 22949.1,
+   "stall_high": 98630.7,
+   "instructions": 22880646,
+   "ms": [
+    19.2745,
+    19.391
+   ],
+   "functions": {
+    "cam::layer_plain": 11545211,
+    ".divsi3_skip_div0_test": 495206,
+    "__aeabi_idivmod": 221184,
+    "__udivsi3": 107228,
+    "cam::Engine::run": 79839
+   }
+  },
+  "cifar10 w100_r24 neon": {
+   "macs": 11897856,
+   "pipeline": 5018480.0,
+   "stall_low": 798579.0,
+   "stall_high": 3432130.0,
+   "instructions": 4804817,
+   "ms": [
+    8.94932,
+    13.0009
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 3475584,
+    "cam::rows": 1499562,
+    "cam::Engine::run_neon": 30097
+   }
+  },
+  "cifar10 w75_r24 neon": {
+   "macs": 6963840,
+   "pipeline": 3368220.0,
+   "stall_low": 377881.0,
+   "stall_high": 1624060.0,
+   "instructions": 3204431,
+   "ms": [
+    5.76323,
+    7.68042
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 2164320,
+    "cam::rows": 1167642,
+    "cam::Engine::run_neon": 25001
+   }
+  },
+  "cifar10 w50_r24 neon": {
+   "macs": 3356928,
+   "pipeline": 1939510.0,
+   "stall_low": 42740.5,
+   "stall_high": 183690.0,
+   "instructions": 1832777,
+   "ms": [
+    3.04961,
+    3.26646
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 1074240,
+    "cam::rows": 835722,
+    "cam::Engine::run_neon": 19905
+   }
+  },
+  "cifar10 w25_r24 neon": {
+   "macs": 1077120,
+   "pipeline": 915716.0,
+   "stall_low": 7913.49,
+   "stall_high": 34010.6,
+   "instructions": 878218,
+   "ms": [
+    1.42097,
+    1.46112
+   ],
+   "functions": {
+    "cam::rows": 503802,
+    "cam::kernel_pointwise": 389664,
+    "cam::Engine::run_neon": 14809,
+    "memset": 6415
+   }
+  },
+  "cifar10 w100_r16 neon": {
+   "macs": 5287936,
+   "pipeline": 2237900.0,
+   "stall_low": 366425.0,
+   "stall_high": 1574820.0,
+   "instructions": 2145466,
+   "ms": [
+    4.00665,
+    5.86572
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 1544704,
+    "cam::rows": 667022,
+    "cam::Engine::run_neon": 16761
+   }
+  },
+  "cifar10 w75_r16 neon": {
+   "macs": 3095040,
+   "pipeline": 1503100.0,
+   "stall_low": 172737.0,
+   "stall_high": 742389.0,
+   "instructions": 1432538,
+   "ms": [
+    2.57821,
+    3.45459
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 961920,
+    "cam::rows": 519502,
+    "cam::Engine::run_neon": 13761
+   }
+  },
+  "cifar10 w50_r16 neon": {
+   "macs": 1491968,
+   "pipeline": 867125.0,
+   "stall_low": 23510.0,
+   "stall_high": 101041.0,
+   "instructions": 821961,
+   "ms": [
+    1.37021,
+    1.48949
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 477440,
+    "cam::rows": 371982,
+    "cam::Engine::run_neon": 32283,
+    "memset": 5903
+   }
+  },
+  "cifar10 w25_r16 neon": {
+   "macs": 478720,
+   "pipeline": 411110.0,
+   "stall_low": 4809.56,
+   "stall_high": 20670.5,
+   "instructions": 396737,
+   "ms": [
+    0.639876,
+    0.664277
+   ],
+   "functions": {
+    "cam::rows": 224462,
+    "cam::kernel_pointwise": 173184,
+    "cam::Engine::run_neon": 23283,
+    "memset": 4643
+   }
+  },
+  "tinyimagenet w100_r64 neon": {
+   "macs": 24264704,
+   "pipeline": 9060710.0,
+   "stall_low": 1431020.0,
+   "stall_high": 6150240.0,
+   "instructions": 8694877,
+   "ms": [
+    16.1411,
+    23.4015
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 6178816,
+    "cam::rows": 2664914,
+    "cam::Engine::run_neon": 198443
+   }
+  },
+  "tinyimagenet w75_r64 neon": {
+   "macs": 14714880,
+   "pipeline": 6104380.0,
+   "stall_low": 674890.0,
+   "stall_high": 2900540.0,
+   "instructions": 5835084,
+   "ms": [
+    10.4296,
+    13.8537
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 3847680,
+    "cam::rows": 2074834,
+    "cam::Engine::run_neon": 166107
+   }
+  },
+  "tinyimagenet w50_r64 neon": {
+   "macs": 7524352,
+   "pipeline": 3542200.0,
+   "stall_low": 114039.0,
+   "stall_high": 490116.0,
+   "instructions": 3382492,
+   "ms": [
+    5.62498,
+    6.20356
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 1909760,
+    "cam::rows": 1484754,
+    "cam::Engine::run_neon": 133771
+   }
+  },
+  "tinyimagenet w25_r64 neon": {
+   "macs": 2693120,
+   "pipeline": 1700220.0,
+   "stall_low": 41365.3,
+   "stall_high": 177780.0,
+   "instructions": 1672041,
+   "ms": [
+    2.67936,
+    2.88923
+   ],
+   "functions": {
+    "cam::rows": 894674,
+    "cam::kernel_pointwise": 692736,
+    "cam::Engine::run_neon": 101435,
+    "memset": 9355
+   }
+  },
+  "tinyimagenet w100_r48 neon": {
+   "macs": 13648896,
+   "pipeline": 5149220.0,
+   "stall_low": 821582.0,
+   "stall_high": 3530990.0,
+   "instructions": 4934185,
+   "ms": [
+    9.18585,
+    13.3542
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 3475584,
+    "cam::rows": 1499562,
+    "cam::Engine::run_neon": 159663
+   }
+  },
+  "tinyimagenet w75_r48 neon": {
+   "macs": 8277120,
+   "pipeline": 3474290.0,
+   "stall_low": 386294.0,
+   "stall_high": 1660210.0,
+   "instructions": 3316402,
+   "ms": [
+    5.93937,
+    7.89924
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 2164320,
+    "cam::rows": 1167642,
+    "cam::Engine::run_neon": 130247
+   }
+  },
+  "tinyimagenet w50_r48 neon": {
+   "macs": 4232448,
+   "pipeline": 2021500.0,
+   "stall_low": 58337.0,
+   "stall_high": 250721.0,
+   "instructions": 1928490,
+   "ms": [
+    3.19975,
+    3.49573
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 1074240,
+    "cam::rows": 835722,
+    "cam::Engine::run_neon": 100831
+   }
+  },
+  "tinyimagenet w25_r48 neon": {
+   "macs": 1514880,
+   "pipeline": 973820.0,
+   "stall_low": 20974.6,
+   "stall_high": 90144.6,
+   "instructions": 958030,
+   "ms": [
+    1.53045,
+    1.63687
+   ],
+   "functions": {
+    "cam::rows": 503802,
+    "cam::kernel_pointwise": 389664,
+    "cam::Engine::run_neon": 71415,
+    "memset": 7291
+   }
+  },
+  "tinyimagenet w100_r32 neon": {
+   "macs": 6066176,
+   "pipeline": 2353730.0,
+   "stall_low": 383843.0,
+   "stall_high": 1649680.0,
+   "instructions": 2245097,
+   "ms": [
+    4.21165,
+    6.15909
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 1544704,
+    "cam::rows": 667022,
+    "cam::Engine::run_neon": 131895
+   }
+  },
+  "tinyimagenet w75_r32 neon": {
+   "macs": 3678720,
+   "pipeline": 1594610.0,
+   "stall_low": 187312.0,
+   "stall_high": 805028.0,
+   "instructions": 1515456,
+   "ms": [
+    2.74142,
+    3.69175
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 961920,
+    "cam::rows": 519502,
+    "cam::Engine::run_neon": 104575
+   }
+  },
+  "tinyimagenet w50_r32 neon": {
+   "macs": 1881088,
+   "pipeline": 933803.0,
+   "stall_low": 34773.3,
+   "stall_high": 149449.0,
+   "instructions": 887174,
+   "ms": [
+    1.49012,
+    1.66654
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 477440,
+    "cam::rows": 371982,
+    "cam::Engine::run_neon": 77255,
+    "memset": 6487
+   }
+  },
+  "tinyimagenet w25_r32 neon": {
+   "macs": 673280,
+   "pipeline": 454000.0,
+   "stall_low": 13345.4,
+   "stall_high": 57355.7,
+   "instructions": 446245,
+   "ms": [
+    0.718993,
+    0.786701
+   ],
+   "functions": {
+    "cam::rows": 224462,
+    "cam::kernel_pointwise": 173184,
+    "cam::Engine::run_neon": 49935,
+    "memset": 5227
+   }
+  },
+  "mnist w100_r32 neon": {
+   "macs": 3035136,
+   "pipeline": 1808020.0,
+   "stall_low": 36048.6,
+   "stall_high": 154930.0,
+   "instructions": 1710588,
+   "ms": [
+    2.83702,
+    3.01992
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 1033728,
+    "cam::rows": 732284,
+    "cam::Engine::run_neon": 32611
+   }
+  },
+  "mnist w75_r32 neon": {
+   "macs": 1894400,
+   "pipeline": 1376900.0,
+   "stall_low": 18354.7,
+   "stall_high": 78884.8,
+   "instructions": 1303898,
+   "ms": [
+    2.14655,
+    2.23967
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 728704,
+    "cam::rows": 611004,
+    "cam::Engine::run_neon": 28603,
+    "memset": 7095
+   }
+  },
+  "mnist w50_r32 neon": {
+   "macs": 931840,
+   "pipeline": 827577.0,
+   "stall_low": 5531.27,
+   "stall_high": 23813.3,
+   "instructions": 801562,
+   "ms": [
+    1.28171,
+    1.30983
+   ],
+   "functions": {
+    "cam::rows": 425724,
+    "cam::kernel_pointwise": 369408,
+    "cam::Engine::run_neon": 24595,
+    "memset": 6465
+   }
+  },
+  "mnist w25_r32 neon": {
+   "macs": 397312,
+   "pipeline": 527691.0,
+   "stall_low": 1920.75,
+   "stall_high": 8255.0,
+   "instructions": 530217,
+   "ms": [
+    0.814787,
+    0.824532
+   ],
+   "functions": {
+    "cam::rows": 304444,
+    "cam::kernel_pointwise": 195456,
+    "cam::Engine::run_neon": 20611,
+    "memset": 5675
+   }
+  },
+  "mnist w100_r16 neon": {
+   "macs": 758784,
+   "pipeline": 458283.0,
+   "stall_low": 14282.7,
+   "stall_high": 61384.2,
+   "instructions": 436496,
+   "ms": [
+    0.727024,
+    0.799488
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 258432,
+    "cam::rows": 183688,
+    "cam::Engine::run_neon": 10719,
+    "memset": 4605
+   }
+  },
+  "mnist w75_r16 neon": {
+   "macs": 473600,
+   "pipeline": 349697.0,
+   "stall_low": 6238.6,
+   "stall_high": 26812.2,
+   "instructions": 333906,
+   "ms": [
+    0.547594,
+    0.579245
+   ],
+   "functions": {
+    "cam::kernel_pointwise": 182176,
+    "cam::rows": 153368,
+    "cam::Engine::run_neon": 9219,
+    "memset": 4095
+   }
+  },
+  "mnist w50_r16 neon": {
+   "macs": 232960,
+   "pipeline": 211675.0,
+   "stall_low": 1544.28,
+   "stall_high": 6637.02,
+   "instructions": 207617,
+   "ms": [
+    0.32803,
+    0.335865
+   ],
+   "functions": {
+    "cam::rows": 107048,
+    "cam::kernel_pointwise": 92352,
+    "cam::Engine::run_neon": 7719,
+    "memset": 3745
+   }
+  },
+  "mnist w25_r16 neon": {
+   "macs": 99328,
+   "pipeline": 135961.0,
+   "stall_low": 23.049,
+   "stall_high": 99.06,
+   "instructions": 138995,
+   "ms": [
+    0.209207,
+    0.209324
+   ],
+   "functions": {
+    "cam::rows": 76728,
+    "cam::kernel_pointwise": 48864,
+    "cam::Engine::run_neon": 6223,
+    "memset": 3315
+   }
+  }
+ },
+ "python": {
+  "loops": {
+   "instructions_per_mac": 726.752
+  },
+  "numpy w100_r32": {
+   "macs": 21151744,
+   "instructions": 226288869,
+   "ms": [
+    348.137,
+    696.273
+   ]
+  },
+  "numpy w50_r32": {
+   "macs": 5967872,
+   "instructions": 77443363,
+   "ms": [
+    119.144,
+    238.287
+   ]
+  },
+  "numpy w25_r32": {
+   "macs": 1914880,
+   "instructions": 33469579,
+   "ms": [
+    51.4917,
+    102.983
+   ]
+  },
+  "prepare 32 3": {
+   "instructions": 87963190,
+   "ms": [
+    135.328,
+    270.656
+   ]
+  },
+  "prepare 64 3": {
+   "instructions": 197516120,
+   "ms": [
+    303.871,
+    607.742
+   ]
+  },
+  "prepare 32 1": {
+   "instructions": 17681389,
+   "ms": [
+    27.2021,
+    54.4043
+   ]
+  }
+ }
+}

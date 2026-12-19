@@ -1,0 +1,362 @@
+[
+ {
+  "task": "mnist",
+  "profile": "w100_r32",
+  "bits": 8,
+  "words": 7700,
+  "different": 0,
+  "iterations": 21104,
+  "checked": false
+ },
+ {
+  "task": "mnist",
+  "profile": "w75_r32",
+  "bits": 8,
+  "words": 12584,
+  "different": 0,
+  "iterations": 15280,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w50_r32",
+  "bits": 8,
+  "words": 7720,
+  "different": 0,
+  "iterations": 9456,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w25_r32",
+  "bits": 8,
+  "words": 4904,
+  "different": 0,
+  "iterations": 5936,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w100_r16",
+  "bits": 8,
+  "words": 3880,
+  "different": 0,
+  "iterations": 5504,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w75_r16",
+  "bits": 8,
+  "words": 3176,
+  "different": 0,
+  "iterations": 4000,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w50_r16",
+  "bits": 8,
+  "words": 1960,
+  "different": 0,
+  "iterations": 2496,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w25_r16",
+  "bits": 8,
+  "words": 1256,
+  "different": 0,
+  "iterations": 1568,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w100_r32",
+  "bits": 4,
+  "words": 7700,
+  "different": 0,
+  "iterations": 21104,
+  "checked": false
+ },
+ {
+  "task": "mnist",
+  "profile": "w75_r32",
+  "bits": 4,
+  "words": 12584,
+  "different": 0,
+  "iterations": 15280,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w50_r32",
+  "bits": 4,
+  "words": 7720,
+  "different": 0,
+  "iterations": 9456,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w25_r32",
+  "bits": 4,
+  "words": 4904,
+  "different": 0,
+  "iterations": 5936,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w100_r16",
+  "bits": 4,
+  "words": 3880,
+  "different": 0,
+  "iterations": 5504,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w75_r16",
+  "bits": 4,
+  "words": 3176,
+  "different": 0,
+  "iterations": 4000,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w50_r16",
+  "bits": 4,
+  "words": 1960,
+  "different": 0,
+  "iterations": 2496,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w25_r16",
+  "bits": 4,
+  "words": 1256,
+  "different": 0,
+  "iterations": 1568,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w100_r32",
+  "bits": 8,
+  "words": 26644,
+  "different": 0,
+  "iterations": 114608,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w75_r32",
+  "bits": 8,
+  "words": 19988,
+  "different": 0,
+  "iterations": 74256,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w50_r32",
+  "bits": 8,
+  "words": 13332,
+  "different": 0,
+  "iterations": 41584,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "bits": 8,
+  "words": 13352,
+  "different": 0,
+  "iterations": 19664,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w100_r24",
+  "bits": 8,
+  "words": 14996,
+  "different": 0,
+  "iterations": 65032,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w75_r24",
+  "bits": 8,
+  "words": 11252,
+  "different": 0,
+  "iterations": 42208,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w50_r24",
+  "bits": 8,
+  "words": 7508,
+  "different": 0,
+  "iterations": 23704,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r24",
+  "bits": 8,
+  "words": 7528,
+  "different": 0,
+  "iterations": 11248,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w100_r16",
+  "bits": 8,
+  "words": 6676,
+  "different": 0,
+  "iterations": 29408,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w75_r16",
+  "bits": 8,
+  "words": 5012,
+  "different": 0,
+  "iterations": 19152,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w50_r16",
+  "bits": 8,
+  "words": 6696,
+  "different": 0,
+  "iterations": 10816,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "bits": 8,
+  "words": 3368,
+  "different": 0,
+  "iterations": 5168,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w100_r32",
+  "bits": 4,
+  "words": 26644,
+  "different": 0,
+  "iterations": 114608,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w75_r32",
+  "bits": 4,
+  "words": 19988,
+  "different": 0,
+  "iterations": 74256,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w50_r32",
+  "bits": 4,
+  "words": 13332,
+  "different": 0,
+  "iterations": 41584,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "bits": 4,
+  "words": 13352,
+  "different": 0,
+  "iterations": 19664,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w100_r24",
+  "bits": 4,
+  "words": 14996,
+  "different": 0,
+  "iterations": 65032,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w75_r24",
+  "bits": 4,
+  "words": 11252,
+  "different": 0,
+  "iterations": 42208,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w50_r24",
+  "bits": 4,
+  "words": 7508,
+  "different": 0,
+  "iterations": 23704,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r24",
+  "bits": 4,
+  "words": 7528,
+  "different": 0,
+  "iterations": 11248,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w100_r16",
+  "bits": 4,
+  "words": 6676,
+  "different": 0,
+  "iterations": 29408,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w75_r16",
+  "bits": 4,
+  "words": 5012,
+  "different": 0,
+  "iterations": 19152,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w50_r16",
+  "bits": 4,
+  "words": 6696,
+  "different": 0,
+  "iterations": 10816,
+  "checked": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "bits": 4,
+  "words": 3368,
+  "different": 0,
+  "iterations": 5168,
+  "checked": true
+ }
+]

@@ -1,0 +1,12 @@
+# experiments · the numbers of the chapters
+
+| script | result | chapter |
+|---|---|---|
+| `accuracy.py` | accuracy of every profile on the complete test sets, as integers | [13](../docs/13-results.md) |
+| `cascade.py` | the adaptive mode: accuracy and clocks for every limit; is the confidence right? | [9](../docs/09-modes.md#94-the-adaptive-mode) |
+| `design_space.py` | the ladder of strategies, engines of other sizes, clocks per layer | [7](../docs/07-strategies.md) |
+| `bits.py` | which section of a network needs its bits? | [5](../docs/05-integers.md#54-which-section-needs-its-bits) |
+| `reconfiguration.py` | the price of changing the circuit instead of the commands | [9](../docs/09-modes.md#93-the-alternative-reconfiguring-the-fpga) |
+| `ps_profile.py` | times on the Cortex-A9 | [6](../docs/06-processor.md) |
+
+Each writes a file in `results/`; `python scripts/tables.py` puts the numbers into the documents, `python figures/scripts/results.py` into the plots.

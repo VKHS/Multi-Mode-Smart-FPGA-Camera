@@ -1,0 +1,59 @@
+{
+ "multi": {
+  "mhz": 117.01,
+  "lut": 10376,
+  "lut_logic": 9058,
+  "lut_memory": 880,
+  "lut_shift": 438,
+  "ff": 10333,
+  "carry4": 856,
+  "dsp": 176,
+  "bram36": 114.0,
+  "lut_places": [
+   14896,
+   106400
+  ],
+  "ff_of": 106400,
+  "wires": 671521,
+  "rounds": 6,
+  "features": 508345,
+  "seconds": 441,
+  "parts": {
+   "DMA and registers": {
+    "lut_places": 1669,
+    "ff": 1289,
+    "carry4": 105,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "control": {
+    "lut_places": 1195,
+    "ff": 972,
+    "carry4": 39,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "feature memory": {
+    "lut_places": 0,
+    "ff": 0,
+    "carry4": 0,
+    "dsp": 0,
+    "bram36": 32.0
+   },
+   "front end": {
+    "lut_places": 3678,
+    "ff": 2770,
+    "carry4": 200,
+    "dsp": 32,
+    "bram36": 12.0
+   },
+   "back end": {
+    "lut_places": 8354,
+    "ff": 5302,
+    "carry4": 518,
+    "dsp": 144,
+    "bram36": 70.0
+   }
+  }
+ }
+}
