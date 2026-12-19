@@ -104,9 +104,11 @@ module cam_front #(parameter FA = 13) (
     // ------------------------------------------------------------------ the pixels that the next step needs again
     (* ram_style = "distributed" *) reg [191:0] past [0:127];
     reg [191:0] h;                                // the pair before (two pixels), and the second pixel of the one before that
+    reg         keep;                             // c4 is valid, and the layer has a depthwise step
     always @(posedge clk) begin
-        h <= past[c3[7:1]];
-        if (c4[13] && dw) past[c4[7:1]] <= {h[127:64], fw};
+        h    <= past[c3[7:1]];
+        keep <= c3[13] && dw;
+        if (keep) past[c4[7:1]] <= {h[127:64], fw};
     end
     wire [63:0] far = c4[8] ? 64'd0 : h[191:128];
 
