@@ -46,7 +46,6 @@ network, or a second task.
 
 ## 13.3 Resources
 
-<p align="center"><img src="../figures/results/resources.png" width="100%"></p>
 
 <!-- table:resources -->
 <!-- end -->
