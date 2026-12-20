@@ -1,0 +1,52 @@
+{
+ "smartcam_stream": {
+  "kind": "one circuit per layer",
+  "errors": 0,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "only",
+    "profile": "w25_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 2319,
+    "clocks_in_batch": 1396.5,
+    "answer": "7 (92 %), mode only, 0.02 ms in the logic",
+    "label": 7
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 262774,
+  "cells": {
+   "LUT": 21127,
+   "CARRY4": 1503,
+   "flip-flop": 14156,
+   "MUXF7/F8": 631,
+   "LUT as shift register": 53,
+   "LUT as memory": 1880,
+   "DSP48E1": 76,
+   "clock buffer": 7
+  },
+  "processor_inputs": {
+   "constant 0": 1553,
+   "open": 21,
+   "signal": 200,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 14879,
+  "read": 1604,
+  "written": 61,
+  "violations": 0
+ }
+}
