@@ -64,7 +64,7 @@ def model_of(bitfile):
 
 
 class Board:
-    simulated, mhz = True, 100
+    simulated, mhz, patience = True, 100, 600.0                          # the gates of a bitstream need seconds for a picture
 
     def __init__(self, bitfile="smartcam.bit", megabytes=32, exe=None, **options):
         file = ROOT / "build" / f"dram_{os.getpid()}_{id(self):x}.bin"

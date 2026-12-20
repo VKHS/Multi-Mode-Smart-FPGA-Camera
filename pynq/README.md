@@ -14,7 +14,7 @@ from smartcam import SmartCamera, open_board
 
 cam = SmartCamera(open_board())                # loads overlay/smartcam.bit, three networks with four modes each
 cam.select("cifar10", "fast")
-print(cam(picture))                            # truck (91 %), mode fast, 0.14 ms in the logic
+print(cam(picture))                            # truck (91 %), mode fast, 0.17 ms in the logic
 print(cam.adaptive(picture))                   # asks the accurate network when the fast one is not sure
 ```
 

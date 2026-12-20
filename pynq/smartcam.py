@@ -52,8 +52,8 @@ def open_board(bitfile="overlay/smartcam.bit", **options):
 
 
 class Board:
-    """The overlay in the chip. `mhz` is the clock of the logic; the .hwh asks for 100."""
-    simulated = False
+    """The overlay in the chip. `mhz` is the clock of the logic; the .hwh asks for 100. `patience`: seconds after which a transfer counts as lost."""
+    simulated, patience = False, 5.0
 
     def __init__(self, bitfile="overlay/smartcam.bit", mhz=None):
         try:
@@ -78,8 +78,8 @@ class Channel:
     """One direction of the DMA. Registers of AMD's AXI DMA in direct mode (PG021); overlay/rtl/cam_dma.v has the same ones."""
     CONTROL, STATUS, ADDRESS, LENGTH = 0x00, 0x04, 0x18, 0x28
 
-    def __init__(self, mmio, base):
-        self.mmio, self.base = mmio, base
+    def __init__(self, mmio, base, patience=5.0):
+        self.mmio, self.base, self.patience = mmio, base, patience
 
     def run(self):
         self.mmio.write(self.base + self.CONTROL, 1)
@@ -88,8 +88,8 @@ class Channel:
         self.mmio.write(self.base + self.ADDRESS, buffer.physical_address)
         self.mmio.write(self.base + self.LENGTH, 8 * words)                # this write starts the transfer
 
-    def wait(self, seconds=5.0):
-        end = time.monotonic() + seconds
+    def wait(self, seconds=None):
+        end = time.monotonic() + (seconds or self.patience)
         while True:
             s = self.mmio.read(self.base + self.STATUS)
             if s & 2:                                                    # idle: complete
@@ -114,7 +114,7 @@ class Accelerator:
         if ident and ident >> 8 != 0x43414D:
             raise RuntimeError(f"no camera accelerator at the registers (identification {ident:#x})")
         self.kind = KINDS.get(ident & 255, "unknown, behind AMD's DMA")      # AMD's DMA has no such register and answers 0
-        self.send, self.receive = Channel(self.mmio, 0x00), Channel(self.mmio, 0x30)
+        self.send, self.receive = (Channel(self.mmio, base, board.patience) for base in (0x00, 0x30))
         self.program = Program(nets, modes)
         self.reset()
         self.answer = self._buffer(max(self.program.answer_words(n.task) for n in nets))
