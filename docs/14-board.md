@@ -10,7 +10,7 @@ The repository contains everything that the PYNQ-Z2 needs: bitstreams, their har
 | 4 | a webcam | the smart camera | [`4_live_camera.ipynb`](../pynq/notebooks/4_live_camera.ipynb), [`camera.py`](../pynq/camera.py) |
 
 **What has been tried.** No board was available. The bitstreams have been read back into gates and simulated with the driver ([Section 12.4](12-verification.md#124-the-bits-themselves)). The notebooks have been executed on the simulated overlay, which gives the same words in the same clocks; the outputs that you see in them come from there. The processor
-engine ran as ARM code in QEMU.
+engine ran as ARM code in QEMU. The programs of the board also ran with Python 3.8 and NumPy 1.19, so an older image is fine.
 
 ## 14.1 Prepare the board, once
 
