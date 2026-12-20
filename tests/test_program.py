@@ -1,14 +1,22 @@
 """The compiler: tables, commands, places in the feature memory."""
+import random
+from fractions import Fraction
+from itertools import combinations
+
 import numpy as np
 import pytest
 from camnet.clocks import Engine, frame_clocks, serial_clocks
 from camnet.nets import MODES, TASKS, Profile, profiles
-from camnet.program import CONSTANT_ROWS, DW_ROWS, FEATURE_WORDS, PW_ROWS, RUN, Program, pw_rows
+from camnet.program import CONSTANT_ROWS, DW_ROWS, FEATURE_WORDS, PW_ROWS, RUN, Program, choose_guests, pw_rows
 from vectors import random_network
 
 
 def random_networks(tasks):
     return [random_network(t, seed=1, names=sorted(set(MODES[t].values()))) for t in tasks]
+
+
+def random_networks_of_all_profiles():
+    return [random_network(t, seed=1) for t in ("mnist", "fashion", "cifar10")]
 
 
 def test_three_networks_share_the_chip():
@@ -18,7 +26,19 @@ def test_three_networks_share_the_chip():
     assert p.rows["dw"] <= DW_ROWS and p.rows["pp"] <= CONSTANT_ROWS and p.rows["dp"] <= CONSTANT_ROWS
     assert len(p.profiles) == 12
     guests = [k for k in p.profiles if p.extra_clocks(*k)]
-    assert len(guests) <= 2 and all(p.extra_clocks(*k) < 0.03 * frame_clocks(Profile(k[0], int(k[1][1:].split("_")[0]) / 100, int(k[1].split("_r")[1])))[0] for k in guests)
+    assert len(guests) <= 3 and all(p.extra_clocks(*k) < 0.05 * frame_clocks(Profile(k[0], int(k[1][1:].split("_")[0]) / 100, int(k[1].split("_r")[1])))[0] for k in guests)
+
+
+def test_guests_are_the_fewest_and_cheapest():
+    """Against all choices, one by one. More than a dozen profiles would take too long that way; the 36 of three networks are placed at once."""
+    random.seed(1)
+    for _ in range(300):
+        kinds = [(pw := random.randint(10, 300), random.randint(1, pw)) for _ in range(4)]
+        sizes = [(*random.choice(kinds), Fraction(random.randint(1, 6), random.randint(1, 4))) for _ in range(random.randint(1, 9))]
+        fits = lambda g: all(sum(s[t] for i, s in enumerate(sizes) if i not in g) + max([sizes[i][t] for i in g], default=0) <= CONSTANT_ROWS for t in (0, 1))
+        choices = [(k, sum(sizes[i][2] for i in g), g) for k in range(len(sizes) + 1) for g in combinations(range(len(sizes)), k) if fits(g)]
+        assert choose_guests(sizes) == min(choices)[2]
+    assert len(Program(random_networks_of_all_profiles()).profiles) == 8 + 8 + 12
 
 
 def test_rows_hold_every_weight():

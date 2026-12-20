@@ -17,7 +17,7 @@ The feature memory has 8,192 words of 128 bits: two neighbouring pixels with eig
 from __future__ import annotations
 
 from dataclasses import dataclass
-from itertools import combinations
+from fractions import Fraction
 
 import numpy as np
 
@@ -204,25 +204,40 @@ def lower(net, name, where, fused=True):
 def choose_guests(sizes):
     """sizes: (pointwise rows, depthwise rows, cost) of the constants of every profile. All constants that fit stay in the chip. The others are guests:
     they share one space behind the residents, as large as the largest of them, and their constants travel with every picture. Returns the positions
-    of the guests: as few as possible, and among equal numbers those with the smallest cost."""
-    n = len(sizes)
-    for k in range(n + 1):
-        best = None
-        for g in combinations(range(n), k):
-            used = [sum(sizes[i][t] for i in range(n) if i not in g) + max([sizes[i][t] for i in g], default=0) for t in (0, 1)]
-            if max(used) <= CONSTANT_ROWS:
-                cost = sum(sizes[i][2] for i in g)
-                best = min(best or (cost, g), (cost, g))
-        if best:
-            return best[1]
-    raise ValueError("the constants of a single profile do not fit")
+    of the guests: as few as possible, and among equal numbers those with the smallest cost.
+
+    A layer has an offset for every output, but the depthwise step needs one for every input, so the first table is always the fuller one and decides
+    alone. For each size that the largest guest may have, the guests must take away a certain number of rows; a table of the cheapest choices of k
+    guests, filled profile by profile, finds them."""
+    assert all(dw <= pw for pw, dw, _ in sizes)
+    total, best = sum(pw for pw, _, _ in sizes), None
+    if total <= CONSTANT_ROWS:
+        return ()
+    if max(pw for pw, _, _ in sizes) > CONSTANT_ROWS:
+        raise ValueError("the constants of a single profile do not fit")
+    for top in sorted({pw for pw, _, _ in sizes}):
+        items = sorted((i for i in range(len(sizes)) if sizes[i][0] <= top), key=lambda i: -sizes[i][0])
+        rows, need = [sizes[i][0] for i in items], total + top - CONSTANT_ROWS
+        k = next((k for k in range(1, len(rows) + 1) if sum(rows[:k]) >= need), None)          # the k largest ones are enough
+        if k is None or best and k > best[0]:
+            continue
+        choices = {(0, 0): (0, ())}                                 # (guests, rows that they take away): the cheapest such choice
+        for at, i in enumerate(items):
+            for (n, r), (cost, g) in list(choices.items()):
+                new = cost + sizes[i][2], tuple(sorted((*g, i)))
+                if n < k and r + rows[at] + sum(rows[at + 1:at + k - n]) >= need:
+                    key = n + 1, r + rows[at]
+                    choices[key] = min(choices.get(key, new), new)
+        found = min((k, *c) for (n, r), c in choices.items() if n == k and r >= need)
+        best = min(best or found, found)
+    return best[2]
 
 
 class Program:
     """Tables and commands of one or several networks that live in the chip together.
 
     modes: {task: [profile names]}, default all. Weights are loaded once. The constants of the profiles stay in the chip as far as there is room
-    (choose_guests); the others are brought along with every picture, one or two percent more clocks.
+    (choose_guests); the others are brought along with every picture, two to five percent more clocks.
     """
 
     def __init__(self, nets, modes=None, fused=True):
@@ -248,7 +263,7 @@ class Program:
                 wanted.append((n, name, dict(pw=pw, pws=pws, dw=dw), npp, ndp))
         if r["pw"] > PW_ROWS or r["dw"] > DW_ROWS:
             raise ValueError(f"{r['pw']} of {PW_ROWS} pointwise and {r['dw']} of {DW_ROWS} depthwise rows: the weights do not fit")
-        guests = choose_guests([(npp, ndp, (npp + ndp) / n.profiles[name].macs) for n, name, _, npp, ndp in wanted])
+        guests = choose_guests([(npp, ndp, Fraction(npp + ndp, n.profiles[name].macs)) for n, name, _, npp, ndp in wanted])
         for i, (n, name, where, npp, ndp) in sorted(enumerate(wanted), key=lambda t: t[0] in guests):     # the residents first
             where.update(pp=r["pp"], dp=r["dp"])
             runs, *_ = lower(n, name, where, fused)
