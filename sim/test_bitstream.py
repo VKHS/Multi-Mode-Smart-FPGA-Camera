@@ -5,7 +5,7 @@
 
 overlay/readback.py turns configuration bits into a netlist of look-up tables, flip-flops, memories and DSP slices without looking at any file of
 synthesis or placement. The same test bench, driver and pictures as in sim/test_overlay.py follow: every sum of every mode, and the clocks, have to be
-those of the Verilog. Needs the database of Project X-Ray (git clone https://github.com/f4pga/prjxray-db) and about 4 GB of memory.
+those of the Verilog. Needs the database of Project X-Ray (git clone https://github.com/openXC7/prjxray-db) and about 4 GB of memory.
 """
 import argparse
 import json
