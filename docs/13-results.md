@@ -87,8 +87,8 @@ network, or a second task.
 | feature memory | [`cam_feature`](../rtl) | 0 | 0 | 0 | 32 |
 | one chain of eight slices | [`cam_chain`](../rtl) | 67 | 255 | 8 | 0 |
 | one requantiser | [`cam_lane`](../rtl) | 52 | 44 | 1 | 0 |
-| one multiplier | [`cam_serial`](../rtl) | 2,534 | 1,654 | 2 | 114 |
-| one circuit per layer | [`cam_stream`](../rtl) | 17,486 | 12,809 | 76 | 0 |
+| one multiplier | [`cam_serial`](../rtl) | 2,561 | 1,655 | 2 | 114 |
+| one circuit per layer | [`cam_stream`](../rtl) | 17,468 | 12,809 | 76 | 0 |
 | DMA | [`cam_dma`](../overlay/rtl) | 621 | 717 | 0 | 0 |
 | register port | [`cam_regs`](../overlay/rtl) | 33 | 122 | 0 | 0 |
 | **the chip** | XC7Z020 | **53,200** | **106,400** | **220** | **140** |
