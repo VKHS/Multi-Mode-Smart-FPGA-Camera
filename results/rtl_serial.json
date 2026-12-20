@@ -1,0 +1,266 @@
+[
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "mnist",
+  "profile": "w50_r16",
+  "words": 980,
+  "different": 0,
+  "clocks": [
+   248113
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "words": 628,
+  "different": 0,
+  "clocks": [
+   111409
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "mnist",
+  "profile": "w25_r12",
+  "words": 362,
+  "different": 0,
+  "clocks": [
+   62773
+  ],
+  "macs": 55872
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "mnist",
+  "profile": "w50_r16",
+  "words": 980,
+  "different": 0,
+  "clocks": [
+   248113
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "words": 628,
+  "different": 0,
+  "clocks": [
+   111409
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "mnist",
+  "profile": "w25_r12",
+  "words": 362,
+  "different": 0,
+  "clocks": [
+   62773
+  ],
+  "macs": 55872
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "words": 980,
+  "different": 0,
+  "clocks": [
+   248113
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "words": 628,
+  "different": 0,
+  "clocks": [
+   111409
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "fashion",
+  "profile": "w25_r12",
+  "words": 362,
+  "different": 0,
+  "clocks": [
+   62773
+  ],
+  "macs": 55872
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "words": 980,
+  "different": 0,
+  "clocks": [
+   248113
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "words": 628,
+  "different": 0,
+  "clocks": [
+   111409
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "fashion",
+  "profile": "w25_r12",
+  "words": 362,
+  "different": 0,
+  "clocks": [
+   62773
+  ],
+  "macs": 55872
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "cifar10",
+  "profile": "w50_r16",
+  "words": 3348,
+  "different": 0,
+  "clocks": [
+   1518419
+  ],
+  "macs": 1491968
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "words": 1684,
+  "different": 0,
+  "clocks": [
+   499027
+  ],
+  "macs": 478720
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "cifar10",
+  "profile": "w25_r12",
+  "words": 956,
+  "different": 0,
+  "clocks": [
+   280823
+  ],
+  "macs": 269280
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "cifar10",
+  "profile": "w50_r16",
+  "words": 3348,
+  "different": 0,
+  "clocks": [
+   1518419
+  ],
+  "macs": 1491968
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "words": 1684,
+  "different": 0,
+  "clocks": [
+   499027
+  ],
+  "macs": 478720
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "cifar10",
+  "profile": "w25_r12",
+  "words": 956,
+  "different": 0,
+  "clocks": [
+   280823
+  ],
+  "macs": 269280
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "tinyimagenet",
+  "profile": "w50_r32",
+  "words": 3728,
+  "different": 0,
+  "clocks": [
+   1912439
+  ],
+  "macs": 1881088
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "tinyimagenet",
+  "profile": "w25_r32",
+  "words": 2064,
+  "different": 0,
+  "clocks": [
+   696439
+  ],
+  "macs": 673280
+ },
+ {
+  "test": "one multiplier, 8 bits",
+  "task": "tinyimagenet",
+  "profile": "w25_r28",
+  "words": 1764,
+  "different": 0,
+  "clocks": [
+   627319
+  ],
+  "macs": 607280
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "tinyimagenet",
+  "profile": "w50_r32",
+  "words": 3728,
+  "different": 0,
+  "clocks": [
+   1912439
+  ],
+  "macs": 1881088
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "tinyimagenet",
+  "profile": "w25_r32",
+  "words": 2064,
+  "different": 0,
+  "clocks": [
+   696439
+  ],
+  "macs": 673280
+ },
+ {
+  "test": "one multiplier, 4 bits",
+  "task": "tinyimagenet",
+  "profile": "w25_r28",
+  "words": 1764,
+  "different": 0,
+  "clocks": [
+   627319
+  ],
+  "macs": 607280
+ }
+]
