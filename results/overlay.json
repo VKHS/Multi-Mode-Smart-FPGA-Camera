@@ -1,0 +1,436 @@
+{
+ "multi, quiet bus": {
+  "kind": "multi-mode engine",
+  "tables": 38231,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 1678,
+    "clocks_in_batch": 1677.0625,
+    "answer": "7 (95 %), mode eco, 0.02 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 3146,
+    "clocks_in_batch": 3145.0625,
+    "answer": "7 (92 %), mode fast, 0.03 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 6872,
+    "clocks_in_batch": 6871.0625,
+    "answer": "7 (93 %), mode balanced, 0.07 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 14584,
+    "clocks_in_batch": 14583.0625,
+    "answer": "7 (92 %), mode accurate, 0.15 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "fashion",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 1678,
+    "clocks_in_batch": 1677.0625,
+    "answer": "ankle boot (65 %), mode eco, 0.02 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 3146,
+    "clocks_in_batch": 3145.0625,
+    "answer": "ankle boot (80 %), mode fast, 0.03 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 6872,
+    "clocks_in_batch": 6871.0625,
+    "answer": "ankle boot (77 %), mode balanced, 0.07 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 14584,
+    "clocks_in_batch": 14583.0625,
+    "answer": "ankle boot (92 %), mode accurate, 0.15 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "cifar10",
+    "mode": "eco",
+    "profile": "w50_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 7593,
+    "clocks_in_batch": 7592.0625,
+    "answer": "cat (76 %), mode eco, 0.08 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "fast",
+    "profile": "w50_r24",
+    "sums": 200,
+    "different": 0,
+    "clocks": 16649,
+    "clocks_in_batch": 16648.0625,
+    "answer": "cat (90 %), mode fast, 0.17 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "balanced",
+    "profile": "w75_r24",
+    "sums": 200,
+    "different": 0,
+    "clocks": 29280,
+    "clocks_in_batch": 29279.0625,
+    "answer": "cat (95 %), mode balanced, 0.29 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 82969,
+    "clocks_in_batch": 82968.0625,
+    "answer": "cat (99 %), mode accurate, 0.83 ms in the logic",
+    "label": 3
+   }
+  ],
+  "clocks": 4037345,
+  "read": 150863,
+  "written": 2089,
+  "errors": 0
+ },
+ "multi, slow bus": {
+  "kind": "multi-mode engine",
+  "tables": 95896,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 1689,
+    "clocks_in_batch": 1677.25,
+    "answer": "7 (95 %), mode eco, 0.02 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 3147,
+    "clocks_in_batch": 3145.25,
+    "answer": "7 (92 %), mode fast, 0.03 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 6879,
+    "clocks_in_batch": 6871.375,
+    "answer": "7 (93 %), mode balanced, 0.07 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 14584,
+    "clocks_in_batch": 14583.5625,
+    "answer": "7 (92 %), mode accurate, 0.15 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "fashion",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 1679,
+    "clocks_in_batch": 1677.1875,
+    "answer": "ankle boot (65 %), mode eco, 0.02 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 3161,
+    "clocks_in_batch": 3145.125,
+    "answer": "ankle boot (80 %), mode fast, 0.03 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 6872,
+    "clocks_in_batch": 6871.0625,
+    "answer": "ankle boot (77 %), mode balanced, 0.07 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 14586,
+    "clocks_in_batch": 14583.375,
+    "answer": "ankle boot (92 %), mode accurate, 0.15 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "cifar10",
+    "mode": "eco",
+    "profile": "w50_r16",
+    "sums": 200,
+    "different": 0,
+    "clocks": 7714,
+    "clocks_in_batch": 7668.6875,
+    "answer": "cat (76 %), mode eco, 0.08 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "fast",
+    "profile": "w50_r24",
+    "sums": 200,
+    "different": 0,
+    "clocks": 17976,
+    "clocks_in_batch": 18045.8125,
+    "answer": "cat (90 %), mode fast, 0.18 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "balanced",
+    "profile": "w75_r24",
+    "sums": 200,
+    "different": 0,
+    "clocks": 31317,
+    "clocks_in_batch": 31208.0,
+    "answer": "cat (95 %), mode balanced, 0.31 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 85589,
+    "clocks_in_batch": 85664.5625,
+    "answer": "cat (99 %), mode accurate, 0.86 ms in the logic",
+    "label": 3
+   }
+  ],
+  "clocks": 4227225,
+  "read": 150863,
+  "written": 2089,
+  "errors": 0
+ },
+ "serial, quiet bus": {
+  "kind": "one multiplier",
+  "tables": 6013,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 20,
+    "different": 0,
+    "clocks": 111409,
+    "clocks_in_batch": 111409.0,
+    "answer": "7 (95 %), mode eco, 1.11 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 20,
+    "different": 0,
+    "clocks": 491825,
+    "clocks_in_batch": 491825.0,
+    "answer": "7 (92 %), mode fast, 4.92 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 20,
+    "different": 0,
+    "clocks": 991729,
+    "clocks_in_batch": 991729.0,
+    "answer": "7 (93 %), mode balanced, 9.92 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 20,
+    "different": 0,
+    "clocks": 3119601,
+    "clocks_in_batch": 3119601.0,
+    "answer": "7 (92 %), mode accurate, 31.20 ms in the logic",
+    "label": 7
+   }
+  ],
+  "clocks": 14154495,
+  "read": 7333,
+  "written": 109,
+  "errors": 0
+ },
+ "serial, slow bus": {
+  "kind": "one multiplier",
+  "tables": 15001,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 20,
+    "different": 0,
+    "clocks": 111410,
+    "clocks_in_batch": 111415.0,
+    "answer": "7 (95 %), mode eco, 1.11 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 20,
+    "different": 0,
+    "clocks": 491827,
+    "clocks_in_batch": 491825.0,
+    "answer": "7 (92 %), mode fast, 4.92 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 20,
+    "different": 0,
+    "clocks": 991736,
+    "clocks_in_batch": 991730.0,
+    "answer": "7 (93 %), mode balanced, 9.92 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 20,
+    "different": 0,
+    "clocks": 3119601,
+    "clocks_in_batch": 3119602.0,
+    "answer": "7 (92 %), mode accurate, 31.20 ms in the logic",
+    "label": 7
+   }
+  ],
+  "clocks": 14165100,
+  "read": 7333,
+  "written": 109,
+  "errors": 0
+ },
+ "stream, quiet bus": {
+  "kind": "one circuit per layer",
+  "tables": 501,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "only",
+    "profile": "w25_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 2319,
+    "clocks_in_batch": 1165.875,
+    "answer": "7 (92 %), mode only, 0.02 ms in the logic",
+    "label": 7
+   }
+  ],
+  "clocks": 33088,
+  "read": 3804,
+  "written": 175,
+  "errors": 0
+ },
+ "stream, slow bus": {
+  "kind": "one circuit per layer",
+  "tables": 1230,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "only",
+    "profile": "w25_r32",
+    "sums": 200,
+    "different": 0,
+    "clocks": 2319,
+    "clocks_in_batch": 1165.875,
+    "answer": "7 (92 %), mode only, 0.02 ms in the logic",
+    "label": 7
+   }
+  ],
+  "clocks": 33593,
+  "read": 3804,
+  "written": 175,
+  "errors": 0
+ }
+}
