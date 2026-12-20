@@ -57,7 +57,7 @@ The design in this repository takes the simplest memory system, one read port of
 The engine computes one layer after the other on one array. The alternative gives every layer its own array, sized so that all need the same time, and connects them like stations of an assembly line. All layers work at the same time on different parts of the picture, or on different pictures; nothing is stored but a few lines per
 layer. FINN [[21]](references.md) and hls4ml [[22]](references.md) generate such designs.
 
-[Chapter 10](10-streaming.md) builds one for the narrow MNIST network, with four-bit numbers, whose products need no DSP slices. A picture every 1,091 clocks: 4.6 times faster than the engine on the same network, 92,000 pictures per second. The price is written in the last rows of the first figure: the network is part of the circuit. Another mode is another
+[Chapter 10](10-streaming.md) builds one for the narrow MNIST network, with four-bit numbers, whose products fit look-up tables. A picture every 1,091 clocks: 4.6 times faster than the engine on the same network, 92,000 pictures per second. The price is written in the last rows of the first figure: the network is part of the circuit. Another mode is another
 bitstream.
 
 ## 7.5 Side by side

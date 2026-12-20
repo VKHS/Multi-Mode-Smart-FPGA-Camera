@@ -13,7 +13,7 @@ The target follows from the input. A 3 × 3 window has to walk over (32 + 1) × 
 
 ## 10.2 Four bits
 
-Every layer now needs its own weights in every clock, and 368 multipliers that work all the time. With eight bits this would exceed the DSP slices. With four bits for weights and activations a product is a small function of eight bits, made of look-up tables. The network is trained for it ([Section 4.5](04-training.md#45-four-bits-everywhere)):
+Every layer now needs its own weights in every clock, and 368 multipliers that work all the time. With eight bits this would exceed the DSP slices. With four bits for weights and activations a product is a small function of eight bits, made of look-up tables. The circuit still uses 76 DSP slices: 35 bring the sums back to four bits, 40 multiply in the first layer, whose pixels have eight bits, and one works for the classes. The network is trained for four bits ([Section 4.5](04-training.md#45-four-bits-everywhere)):
 
 <!-- table:fourbit -->
 |  | profile of the engine: 8 bits, shared weights | the same network alone, floating point | circuit of this chapter: alone, 4 bits |

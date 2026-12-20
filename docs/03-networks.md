@@ -73,7 +73,7 @@ A width multiplier leaves out whole channels. The other kind of pruning removes 
 <p align="center"><a href="../experiments/pruning.py"><img src="../figures/results/pruning.png" width="100%"></a></p>
 
 A quarter of the weights can go for 0.3 points. Half of them cost five points, and with more zeros the network breaks down; training afterwards would move this border. The right half shows the real difference. The engine multiplies by a zero as fast as by any other number, so its time does not change at all. To gain something it would have to know where the zeros
-are: an index for every weight, queues in front of the multipliers, and chains that wait for each other because their rows have different numbers of zeros. A smaller width and a smaller picture make the loops themselves shorter, for nothing. So these two are the knobs of this camera.
+are: an index for every weight, queues in front of the multipliers, and chains that wait for each other, because the zeros stand at different places in every row. A smaller width and a smaller picture make the loops themselves shorter, for nothing. So these two are the knobs of this camera.
 
 ## 3.6 What the layers compute
 
