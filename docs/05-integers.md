@@ -51,6 +51,7 @@ With it both sums are exact. Nothing is approximated, and `tests/test_arithmetic
 
 The command of a layer has a flag for four-bit weights. They halve the memory of a layer; the clocks stay the same. Which layers tolerate it? `experiments/bits.py` coarsens one section of the finished CIFAR-10 network at a time, without training:
 
+<p align="center"><a href="../experiments/bits.py"><img src="../figures/results/bits.png" width="100%"></a></p>
 
 <!-- bits-text -->
 

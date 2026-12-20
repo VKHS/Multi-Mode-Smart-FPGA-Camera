@@ -22,9 +22,30 @@ Every point is a network that the chip can compute at any moment. The grey lines
 |---|---:|---:|---:|---:|
 | 32 × 32 | 86.96 %, 0.050 ms | 89.52 %, 0.069 ms `balanced` | 91.02 %, 0.106 ms | 92.40 %, 0.146 ms `accurate` |
 | 16 × 16 | 86.57 %, 0.017 ms `eco` | 87.40 %, 0.022 ms | 88.59 %, 0.031 ms `fast` | 88.65 %, 0.042 ms |
+
+**CIFAR-10**
+
+| input | width 0.25 | width 0.5 | width 0.75 | width 1 |
+|---|---:|---:|---:|---:|
+| 32 × 32 | 73.67 %, 0.140 ms | 82.88 %, 0.274 ms | 86.07 %, 0.490 ms | 89.62 %, 0.814 ms `accurate` |
+| 24 × 24 | 73.98 %, 0.083 ms | 81.29 %, 0.159 ms `fast` | 84.65 %, 0.281 ms `balanced` | 86.67 %, 0.464 ms |
+| 16 × 16 | 71.49 %, 0.042 ms | 75.54 %, 0.076 ms `eco` | 78.13 %, 0.132 ms | 80.00 %, 0.213 ms |
+
+**Tiny ImageNet**
+
+| input | width 0.25 | width 0.5 | width 0.75 | width 1 |
+|---|---:|---:|---:|---:|
+| 64 × 64 | 26.43 %, 0.244 ms | 33.68 %, 0.409 ms | 40.09 %, 0.670 ms | 47.80 %, 1.026 ms `accurate` |
+| 48 × 48 | 27.57 %, 0.147 ms | 32.89 %, 0.241 ms | 38.87 %, 0.388 ms `fast` | 42.18 %, 0.589 ms `balanced` |
+| 32 × 32 | 26.62 %, 0.078 ms | 28.49 %, 0.120 ms | 32.48 %, 0.187 ms `eco` | 34.89 %, 0.277 ms |
 <!-- end -->
 
-<!-- pareto-text -->
+Two observations hold for all four datasets.
+
+**Shrink the picture first, then the network.** No network with a quarter of the width and the full picture lies on the upper edge of the curves. In the same time, a wider network with a smaller picture is better: for CIFAR-10, half the width at 24 × 24 pixels gives 81.3 % where a quarter of the width at 32 × 32 gives 73.7 %. There are two reasons. Narrow networks pay most
+for the shared weights ([Section 4.6](04-training.md#46-the-price-of-sharing)), and the engine is less busy with narrow layers ([Section 3.4](03-networks.md#34-what-the-shape-does-to-the-hardware)), so their small number of products does not turn into speed. Whoever counts only products would choose the wrong profiles.
+
+**The modes are worth more, the harder the task is.** Between `eco` and `accurate` lie 1.6 points for digits, 5.8 for clothes, 14 for CIFAR-10 and 15 for Tiny ImageNet, and a factor of five to eleven in time. A camera that only reads digits hardly needs modes. A camera that looks at the world does.
 
 ## 13.2 Processor against logic
 
@@ -39,6 +60,14 @@ Every point is a network that the chip can compute at any moment. The grey lines
 |  | `fast` | 88.59 | 0.29 to 0.30 | 3,146 | 0.031 | 31,786 | 9 to 10 |
 |  | `balanced` | 89.52 | 0.67 to 0.68 | 6,872 | 0.069 | 14,552 | 10 |
 |  | `accurate` | 92.40 | 1.5 to 1.6 | 14,584 | 0.146 | 6,857 | 10 to 11 |
+| CIFAR-10 | `eco` | 75.54 | 0.71 to 0.78 | 7,593 | 0.076 | 13,170 | 9 to 10 |
+|  | `fast` | 81.29 | 1.6 to 1.7 | 15,873 | 0.159 | 6,300 | 10 to 11 |
+|  | `balanced` | 84.65 | 3.0 to 4.0 | 28,132 | 0.281 | 3,555 | 11 to 14 |
+|  | `accurate` | 89.62 | 8.3 to 12.0 | 81,449 | 0.814 | 1,228 | 10 to 15 |
+| Tiny ImageNet | `eco` | 32.48 | 1.4 to 1.9 | 18,721 | 0.187 | 5,342 | 8 to 10 |
+|  | `fast` | 38.87 | 3.1 to 4.1 | 38,848 | 0.388 | 2,574 | 8 to 11 |
+|  | `balanced` | 42.18 | 4.8 to 7.0 | 58,924 | 0.589 | 1,697 | 8 to 12 |
+|  | `accurate` | 47.80 | 8.4 to 12.2 | 102,569 | 1.026 | 975 | 8 to 12 |
 <!-- end -->
 
 The engine is about ten times faster than two cores with hand-written NEON code, and the factor hardly depends on the network: both machines are built for the same arithmetic, and both lose time with narrow layers. Two things change with the logic. The classifier stops being the slowest part of the camera, and the processor is free: for the picture, the web page, the
@@ -46,6 +75,7 @@ network, or a second task.
 
 ## 13.3 Resources
 
+<p align="center"><img src="../figures/results/resources.png" width="100%"></p>
 
 <!-- table:resources -->
 <!-- end -->
@@ -60,7 +90,7 @@ The engine is limited by memory, not by logic. A wide weight memory is the price
 | the same, with the best accuracy for the least work | `auto` | the fast network answers most frames, the accurate one the rest |
 | many windows per frame: where is it? | `fast`, `eco` | 15 windows in the time of three accurate pictures |
 | a large archive of pictures | `balanced` or `eco` | thousands of pictures per second; the accuracy decides |
-| battery | `eco`, then `auto` | the work per answer falls by a factor of ten |
+| battery | `eco`, then `auto` | the work per answer falls by a factor of five to eleven |
 
 ## 13.5 What we learned
 

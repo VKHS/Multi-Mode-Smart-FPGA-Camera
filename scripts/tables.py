@@ -205,7 +205,7 @@ def checks():
             ["integers → one circuit per layer", "every sum", "[`sim/test_stream.py`](../sim/test_stream.py)", f"{words('rtl_stream_random', 'sums') + words('rtl_stream_trained', 'sums'):,} sums equal"],
             ["integers → HLS C++", "every word of every map", "[`sim/test_hls.py`](../sim/test_hls.py)", f"{words('hls'):,} words equal"],
             ["driver + DMA + accelerator, three designs, fast and slow memory", "sums, clocks, registers", "[`sim/test_overlay.py`](../sim/test_overlay.py)", f"{over:,} sums equal"],
-            ["the bits of the `.bit` files, read back into gates", "sums, clocks, registers", "[`sim/test_bitstream.py`](../sim/test_bitstream.py)", f"{sum(d['sums'] for d in load('bitstream').values()):,} sums equal"]]
+            ["the bits of the `.bit` files, read back into gates", "sums, clocks, registers", "[`sim/test_bitstream.py`](../sim/test_bitstream.py)", f"{sum(r['sums'] for d in load('bitstream').values() for r in d['rows']):,} sums equal"]]
     return table(["from → to", "compared", "script", "result"], rows)
 
 
@@ -215,9 +215,13 @@ def negative():
 
 
 def bitstream():
-    d = load("bitstream")
-    rows = [[f"`{n}`", f"{v['bits']:,}", f"{v['switches']:,}", f"{v['ff']:,}", v["dsp"], f"{v['bram36']:g}", f"{v['sums']:,} sums, {v['different']} differ", "yes" if v["clocks_equal"] else "no"] for n, v in d.items()]
-    return table(["file", "bits that are set", "switches", "flip-flops", "DSP slices", "block memories", "driver on the gates", "clocks as in the Verilog"], rows, ["---", "---:", "---:", "---:", "---:", "---:", "---:", "---:"])
+    d, rows = load("bitstream"), []
+    for n in ("smartcam", "smartcam_serial", "smartcam_stream", "smartcam_stream_fashion"):
+        if n not in d:
+            raise Missing(f"bitstream.json, {n}")
+        v, c = d[n], d[n]["cells"]
+        rows.append([f"`{n}.bit`", f"{v['switches']:,}", f"{c['LUT']:,}", f"{c['flip-flop']:,}", c.get("DSP48E1", 0), f"{c.get('RAMB18', 0) / 2:g}", f"{sum(r['sums'] for r in v['rows']):,}", v["errors"]])
+    return table(["file, read back", "switches that are closed", "look-up tables", "flip-flops", "DSP slices", "block memories", "sums compared", "errors in sums, clocks, bits"], rows, ["---"] + ["---:"] * 7)
 
 
 # ------------------------------------------------------------------ chapters 13 and 14

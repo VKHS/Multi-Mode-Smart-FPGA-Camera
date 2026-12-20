@@ -242,7 +242,10 @@ def tables():
         c.rect(left + 1.2 * i, 0.55, 0.14, 0.14, MODE[m])
         c.text(left + 1.2 * i + 0.22, 0.62, m, ha="left")
     c.text(left + 4.9, 0.62, "M, F, C: MNIST, Fashion-MNIST, CIFAR-10", ha="left", color=SOFT)
-    who = " and ".join(f"{TITLES[wanted[i][0]]} {wanted[i][1]}" for i in guests)
+    by = {}
+    for i in guests:
+        by.setdefault(TITLES[wanted[i][0]], []).append(wanted[i][1])
+    who = " and ".join(f"{t} {', '.join(m[:-1]) + ' and ' if len(m) > 1 else ''}{m[-1]}" for t, m in by.items())
     c.text(0.3, 0.22, f"Guests: the constants of {who} have no room of their own. They share one space and travel with every picture.", ha="left", color=SOFT)
     return c.save("tables")
 

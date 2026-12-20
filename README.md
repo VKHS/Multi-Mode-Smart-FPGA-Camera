@@ -18,8 +18,6 @@ Image classification on the PYNQ-Z2, explained and built twice: first **entirely
 
 <p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
 
-> **Status, 19 December 2026.** The simple datasets, the engine and its overlay are complete. The networks for CIFAR-10 and Tiny ImageNet are being trained on GitHub's processors, and two further overlays are being routed; their numbers, figures and notebooks follow.
-
 ## Results at a glance
 
 <!-- table:glance -->
@@ -29,6 +27,10 @@ Image classification on the PYNQ-Z2, explained and built twice: first **entirely
 |  | `accurate` | 99.5 % | 1.5 to 1.6 ms | **0.15 ms** | 6,857 |
 | Fashion-MNIST, 10 classes | `fast` | 88.6 % | 0.29 to 0.30 ms | **0.03 ms** | 31,786 |
 |  | `accurate` | 92.4 % | 1.5 to 1.6 ms | **0.15 ms** | 6,857 |
+| CIFAR-10, 10 classes | `fast` | 81.3 % | 1.6 to 1.7 ms | **0.16 ms** | 6,300 |
+|  | `accurate` | 89.6 % | 8.3 to 12.0 ms | **0.81 ms** | 1,228 |
+| Tiny ImageNet, 200 classes | `fast` | 38.9 % | 3.1 to 4.1 ms | **0.39 ms** | 2,574 |
+|  | `accurate` | 47.8 % | 8.4 to 12.2 ms | **1.03 ms** | 975 |
 <!-- end -->
 
 Accuracies are those of the integer networks on the complete test sets. Clocks come from the cycle-accurate simulation of the Verilog, processor times from a model of the Cortex-A9 that executes the real machine code. No board was available: the bitstreams have been [read back into gates and simulated](docs/12-verification.md#124-the-bits-themselves) with the driver, but
@@ -115,6 +117,7 @@ Two products share one DSP slice, exactly:
 Changing the mode means sending other commands. The alternative, another circuit, costs milliseconds:
 
 <p align="center"><a href="docs/09-modes.md"><img src="figures/diagrams/modes.png" width="100%"></a></p>
+<p align="center"><a href="docs/09-modes.md#93-the-alternative-reconfiguring-the-fpga"><img src="figures/results/switching.png" width="100%"></a></p>
 
 So the camera can decide within a frame: the fast network answers, and the accurate one is asked only when the fast one is not sure.
 

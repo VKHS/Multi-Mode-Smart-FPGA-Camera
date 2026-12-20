@@ -27,10 +27,10 @@ written into any table.
 
 <p align="center"><img src="../figures/diagrams/tables.png" width="100%"></p>
 
-The table of the weights is full: MNIST, Fashion-MNIST and CIFAR-10 together need exactly its 2,048 rows. The tables of the constants have 512 rows, and twelve modes would need 576. So the compiler lets two modes be *guests*: their constants travel with every picture, 776 and 1,520 words, which is 2 to 3 % of their time. It chooses the
+The table of the weights is full: MNIST, Fashion-MNIST and CIFAR-10 together need exactly its 2,048 rows. The tables of the constants have 512 rows, and twelve modes would need 681. So the compiler lets three modes be *guests*: their constants travel with every picture, 776 to 1,520 words, which is 2 to 5 % of their time. It chooses the
 guests so that there are as few as possible. A camera with only one or two tasks has no guests.
 
-Tiny ImageNet needs the tables for itself. Changing to it loads 256 KB of weights, about 0.35 ms at one word per clock. That is a change of the *task*, not of the mode.
+Tiny ImageNet needs the tables for itself. Changing to it loads 34,158 words, 0.34 ms. That is a change of the *task*, not of the mode.
 
 ## 9.3 The alternative: reconfiguring the FPGA
 
@@ -38,6 +38,7 @@ An FPGA can load another circuit while it runs. Would it be better to have a spe
 
 The configuration of the XC7Z020 has 4.05 MB. The port through which the processor writes it takes 400 MB/s at most, and 145 MB/s have been measured with the usual driver [[20]](references.md). During that time the logic does nothing.
 
+<p align="center"><img src="../figures/results/switching.png" width="100%"></p>
 
 <!-- table:switching -->
 <!-- end -->

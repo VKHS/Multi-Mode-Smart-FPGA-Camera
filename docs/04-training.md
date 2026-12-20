@@ -36,6 +36,8 @@ At the end `train/export.py` folds normalisation and steps into integers. The ac
 |---|---:|---:|---:|---:|---:|---:|
 | MNIST | 8 | 8 + 3 | 99.48 | 99.48 | 97.92 | 97.89 |
 | Fashion-MNIST | 8 | 24 + 5 | 92.40 | 92.40 | 86.53 | 86.57 |
+| CIFAR-10 | 12 | 36 + 5 | 89.62 | 89.62 | 71.47 | 71.49 |
+| Tiny ImageNet | 12 | 18 + 3 | 47.79 | 47.80 | 26.49 | 26.62 |
 <!-- end -->
 
 ## 4.5 Four bits everywhere
@@ -56,13 +58,17 @@ How much better would a narrow network be if it had its weights for itself?
 |---|---:|---:|---:|---:|
 | MNIST | 98.20 | 99.13 | 98.73, 4 bits everywhere | −0.53 |
 | Fashion-MNIST | 86.96 | 89.66 | 88.75, 4 bits everywhere | −1.79 |
+| CIFAR-10 | 73.67 | 81.93 | 81.71, 8 bits | −8.04 |
 <!-- end -->
 
-<!-- sharing-text -->
+The price grows with the task: half a point for digits, two points for clothes, eight points for CIFAR-10, where the narrow network has to live with filters that were chosen for one with fourteen times as many weights.
 
-## 4.7 On two processor cores
+Is sharing a mistake, then? Not for the camera. The supernet offers another profile in the same place: half the width at 24 × 24 pixels gives 81.3 % in 15,873 clocks, the narrow network of its own 81.7 % in 14,009. Width and input size are two knobs for the same curve, and the curve hardly suffers. This is also why the mode `fast` of CIFAR-10 is
+not the narrowest network, but a small picture. If a mode had to be as narrow as possible, weights of its own would be cheap: 15 KB next to the 202 KB that all the others share.
 
-There was no graphics card for this project. Everything was trained on two cores of a server processor, which shaped a few decisions:
+## 4.7 Without a graphics card
+
+Everything was trained on ordinary processors: the two simple datasets on two cores of a small server, CIFAR-10 and Tiny ImageNet on the four virtual cores of a GitHub runner ([`training.yml`](../.github/workflows/training.yml) starts the jobs and keeps the weights). This shaped a few decisions:
 
 * the networks are small, and the first layer of the Tiny ImageNet network already halves the resolution;
 * normalisation and activation took more time than the convolutions. `train/fused.c` computes both in one pass over the data, forward and backward, and makes a step with rounding 2.6 times faster. It agrees with PyTorch within 10⁻⁶;
@@ -70,7 +76,7 @@ There was no graphics card for this project. Everything was trained on two cores
 
 ```bash
 python train/train.py mnist --epochs 8 --quantised 3                  # a quarter of an hour on two cores
-python train/train.py cifar10 --epochs 26 --quantised 5
+python train/train.py cifar10 --epochs 36 --quantised 5
 python train/export.py build/train/cifar10.pt                          # -> weights/cifar10.npz
 python experiments/accuracy.py cifar10                                 # all profiles on 10,000 pictures, as integers
 ```

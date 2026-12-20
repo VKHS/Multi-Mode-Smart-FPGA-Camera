@@ -57,7 +57,7 @@ The frame rate of the system is the rate of the webcam, 30 frames per second. Wh
 For a single look per frame the network is not the problem, with or without the logic. The surprise is the grey part: cutting the middle square out of a frame and averaging it down to 32 × 32 pixels. Written in NumPy, as in the first version of the driver, this step takes 0.3 to 0.6 seconds on the Cortex-A9, a hundred times longer than the network.
 [`ps/frame.h`](../ps/frame.h) does it in C++ in 3.5 to 5.8 ms, with the same whole numbers, so the comparison with the reference stays exact. With 15 looks per frame it is still the larger half, so the driver gives the squares to both cores. **An accelerator moves the bottleneck; it does not remove it.** The time that Python needs for registers and caches is not in the figure, because it was not simulated; it has to be measured on the board.
 
-The engine needs 0.02 to 0.8 ms of the 33 ms that a frame lasts. What is the rest good for?
+The engine needs 0.02 to 1 ms of the 33 ms that a frame lasts. What is the rest good for?
 
 * **Several looks per frame.** `--grid 5x3` cuts 15 overlapping squares out of a frame and classifies all of them in one transfer. The page marks the square with the most certain answer, so the classifier also says *where*. In the accurate CIFAR-10 mode the network needs 12 ms for all of them, and the frame just fits the period of the webcam; on the processor alone it would take four to six periods.
 * **A second opinion.** `auto` asks the accurate network when the fast one is not sure ([Section 9.4](09-modes.md#94-the-adaptive-mode)).
