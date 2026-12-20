@@ -276,18 +276,35 @@ module cam_serial #(parameter FA = 13, parameter WA = 11) (
     end
 endmodule
 
-// 2^A words of eight bytes, one port to write, one to read.
+// 2^A words of eight bytes, one port to write, one to read. Banks of 2^14 words keep every RAMB36E1 at least two bits wide: with one bit it needs further
+// configuration bits (BRAM36_READ_WIDTH_B_1 and others), which nextpnr does not write. The test of the bitstream (sim/test_bitstream.py) has found it.
 module cam_bytes #(parameter A = 13) (
     input  wire          clk,
     input  wire          we,
     input  wire [A-1:0]  wa,
     input  wire [63:0]   wd,
     input  wire [A-1:0]  ra,
-    output reg  [63:0]   q
+    output wire [63:0]   q
 );
-    (* ram_style = "block" *) reg [63:0] mem [0:(1<<A)-1];
-    always @(posedge clk) begin
-        if (we) mem[wa] <= wd;
-        q <= mem[ra];
-    end
+    localparam B = A > 14 ? A - 14 : 0, D = A - B;
+    wire [(64<<B)-1:0] all;
+    genvar i;
+    generate
+        for (i = 0; i < (1<<B); i = i + 1) begin : bank
+            (* ram_style = "block" *) reg [63:0] mem [0:(1<<D)-1];
+            reg [63:0] r;
+            always @(posedge clk) begin
+                if (we && (wa >> D) == i) mem[wa[D-1:0]] <= wd;
+                r <= mem[ra[D-1:0]];
+            end
+            assign all[64*i +: 64] = r;
+        end
+        if (B == 0) begin : single
+            assign q = all;
+        end else begin : choice
+            reg [B-1:0] top;
+            always @(posedge clk) top <= ra[A-1:D];
+            assign q = all[64*top +: 64];
+        end
+    endgenerate
 endmodule

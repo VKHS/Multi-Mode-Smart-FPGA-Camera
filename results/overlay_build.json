@@ -57,35 +57,35 @@
   }
  },
  "serial": {
-  "mhz": 106.78,
-  "lut": 3484,
-  "lut_logic": 3244,
+  "mhz": 105.61,
+  "lut": 3509,
+  "lut_logic": 3269,
   "lut_memory": 224,
   "lut_shift": 16,
-  "ff": 2976,
+  "ff": 2977,
   "carry4": 247,
   "dsp": 2,
   "bram36": 114.0,
   "lut_places": [
-   5344,
+   5363,
    106400
   ],
   "ff_of": 106400,
-  "wires": 258168,
-  "rounds": 16,
-  "features": 225792,
-  "seconds": 255,
+  "wires": 259116,
+  "rounds": 15,
+  "features": 226394,
+  "seconds": 368,
   "parts": {
    "DMA and registers": {
-    "lut_places": 1647,
+    "lut_places": 1649,
     "ff": 1297,
     "carry4": 102,
     "dsp": 0,
     "bram36": 0.0
    },
    "accelerator": {
-    "lut_places": 3697,
-    "ff": 1679,
+    "lut_places": 3714,
+    "ff": 1680,
     "carry4": 149,
     "dsp": 2,
     "bram36": 114.0
