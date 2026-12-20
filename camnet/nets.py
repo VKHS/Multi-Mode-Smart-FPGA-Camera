@@ -28,8 +28,8 @@ WIDTHS = (1.0, 0.75, 0.5, 0.25)
 MODES = {
     "mnist": dict(eco="w25_r16", fast="w75_r16", balanced="w50_r32", accurate="w100_r32"),
     "fashion": dict(eco="w25_r16", fast="w75_r16", balanced="w50_r32", accurate="w100_r32"),
-    "cifar10": dict(eco="w25_r24", fast="w25_r32", balanced="w50_r32", accurate="w100_r32"),
-    "tinyimagenet": dict(eco="w50_r32", fast="w50_r48", balanced="w75_r64", accurate="w100_r64"),
+    "cifar10": dict(eco="w50_r16", fast="w50_r24", balanced="w75_r24", accurate="w100_r32"),
+    "tinyimagenet": dict(eco="w75_r32", fast="w75_r48", balanced="w100_r48", accurate="w100_r64"),
 }
 
 
