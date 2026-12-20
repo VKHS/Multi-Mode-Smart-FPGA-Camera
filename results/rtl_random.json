@@ -232,6 +232,556 @@
  },
  {
   "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w100_r32",
+  "words": 7700,
+  "different": 0,
+  "clocks": [
+   14584
+  ],
+  "macs": 3035136
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w75_r32",
+  "words": 6292,
+  "different": 0,
+  "clocks": [
+   10562
+  ],
+  "macs": 1894400
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w50_r32",
+  "words": 3860,
+  "different": 0,
+  "clocks": [
+   6872
+  ],
+  "macs": 931840
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w25_r32",
+  "words": 2452,
+  "different": 0,
+  "clocks": [
+   5038
+  ],
+  "macs": 397312
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w100_r16",
+  "words": 1940,
+  "different": 0,
+  "clocks": [
+   4168
+  ],
+  "macs": 758784
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w75_r16",
+  "words": 1588,
+  "different": 0,
+  "clocks": [
+   3146
+  ],
+  "macs": 473600
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "words": 980,
+  "different": 0,
+  "clocks": [
+   2204
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "words": 628,
+  "different": 0,
+  "clocks": [
+   1678
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w100_r32",
+  "words": 7700,
+  "different": 0,
+  "clocks": [
+   14584
+  ],
+  "macs": 3035136
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w75_r32",
+  "words": 6292,
+  "different": 0,
+  "clocks": [
+   10562
+  ],
+  "macs": 1894400
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w50_r32",
+  "words": 3860,
+  "different": 0,
+  "clocks": [
+   6872
+  ],
+  "macs": 931840
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w25_r32",
+  "words": 2452,
+  "different": 0,
+  "clocks": [
+   5038
+  ],
+  "macs": 397312
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w100_r16",
+  "words": 1940,
+  "different": 0,
+  "clocks": [
+   4168
+  ],
+  "macs": 758784
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w75_r16",
+  "words": 1588,
+  "different": 0,
+  "clocks": [
+   3146
+  ],
+  "macs": 473600
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "words": 980,
+  "different": 0,
+  "clocks": [
+   2204
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "words": 628,
+  "different": 0,
+  "clocks": [
+   1678
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "interrupted streams",
+  "task": "fashion",
+  "profile": "w75_r16",
+  "words": 1588,
+  "different": 0,
+  "clocks": [
+   3170
+  ],
+  "macs": 473600
+ },
+ {
+  "test": "two commands per layer",
+  "task": "fashion",
+  "profile": "w75_r16",
+  "words": 2548,
+  "different": 0,
+  "clocks": [
+   4571
+  ],
+  "macs": 473600
+ },
+ {
+  "test": "largest weights",
+  "task": "fashion",
+  "profile": "w100_r32",
+  "words": 7700,
+  "different": 0,
+  "clocks": [
+   14584
+  ],
+  "macs": 3035136
+ },
+ {
+  "test": "odd maps",
+  "task": "fashion",
+  "profile": "w50_r12",
+  "words": 560,
+  "different": 0,
+  "clocks": [
+   1616
+  ],
+  "macs": 131040
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w100_r32",
+  "words": 26644,
+  "different": 0,
+  "clocks": [
+   81449
+  ],
+  "macs": 21151744
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w75_r32",
+  "words": 19988,
+  "different": 0,
+  "clocks": [
+   49045
+  ],
+  "macs": 12380160
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w50_r32",
+  "words": 13332,
+  "different": 0,
+  "clocks": [
+   27417
+  ],
+  "macs": 5967872
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "words": 6676,
+  "different": 0,
+  "clocks": [
+   14009
+  ],
+  "macs": 1914880
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w100_r24",
+  "words": 14996,
+  "different": 0,
+  "clocks": [
+   46384
+  ],
+  "macs": 11897856
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w75_r24",
+  "words": 11252,
+  "different": 0,
+  "clocks": [
+   28132
+  ],
+  "macs": 6963840
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w50_r24",
+  "words": 7508,
+  "different": 0,
+  "clocks": [
+   15873
+  ],
+  "macs": 3356928
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w25_r24",
+  "words": 3764,
+  "different": 0,
+  "clocks": [
+   8265
+  ],
+  "macs": 1077120
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w100_r16",
+  "words": 6676,
+  "different": 0,
+  "clocks": [
+   21317
+  ],
+  "macs": 5287936
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w75_r16",
+  "words": 5012,
+  "different": 0,
+  "clocks": [
+   13153
+  ],
+  "macs": 3095040
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w50_r16",
+  "words": 3348,
+  "different": 0,
+  "clocks": [
+   7593
+  ],
+  "macs": 1491968
+ },
+ {
+  "test": "random, 8 bits",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "words": 1684,
+  "different": 0,
+  "clocks": [
+   4169
+  ],
+  "macs": 478720
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w100_r32",
+  "words": 26644,
+  "different": 0,
+  "clocks": [
+   81449
+  ],
+  "macs": 21151744
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w75_r32",
+  "words": 19988,
+  "different": 0,
+  "clocks": [
+   49045
+  ],
+  "macs": 12380160
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w50_r32",
+  "words": 13332,
+  "different": 0,
+  "clocks": [
+   27417
+  ],
+  "macs": 5967872
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "words": 6676,
+  "different": 0,
+  "clocks": [
+   14009
+  ],
+  "macs": 1914880
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w100_r24",
+  "words": 14996,
+  "different": 0,
+  "clocks": [
+   46384
+  ],
+  "macs": 11897856
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w75_r24",
+  "words": 11252,
+  "different": 0,
+  "clocks": [
+   28132
+  ],
+  "macs": 6963840
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w50_r24",
+  "words": 7508,
+  "different": 0,
+  "clocks": [
+   15873
+  ],
+  "macs": 3356928
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w25_r24",
+  "words": 3764,
+  "different": 0,
+  "clocks": [
+   8265
+  ],
+  "macs": 1077120
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w100_r16",
+  "words": 6676,
+  "different": 0,
+  "clocks": [
+   21317
+  ],
+  "macs": 5287936
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w75_r16",
+  "words": 5012,
+  "different": 0,
+  "clocks": [
+   13153
+  ],
+  "macs": 3095040
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w50_r16",
+  "words": 3348,
+  "different": 0,
+  "clocks": [
+   7593
+  ],
+  "macs": 1491968
+ },
+ {
+  "test": "random, 4 bits",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "words": 1684,
+  "different": 0,
+  "clocks": [
+   4169
+  ],
+  "macs": 478720
+ },
+ {
+  "test": "interrupted streams",
+  "task": "cifar10",
+  "profile": "w75_r16",
+  "words": 5012,
+  "different": 0,
+  "clocks": [
+   13210
+  ],
+  "macs": 3095040
+ },
+ {
+  "test": "two commands per layer",
+  "task": "cifar10",
+  "profile": "w75_r16",
+  "words": 8660,
+  "different": 0,
+  "clocks": [
+   19654
+  ],
+  "macs": 3095040
+ },
+ {
+  "test": "largest weights",
+  "task": "cifar10",
+  "profile": "w100_r32",
+  "words": 26644,
+  "different": 0,
+  "clocks": [
+   81449
+  ],
+  "macs": 21151744
+ },
+ {
+  "test": "odd maps",
+  "task": "cifar10",
+  "profile": "w50_r20",
+  "words": 5220,
+  "different": 0,
+  "clocks": [
+   12165
+  ],
+  "macs": 2331200
+ },
+ {
+  "test": "odd maps",
+  "task": "cifar10",
+  "profile": "w50_r36",
+  "words": 16868,
+  "different": 0,
+  "clocks": [
+   35925
+  ],
+  "macs": 7553088
+ },
+ {
+  "test": "maps that overlap",
+  "task": "cifar10",
+  "profile": "w75_r48",
+  "words": 44948,
+  "different": 0,
+  "clocks": [
+   108673
+  ],
+  "macs": 27855360
+ },
+ {
+  "test": "random, 8 bits",
   "task": "tinyimagenet",
   "profile": "w100_r64",
   "words": 27024,

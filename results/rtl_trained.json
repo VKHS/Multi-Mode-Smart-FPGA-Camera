@@ -1,0 +1,482 @@
+[
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w100_r32",
+  "words": 15400,
+  "different": 0,
+  "clocks": [
+   14584,
+   14584
+  ],
+  "macs": 3035136
+ },
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w75_r32",
+  "words": 12584,
+  "different": 0,
+  "clocks": [
+   10562,
+   10562
+  ],
+  "macs": 1894400
+ },
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w50_r32",
+  "words": 7720,
+  "different": 0,
+  "clocks": [
+   6872,
+   6872
+  ],
+  "macs": 931840
+ },
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w25_r32",
+  "words": 4904,
+  "different": 0,
+  "clocks": [
+   5038,
+   5038
+  ],
+  "macs": 397312
+ },
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w100_r16",
+  "words": 3880,
+  "different": 0,
+  "clocks": [
+   4168,
+   4168
+  ],
+  "macs": 758784
+ },
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w75_r16",
+  "words": 3176,
+  "different": 0,
+  "clocks": [
+   3146,
+   3146
+  ],
+  "macs": 473600
+ },
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w50_r16",
+  "words": 1960,
+  "different": 0,
+  "clocks": [
+   2204,
+   2204
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "trained",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "words": 1256,
+  "different": 0,
+  "clocks": [
+   1678,
+   1678
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w100_r32",
+  "words": 15400,
+  "different": 0,
+  "clocks": [
+   14584,
+   14584
+  ],
+  "macs": 3035136
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w75_r32",
+  "words": 12584,
+  "different": 0,
+  "clocks": [
+   10562,
+   10562
+  ],
+  "macs": 1894400
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w50_r32",
+  "words": 7720,
+  "different": 0,
+  "clocks": [
+   6872,
+   6872
+  ],
+  "macs": 931840
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w25_r32",
+  "words": 4904,
+  "different": 0,
+  "clocks": [
+   5038,
+   5038
+  ],
+  "macs": 397312
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w100_r16",
+  "words": 3880,
+  "different": 0,
+  "clocks": [
+   4168,
+   4168
+  ],
+  "macs": 758784
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w75_r16",
+  "words": 3176,
+  "different": 0,
+  "clocks": [
+   3146,
+   3146
+  ],
+  "macs": 473600
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "words": 1960,
+  "different": 0,
+  "clocks": [
+   2204,
+   2204
+  ],
+  "macs": 232960
+ },
+ {
+  "test": "trained",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "words": 1256,
+  "different": 0,
+  "clocks": [
+   1678,
+   1678
+  ],
+  "macs": 99328
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w100_r32",
+  "words": 53288,
+  "different": 0,
+  "clocks": [
+   81449,
+   81449
+  ],
+  "macs": 21151744
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w75_r32",
+  "words": 39976,
+  "different": 0,
+  "clocks": [
+   49045,
+   49045
+  ],
+  "macs": 12380160
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w50_r32",
+  "words": 26664,
+  "different": 0,
+  "clocks": [
+   27417,
+   27417
+  ],
+  "macs": 5967872
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "words": 13352,
+  "different": 0,
+  "clocks": [
+   14009,
+   14009
+  ],
+  "macs": 1914880
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w100_r24",
+  "words": 29992,
+  "different": 0,
+  "clocks": [
+   46384,
+   46384
+  ],
+  "macs": 11897856
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w75_r24",
+  "words": 22504,
+  "different": 0,
+  "clocks": [
+   28132,
+   28132
+  ],
+  "macs": 6963840
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w50_r24",
+  "words": 15016,
+  "different": 0,
+  "clocks": [
+   15873,
+   15873
+  ],
+  "macs": 3356928
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w25_r24",
+  "words": 7528,
+  "different": 0,
+  "clocks": [
+   8265,
+   8265
+  ],
+  "macs": 1077120
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w100_r16",
+  "words": 13352,
+  "different": 0,
+  "clocks": [
+   21317,
+   21317
+  ],
+  "macs": 5287936
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w75_r16",
+  "words": 10024,
+  "different": 0,
+  "clocks": [
+   13153,
+   13153
+  ],
+  "macs": 3095040
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w50_r16",
+  "words": 6696,
+  "different": 0,
+  "clocks": [
+   7593,
+   7593
+  ],
+  "macs": 1491968
+ },
+ {
+  "test": "trained",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "words": 3368,
+  "different": 0,
+  "clocks": [
+   4169,
+   4169
+  ],
+  "macs": 478720
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w100_r64",
+  "words": 54048,
+  "different": 0,
+  "clocks": [
+   102569,
+   102569
+  ],
+  "macs": 24264704
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w75_r64",
+  "words": 40736,
+  "different": 0,
+  "clocks": [
+   66997,
+   66997
+  ],
+  "macs": 14714880
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w50_r64",
+  "words": 27424,
+  "different": 0,
+  "clocks": [
+   40941,
+   40941
+  ],
+  "macs": 7524352
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w25_r64",
+  "words": 14112,
+  "different": 0,
+  "clocks": [
+   24365,
+   24365
+  ],
+  "macs": 2693120
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w100_r48",
+  "words": 30752,
+  "different": 0,
+  "clocks": [
+   58924,
+   58924
+  ],
+  "macs": 13648896
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w75_r48",
+  "words": 23264,
+  "different": 0,
+  "clocks": [
+   38848,
+   38848
+  ],
+  "macs": 8277120
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w50_r48",
+  "words": 15776,
+  "different": 0,
+  "clocks": [
+   24093,
+   24093
+  ],
+  "macs": 4232448
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w25_r48",
+  "words": 8288,
+  "different": 0,
+  "clocks": [
+   14661,
+   14661
+  ],
+  "macs": 1514880
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w100_r32",
+  "words": 14112,
+  "different": 0,
+  "clocks": [
+   27749,
+   27749
+  ],
+  "macs": 6066176
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w75_r32",
+  "words": 10784,
+  "different": 0,
+  "clocks": [
+   18721,
+   18721
+  ],
+  "macs": 3678720
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w50_r32",
+  "words": 7456,
+  "different": 0,
+  "clocks": [
+   12045,
+   12045
+  ],
+  "macs": 1881088
+ },
+ {
+  "test": "trained",
+  "task": "tinyimagenet",
+  "profile": "w25_r32",
+  "words": 4128,
+  "different": 0,
+  "clocks": [
+   7757,
+   7757
+  ],
+  "macs": 673280
+ }
+]

@@ -1,0 +1,358 @@
+{
+ "smartcam": {
+  "kind": "multi-mode engine",
+  "errors": 0,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 60,
+    "different": 0,
+    "clocks": 1678,
+    "clocks_in_batch": 1677.25,
+    "answer": "7 (95 %), mode eco, 0.02 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 60,
+    "different": 0,
+    "clocks": 3146,
+    "clocks_in_batch": 3145.25,
+    "answer": "7 (92 %), mode fast, 0.03 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 6872,
+    "clocks_in_batch": 6871.25,
+    "answer": "7 (93 %), mode balanced, 0.07 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 14584,
+    "clocks_in_batch": 14583.25,
+    "answer": "7 (92 %), mode accurate, 0.15 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "fashion",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 60,
+    "different": 0,
+    "clocks": 1678,
+    "clocks_in_batch": 1677.25,
+    "answer": "ankle boot (65 %), mode eco, 0.02 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 60,
+    "different": 0,
+    "clocks": 3146,
+    "clocks_in_batch": 3145.25,
+    "answer": "ankle boot (80 %), mode fast, 0.03 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 6872,
+    "clocks_in_batch": 6871.25,
+    "answer": "ankle boot (77 %), mode balanced, 0.07 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "fashion",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 14584,
+    "clocks_in_batch": 14583.25,
+    "answer": "ankle boot (92 %), mode accurate, 0.15 ms in the logic",
+    "label": 9
+   },
+   {
+    "task": "cifar10",
+    "mode": "eco",
+    "profile": "w50_r16",
+    "sums": 60,
+    "different": 0,
+    "clocks": 7593,
+    "clocks_in_batch": 7592.25,
+    "answer": "cat (76 %), mode eco, 0.08 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "fast",
+    "profile": "w50_r24",
+    "sums": 60,
+    "different": 0,
+    "clocks": 16649,
+    "clocks_in_batch": 16648.25,
+    "answer": "cat (90 %), mode fast, 0.17 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "balanced",
+    "profile": "w75_r24",
+    "sums": 60,
+    "different": 0,
+    "clocks": 29280,
+    "clocks_in_batch": 29279.25,
+    "answer": "cat (95 %), mode balanced, 0.29 ms in the logic",
+    "label": 3
+   },
+   {
+    "task": "cifar10",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 82969,
+    "clocks_in_batch": 82968.25,
+    "answer": "cat (99 %), mode accurate, 0.83 ms in the logic",
+    "label": 3
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 258697,
+  "cells": {
+   "flip-flop": 10343,
+   "LUT": 10581,
+   "CARRY4": 859,
+   "MUXF7/F8": 227,
+   "LUT as shift register": 438,
+   "LUT as memory": 880,
+   "DSP48E1": 176,
+   "RAMB18": 228,
+   "clock buffer": 13
+  },
+  "processor_inputs": {
+   "constant 0": 1553,
+   "open": 21,
+   "signal": 200,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 1382157,
+  "read": 75799,
+  "written": 721,
+  "violations": 0
+ },
+ "smartcam_stream": {
+  "kind": "one circuit per layer",
+  "errors": 0,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "only",
+    "profile": "w25_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 2319,
+    "clocks_in_batch": 1396.5,
+    "answer": "7 (92 %), mode only, 0.02 ms in the logic",
+    "label": 7
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 262774,
+  "cells": {
+   "LUT": 21127,
+   "CARRY4": 1503,
+   "flip-flop": 14156,
+   "MUXF7/F8": 631,
+   "LUT as shift register": 53,
+   "LUT as memory": 1880,
+   "DSP48E1": 76,
+   "clock buffer": 7
+  },
+  "processor_inputs": {
+   "constant 0": 1553,
+   "open": 21,
+   "signal": 200,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 14879,
+  "read": 1604,
+  "written": 61,
+  "violations": 0
+ },
+ "smartcam_stream_fashion": {
+  "kind": "one circuit per layer",
+  "errors": 0,
+  "rows": [
+   {
+    "task": "fashion",
+    "mode": "only",
+    "profile": "w25_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 2319,
+    "clocks_in_batch": 1396.5,
+    "answer": "ankle boot (72 %), mode only, 0.02 ms in the logic",
+    "label": 9
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 257386,
+  "cells": {
+   "LUT": 21137,
+   "flip-flop": 14106,
+   "CARRY4": 1507,
+   "MUXF7/F8": 617,
+   "LUT as shift register": 59,
+   "LUT as memory": 1880,
+   "DSP48E1": 70,
+   "clock buffer": 7
+  },
+  "processor_inputs": {
+   "constant 0": 1553,
+   "open": 21,
+   "signal": 200,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 14879,
+  "read": 1604,
+  "written": 61,
+  "violations": 0
+ },
+ "smartcam_serial": {
+  "kind": "one multiplier",
+  "errors": 0,
+  "rows": [
+   {
+    "task": "mnist",
+    "mode": "eco",
+    "profile": "w25_r16",
+    "sums": 20,
+    "different": 0,
+    "clocks": 111409,
+    "clocks_in_batch": 111409.0,
+    "answer": "7 (95 %), mode eco, 1.11 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "fast",
+    "profile": "w75_r16",
+    "sums": 20,
+    "different": 0,
+    "clocks": 491825,
+    "clocks_in_batch": 491825.0,
+    "answer": "7 (92 %), mode fast, 4.92 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "balanced",
+    "profile": "w50_r32",
+    "sums": 20,
+    "different": 0,
+    "clocks": 991729,
+    "clocks_in_batch": 991729.0,
+    "answer": "7 (93 %), mode balanced, 9.92 ms in the logic",
+    "label": 7
+   },
+   {
+    "task": "mnist",
+    "mode": "accurate",
+    "profile": "w100_r32",
+    "sums": 20,
+    "different": 0,
+    "clocks": 3119601,
+    "clocks_in_batch": 3119601.0,
+    "answer": "7 (92 %), mode accurate, 31.20 ms in the logic",
+    "label": 7
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 108316,
+  "cells": {
+   "LUT": 4198,
+   "CARRY4": 251,
+   "flip-flop": 2977,
+   "MUXF7/F8": 320,
+   "LUT as shift register": 16,
+   "LUT as memory": 224,
+   "DSP48E1": 2,
+   "RAMB18": 228,
+   "clock buffer": 7
+  },
+  "processor_inputs": {
+   "constant 0": 1552,
+   "open": 21,
+   "signal": 201,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 14154500,
+  "read": 7333,
+  "written": 109,
+  "violations": 0
+ }
+}
