@@ -15,6 +15,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle
+from matplotlib.text import Text
 
 ROOT = Path(__file__).resolve().parents[2]
 RESULTS = ROOT / "results"
@@ -161,7 +162,7 @@ def save_plot(fig, name, dpi=200):
             if ax.axison and axis.get_visible():
                 texts += [t.label1 for t in axis.get_major_ticks() if t.label1.get_visible() and t.label1.get_text().strip() and lo <= t.get_loc() <= hi]
     texts += [t for ax in fig.axes if ax.get_legend() for t in ax.get_legend().get_texts()] + list(fig.texts)
-    ext = [(t, t.get_window_extent(r)) for t in texts]
+    ext = [(t, Text.get_window_extent(t, r)) for t in texts]                           # the words alone, without the line of an annotation
     bad = []
     for i, (a, p) in enumerate(ext):
         if p.x0 < 0 or p.y0 < 0 or p.x1 > fig.bbox.x1 or p.y1 > fig.bbox.y1:

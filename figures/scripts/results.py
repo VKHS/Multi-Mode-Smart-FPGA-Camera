@@ -121,8 +121,8 @@ def pareto():
         for m, p in MODES[t].items():
             x, y = ms(t, p), 100 * r[p]["top1"]
             ax.plot(x, y, MARK[m], color=MODE[m], ms=9, mec=PAPER, mew=1.2, zorder=4)
-            right = m in ("eco", "fast")
-            ax.annotate(f"{m}\n{y:.1f} %", (x, y), xytext=(9 if right else -9, -7 if right else 4), textcoords="offset points", fontsize=TICK, ha="left" if right else "right", va="top" if right else "bottom", zorder=5)
+            right = m == "eco" and len(sizes) == 2
+            ax.annotate(f"{m}\n{y:.1f} %", (x, y), xytext=(9 if right else -7, -7 if right else 4), textcoords="offset points", fontsize=TICK, ha="left" if right else "right", va="top" if right else "bottom", zorder=5)
         ax.set_xscale("log")
         ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5)))
         ax.xaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}"))
@@ -132,9 +132,9 @@ def pareto():
         a, b = ax.get_ylim()
         ax.set_ylim(a - 0.14 * (b - a), b + 0.14 * (b - a))
         title(ax, f"{ch}   {TITLES[t]}")
-        ax.set_xlabel("milliseconds per picture in the logic, 100 MHz")
         ax.legend(loc="lower right", title="input", title_fontsize=TICK, handlelength=2.4)
     axes[0][0].set_ylabel("correct answers, %")
+    fig.supxlabel("milliseconds per picture in the logic, 100 MHz, logarithmic", fontsize=NOTE)
     fig.tight_layout(w_pad=1.5)
     return save_plot(fig, "pareto")
 
@@ -263,21 +263,22 @@ def sweep():
         ax.plot(q["dsp"], q["speed"], mark[q["dr"]], color=colour[q["px"]], ms=7, mec=PAPER, mew=0.9, zorder=3)
     ax.axvline(220, color=SOFT, lw=1.5, ls=(0, (4, 3)))
     ax.text(222, 0.06, "220 DSP slices: the chip", fontsize=TICK, color=SOFT)
-    show = {(8, 16, 2, 1): ("this design: 8 × 16, 2 pixels", (-6, 12), "right"), (8, 8, 4, 1): ("8 × 8, 4 pixels", (4, -13), "center"), (16, 8, 2, 3): ("16 × 8, 2 pixels, 3 kernel rows", (-8, 10), "right"), (8, 16, 1, 1): ("8 × 16, 1 pixel: no packing", (0, 13), "center"),
-            (8, 16, 2, 3): ("this design with 3 kernel rows: 224", (9, 0), "left")}
+    show = {(8, 16, 2, 1): ("this design: 8 × 16, 2 pixels", (116, 0.9)), (8, 8, 4, 1): ("8 × 8, 4 pixels", (150, 1.37)), (16, 8, 2, 3): ("16 × 8, 2 pixels, 3 kernel rows", (164, 1.56)),
+            (8, 16, 1, 1): ("8 × 16, 1 pixel: no packing", (168, 0.12)), (8, 16, 2, 3): ("this design with 3 kernel rows: 224 slices", (262, 1.5))}
     for q in pts:
         k = (q["pi"], q["po"], q["px"], q["dr"])
         if k in show:
-            text, off, ha = show[k]
-            ax.annotate(text, (q["dsp"], q["speed"]), xytext=off, textcoords="offset points", fontsize=TICK, ha=ha, va="center", fontweight="bold" if "design:" in text else "normal", zorder=6)
-            if "design:" in text:
+            text, at = show[k]
+            own = k == (8, 16, 2, 1)
+            ax.annotate(text, (q["dsp"], q["speed"]), xytext=at, fontsize=TICK, ha="center", va="center", fontweight="bold" if own else "normal", zorder=6, arrowprops=dict(arrowstyle="-", color=FAINT, lw=0.9, shrinkA=1, shrinkB=8 if own else 4))
+            if own:
                 ax.plot(q["dsp"], q["speed"], "o", color="none", mec=PL, mew=2.4, ms=12, zorder=5)
     for p, c in colour.items():
         ax.plot([], [], "o", color=c, ms=7, label=f"{p} pixel{'s' if p > 1 else ''} per clock")
     ax.plot([], [], "s", color=SOFT, ms=7, label="three kernel rows per clock")
     ax.legend(loc="upper left")
     ax.set_xlabel("DSP slices")
-    ax.set_ylabel("speed relative to this design,\nmean over the modes of all tasks")
+    ax.set_ylabel("relative speed, mean over all modes")
     ax.set_xlim(0, 335)
     ax.set_ylim(0, None)
     fig.tight_layout()
@@ -287,29 +288,31 @@ def sweep():
 def cascade():
     """The adaptive mode: accuracy against mean time."""
     tasks = [t for t in TASKS if have(f"cascade_{t}")]
-    fig, axes = plt.subplots(1, len(tasks), figsize=(11, 4.0), squeeze=False)
+    fig, axes = plt.subplots(1, len(tasks), figsize=(11, 4.2), squeeze=False)
     for ax, t, ch in zip(axes[0], tasks, "abcd"):
         r = load(f"cascade_{t}")
         to = lambda c: c / DESIGN.mhz / 1e3
         for m, p in r["modes"].items():
             s = r["single"][p]
             ax.plot(to(s["clocks"]), 100 * s["accuracy"], MARK[m], color=MODE[m], ms=8, mec=PAPER, mew=1.1, zorder=4)
-            right = m != "accurate"
-            ax.annotate(m, (to(s["clocks"]), 100 * s["accuracy"]), xytext=(8 if right else -8, -8 if right else -9), textcoords="offset points", fontsize=TICK, ha="left" if right else "right", va="center")
+            off, ha = ((4, 9), "right") if m == "accurate" else ((8, -8), "left")
+            ax.annotate(m, (to(s["clocks"]), 100 * s["accuracy"]), xytext=off, textcoords="offset points", fontsize=TICK, ha=ha, va="center")
         f, a = r["modes"]["fast"], r["modes"]["accurate"]
         pts = r["chains"][f"{f} > {a}"]
-        ax.plot([to(q["clocks"]) for q in pts[:-1]] , [100 * q["accuracy"] for q in pts[:-1]], "-", color=PL, lw=2, zorder=3)
+        ax.plot([to(q["clocks"]) for q in pts], [100 * q["accuracy"] for q in pts], "-", color=PL, lw=2, zorder=3)
         q = next(q for q in pts if q["limit"] == 0.8)
         ax.plot(to(q["clocks"]), 100 * q["accuracy"], "*", color=PL, ms=15, mec=PAPER, mew=1, zorder=5)
-        ax.annotate(f"auto, limit 0.8\n{100 * q['accuracy']:.2f} %, {to(q['clocks']):.3f} ms", (to(q["clocks"]), 100 * q["accuracy"]), xytext=(4, -12), textcoords="offset points", fontsize=TICK, ha="left", va="top")
-        title(ax, f"{ch}   {TITLES[t]}")
-        ax.set_xlabel("mean milliseconds per picture in the logic")
-        ax.set_xlim(0, None)
+        title(ax, f"{ch}   {TITLES[t]}", pad=24)
+        ax.plot([0.035], [1.045], "*", color=PL, ms=11, mec="none", transform=ax.transAxes, clip_on=False)
+        ax.text(0.09, 1.045, f"{100 * q['accuracy']:.2f} %, {to(q['clocks']):.3f} ms", transform=ax.transAxes, fontsize=NOTE, va="center")
+        ax.set_xlim(0, 1.12 * to(max(q["clocks"] for q in pts)))
         lo, hi = ax.get_ylim()
         ax.set_ylim(lo - 0.05 * (hi - lo), hi + 0.08 * (hi - lo))
-        ax.margins(x=0.1)
     axes[0][0].set_ylabel("correct answers, %")
-    fig.tight_layout(w_pad=1.5)
+    fig.subplots_adjust(left=0.062, right=0.99, top=0.865, bottom=0.215, wspace=0.26)
+    fig.text(0.526, 0.125, "mean milliseconds per picture in the logic", fontsize=NOTE, ha="center", va="center")
+    h = [plt.Line2D([], [], color=PL, lw=2), plt.Line2D([], [], color=PL, marker="*", ms=12, lw=0)]
+    fig.legend(h, ["fast first, accurate when the confidence is below a limit of 0 to 1", "limit 0.8"], loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.526, 0.0))
     return save_plot(fig, "cascade")
 
 
@@ -323,10 +326,10 @@ def calibration():
         for m in ("fast", "accurate"):
             q = r["calibration"][r["modes"][m]]
             b = [x for x in q["bins"] if x["share"] > 0.003]
-            ax.plot([x["confidence"] for x in b], [x["accuracy"] for x in b], "-" + MARK[m], color=MODE[m], ms=6, mec=PAPER, mew=0.8, label=f"{m}, mean error {100 * q['error']:.1f} %")
-        ax.legend(loc="upper left")
-        ax.set_xlim(0, 1.02)
-        ax.set_ylim(0, 1.15)
+            ax.plot([x["confidence"] for x in b], [x["accuracy"] for x in b], "-" + MARK[m], color=MODE[m], ms=6, mec=PAPER, mew=0.8, label=f"{m}: {100 * q['error']:.1f} %")
+        ax.legend(loc="lower right", handlelength=1.6, title="mean error", title_fontsize=TICK)
+        ax.set_xlim(0, 1.04)
+        ax.set_ylim(0, 1.06)
         ax.set_yticks([0, 0.25, 0.5, 0.75, 1], ["0", "25 %", "50 %", "75 %", "100 %"])
         ax.set_xticks([0, 0.5, 1], ["0", "50 %", "100 %"])
         ax.set_xlabel("confidence")
@@ -345,7 +348,8 @@ def learning():
         big, small = profiles(t)[0].name, profiles(t)[-1].name
         x = np.arange(1, len(log) + 1)
         first = next(i for i, r in enumerate(log) if r["phase"] == "integers")
-        ax.axvspan(first + 0.5, len(log) + 0.5, color="#efefef", lw=0, zorder=0)
+        end = len(log) + 0.5 + 0.015 * len(log)
+        ax.axvspan(first + 0.5, end, color="#ebebeb", lw=0, zorder=0, label="rounding switched on")
         ax.plot(x, [100 * r["train"] for r in log], color="#9a9a9a", lw=1.4, ls=(0, (5, 2)), label="largest, training pictures")
         for n, color, mark, text in ((big, MODE["accurate"], "o", "largest, test pictures"), (small, MODE["eco"], "v", "smallest, test pictures")):
             pts = [(i + 1, 100 * r[n]) for i, r in enumerate(log) if n in r]
@@ -354,14 +358,14 @@ def learning():
         top = max(100 * r["train"] for r in log)
         top = max(top, max(100 * r[big] for r in log if big in r))
         ax.set_ylim(low - 0.25 * (top - low), top + 0.1 * (top - low))
-        ax.set_xlim(0.5, len(log) + 0.5)
-        ax.text(len(log) + 0.35, ax.get_ylim()[0] + 0.03 * np.diff(ax.get_ylim())[0], "integers", fontsize=TICK, color=SOFT, ha="right", va="bottom")
+        ax.set_xlim(0.5, end)
         title(ax, f"{ch}   {TITLES[t]}")
         ax.set_xlabel("epoch")
     axes[0][0].set_ylabel("correct answers, %")
     fig.tight_layout(w_pad=1.5, rect=(0, 0.08, 1, 1))
     h, l = axes[0][0].get_legend_handles_labels()
-    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.01))
+    order = [l.index(t) for t in ("largest, training pictures", "largest, test pictures", "smallest, test pictures", "rounding switched on")]
+    fig.legend([h[i] for i in order], [l[i] for i in order], loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.01))
     return save_plot(fig, "learning")
 
 
@@ -370,7 +374,7 @@ def switching():
     d = load("reconfiguration")
     rows = [("another mode", "the next commands", (0, 0), MODE["fast"]), ("a guest mode", "constants, with every picture", (776 / 1e5, 1520 / 1e5), MODE["fast"]),
             ("another task", f"all tables, {d['tables_words'] * 8 / 1e3:.0f} KB", (d["tables_clocks"] / 1e5,) * 2, PL),
-            ("another circuit", f"the frames that differ, {d['partial_bytes'] / 1e6:.1f} MB", (d["partial_ms_best"], d["partial_ms_driver"]), ALERT), ("another circuit", f"the whole chip, {d['full_bytes'] / 1e6:.1f} MB", (d["full_ms_best"], d["full_ms_driver"]), ALERT)]
+            ("another circuit", f"the frames that differ, {d['partial_bytes'] / 1e6:.2f} MB", (d["partial_ms_best"], d["partial_ms_driver"]), ALERT), ("another circuit", f"the whole chip, {d['full_bytes'] / 1e6:.2f} MB", (d["full_ms_best"], d["full_ms_driver"]), ALERT)]
     fig, ax = plt.subplots(figsize=(11, 3.3))
     zero = 2e-3
     for i, (a, b, (lo, hi), color) in enumerate(rows):
@@ -381,7 +385,7 @@ def switching():
             continue
         ax.plot([lo, hi], [y, y], "-o", color=color, lw=6, ms=7, mew=0, zorder=3)
         f = lambda v: f"{v:.0f} ms" if v >= 2 else f"{v:.2f} ms" if v >= 0.1 else f"{v * 1e3:.0f} µs"
-        ax.text(hi * 1.3, y, f(lo) if f(lo) == f(hi) else f"{f(lo)} to {f(hi)}", va="center", fontsize=NOTE)
+        ax.text(hi * 1.3, y, f(lo) if f(lo) == f(hi) else f"{f(lo)} to {f(hi)}", va="center", fontsize=NOTE, zorder=4, bbox=dict(fc=PAPER, ec="none", pad=1.5))
     for v, text in ((frame_clocks(profile_of("cifar10", "w100_r32"))[0] / 1e5, "one CIFAR-10 picture,\naccurate mode"), (1e3 / 30, "one frame\nof the webcam")):
         ax.axvline(v, color=FAINT, lw=1, ls=(0, (4, 3)), zorder=1)
         ax.text(v, len(rows) + 0.72, text, fontsize=TICK, color=SOFT, ha="center", va="bottom", linespacing=1.15)
@@ -402,34 +406,37 @@ def bits():
     d = load("bits_cifar10")
     names = d["profiles"]
     look = {names[0]: ("accurate", MODE["accurate"], "o"), names[1]: ("fast", MODE["fast"], "D")}
-    fig, (ax, bx) = plt.subplots(1, 2, figsize=(11, 4.0), width_ratios=[1, 1.35])
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(11, 4.2), width_ratios=[1, 1.6])
     for n in names:
         mode, color, mark = look[n]
         pts = [(8, 100 * d["reference"][n])] + [(int(b), 100 * r[n]) for b, r in d["everything"].items()]
-        ax.plot(*zip(*pts), color=color, marker=mark, ms=7, mec=PAPER, mew=1.2, label=f"{mode}: only rounded")
-        if have("accuracy_cifar10_w4"):
-            ax.plot([4], [100 * load("accuracy_cifar10_w4")["profiles"][n]["top1"]], mark, color=PAPER, mec=color, mew=1.8, ms=8, zorder=5, label=f"{mode}: trained with them")
+        ax.plot(*zip(*pts), color=color, marker=mark, ms=7, mec=PAPER, mew=1.2, label=mode)
     ax.set_xlim(8.4, 2.6)
     ax.set_xticks([8, 7, 6, 5, 4, 3])
-    ax.set_xlabel("bits of all weights")
+    ax.set_xlabel("bits of all weights, rounded without training")
     ax.set_ylabel("correct answers, %")
     ax.legend(loc="lower left")
     title(ax, "a   All sections together")
-    rows = list(d["sections"].items())
+    ref, color = 100 * d["reference"][names[0]], MODE["accurate"]
+    rows = [*d["sections"].items(), ("pointwise 2 to 7 together", d["chosen"])]
+    total = sum(r["weights"] for r in d["sections"].values())
+    ticks = []
     for i, (k, r) in enumerate(rows):
-        y = len(rows) - i
-        ref = 100 * d["reference"][names[0]]
+        y = len(rows) - i - 0.35 * (i == len(rows) - 1)
+        ticks.append((y, f"{k}, {100 * r['weights'] / total:.1f} %"))
         v4, v3 = 100 * r["4"][names[0]] - ref, 100 * r["3"][names[0]] - ref
         bx.plot([v3, v4], [y, y], color="#c9c9c9", lw=2, zorder=1)
-        bx.plot([v4], [y], "o", color=MODE["accurate"], ms=8, mec=PAPER, mew=1.2, zorder=3, label="4 bits" if i == 0 else None)
-        bx.plot([v3], [y], "o", color=PAPER, mec=MODE["accurate"], mew=1.8, ms=7, zorder=3, label="3 bits" if i == 0 else None)
-    total = sum(r["weights"] for _, r in rows)
-    bx.set_yticks([len(rows) - i for i in range(len(rows))], [f"{k}, {100 * r['weights'] / total:.1f} %" for k, r in rows])
+        bx.plot([v4], [y], "o", color=color, ms=8, mec=PAPER, mew=1.2, zorder=3, label="4 bits, rounded" if i == 0 else None)
+        bx.plot([v3], [y], "o", color=PAPER, mec=color, mew=1.8, ms=7, zorder=3, label="3 bits, rounded" if i == 0 else None)
+        if "trained" in r:
+            bx.plot([100 * r["trained"][names[0]] - ref], [y], "*", color=PL, ms=14, mec=PAPER, mew=1, zorder=4, label="4 bits, trained")
+    bx.set_yticks(*zip(*ticks))
     bx.grid(True, axis="x")
     bx.grid(False, axis="y")
+    bx.set_xlim(None, 2)
     bx.set_xlabel("change of the accuracy in points, accurate mode")
-    bx.legend(loc="lower left")
-    title(bx, "b   One section at a time, with its share of the weights")
+    bx.legend(loc="center left", bbox_to_anchor=(0.01, 0.55))
+    title(bx, "b   Some sections only, with their share of the weights")
     fig.tight_layout(w_pad=2)
     return save_plot(fig, "bits")
 

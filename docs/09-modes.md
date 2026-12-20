@@ -41,14 +41,21 @@ The configuration of the XC7Z020 has 4.05 MB. The port through which the process
 <p align="center"><img src="../figures/results/switching.png" width="100%"></p>
 
 <!-- table:switching -->
+| change to | what has to be loaded | time |
+|---|---|---:|
+| another **mode** of any task in the chip | nothing: the next picture has other commands | **0** |
+| constants of a guest mode | 776 to 1,520 words with every picture | 8 to 15 µs per picture |
+| another **task** | all tables, 38,314 words of 8 bytes | 0.38 ms |
+| another circuit, only the frames that differ | 1.97 MB | 5 to 14 ms |
+| another circuit, the whole chip | 4.05 MB | 10 to 28 ms |
 <!-- end -->
 
-Partial reconfiguration replaces only a region. The two streaming circuits of [chapter 10](10-streaming.md), one for digits and one for clothes, were built with the same tools and fill the same area, so they show what such a region would cost:
-
-<!-- reconfiguration-text -->
+Partial reconfiguration replaces only a region. The two streaming circuits of [chapter 10](10-streaming.md), one for digits and one for clothes, were built with the same tools and fill the same area, so they show what such a region would cost. The configuration consists of 10,008 frames, the smallest units that can be written. 4,828 of
+them, 1.97 MB, differ between the two files, and they would load in 5 to 14 ms. A smaller region loads faster in proportion, but it also holds less arithmetic. In practice there is more to do: the region has to be fixed before the first circuit is built, every version needs the same pins to the rest of the chip, and the rest must be
+protected from the signals of a half-loaded region.
 
 When does swapping pay? Let the special circuit save $\Delta t$ per picture and the swap cost $T$. It needs at least $T/\Delta t$ pictures in the same mode before it wins. For the narrow MNIST network the circuit of chapter 10 saves 39 µs per picture against the engine, so a swap of 28 ms pays after 700 pictures. A camera that changes its
-mode because *this* frame looks difficult changes hundreds of times per second. For it, time-sharing one engine is right by a factor of a thousand; for a camera that learns in the morning what it has to do for the rest of the day, a special circuit can be worth it.
+mode because *this* frame looks difficult may change with every frame. For it, only one engine shared in time makes sense, because a swap lasts as long as 6 to 900 pictures. For a camera that learns in the morning what it has to do for the rest of the day, a special circuit can be worth it.
 
 ## 9.4 The adaptive mode
 
@@ -67,9 +74,13 @@ $$\bar t = t_{fast} + q\,t_{accurate}, \qquad q = \text{share of pictures below 
 |---|---:|---:|---:|---:|
 | MNIST | 98.55 %, 0.031 ms | 99.48 %, 0.146 ms | **99.48 %, 0.046 ms** | 10 % |
 | Fashion-MNIST | 88.59 %, 0.031 ms | 92.40 %, 0.146 ms | **92.23 %, 0.077 ms** | 31 % |
+| CIFAR-10 | 81.29 %, 0.159 ms | 89.62 %, 0.814 ms | **89.25 %, 0.520 ms** | 44 % |
+| Tiny ImageNet | 38.87 %, 0.388 ms | 47.80 %, 1.026 ms | **47.81 %, 1.351 ms** | 94 % |
 <!-- end -->
 
-<!-- cascade-text -->
+For digits the adaptive mode is as good as the accurate network in a third of its time. For clothes it is 0.2 points worse in half of the time, for CIFAR-10 0.4 points worse in two thirds. For **Tiny ImageNet it does not pay**. Among 200 classes the fast network is rarely sure, 94 % of the pictures go through both, and the mean time is a third longer
+than that of the accurate network alone. The formula says where the border lies: the adaptive mode is faster than the accurate one only for $q < 1 - t_{fast}/t_{accurate}$, here for less than 62 % second looks. A lower limit does not help either. At 0.3 the time is the same as for the accurate network and the accuracy 1.8 points lower. For this task a fixed mode
+is the better choice, and the camera can make it the next mode as easily as any other.
 
 The method is old; cascades of classifiers are known from face detection and have been studied for networks as "I don't know" cascades [[11]](references.md) and as early exits [[12]](references.md). What makes it attractive here is that both stages are in the chip at the same time and share their weights.
 

@@ -3,6 +3,7 @@
     python figures/scripts/diagrams_flow.py [name ...]
 """
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
@@ -104,8 +105,8 @@ def strategies():
             c.arrow([(xx + 0.385, 3.98), (xx + 0.5, 3.98)], color=PL, lw=1.6)
     c.text(x + W / 2, 2.5, "layer", color=SOFT)
     # numbers
-    clocks = [serial_clocks(p), frame_clocks(p)[0], 1091]
-    rows = [("products per clock", ["1", "304", "368"]), ("bits of weights, activations", ["8 or 4, 8", "8 or 4, 8", "4, 4"]), ("clocks, MNIST, width 0.25", [f"{v:,}" for v in clocks]), ("pictures per second", [f"{1e8 / v:,.0f}" for v in clocks]),
+    clocks = [serial_clocks(p), frame_clocks(p)[0], load("rtl_stream_trained")[0]["clocks_per_picture"]]
+    rows = [("products per clock", ["1", "304", "368"]), ("bits of weights, activations", ["8 or 4, 8", "8 or 4, 8", "4, 4"]), ("clocks, MNIST, width 0.25", [f"{v:,.0f}" for v in clocks]), ("pictures per second", [f"{1e8 / v:,.0f}" for v in clocks]),
             ("another mode", ["next command", "next command", "another bitstream"]), ("another network", ["tables, 0.4 ms", "tables, 0.4 ms", "another bitstream"])]
     for i, (name, v) in enumerate(rows):
         y = 2.1 - i * 0.28
@@ -209,7 +210,7 @@ def tables():
             p = Profile(t, int(w) / 100, int(r))
             ls = p.layers()
             wanted.append((t, m, sum(l.outputs for l in ls) // 8 + 2, sum(l.inputs for l in ls) // 8, p.macs))
-    guests = choose_guests([(a, b, (a + b) / macs) for _, _, a, b, macs in wanted])
+    guests = choose_guests([(a, b, Fraction(a + b, macs)) for _, _, a, b, macs in wanted])
     c = Canvas(11, 5.1)
     c.text(0.3, 4.85, "The tables of the chip with three networks and twelve modes: weights once per network, constants once per mode", size=BASE + 1, ha="left")
     left, width = 2.75, 7.95

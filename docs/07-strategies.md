@@ -12,7 +12,7 @@ bitstream, and behind the same Python driver.
 It takes 213 ms. The processor is twenty times faster, although the circuit wastes nothing: at 100 MHz it does a hundred million products per second, and the NEON units of the two cores do billions. This is the first lesson about FPGAs. **Logic is not fast, it is wide.** A clock of 100 MHz against 650 MHz has to be made up by doing
 many things at once.
 
-It is still a useful circuit. It reads the same commands as the large engine, so it was the first test of the command format, the memory layout and the driver, and it takes a twentieth of the chip.
+It is still a useful circuit. It reads the same commands as the large engine, so it was the first test of the command format, the memory layout and the driver, and it takes a twentieth of the look-up tables.
 
 ## 7.2 Which loop to unroll
 
@@ -47,8 +47,8 @@ Is 8 inputs × 16 outputs × 2 pixels the right shape? The clock model of this r
 Three things can be read off:
 
 * **Pixels are the best direction.** At the same number of slices, more pixels beat more channels: they speed up the depthwise step too, and they bring the packing.
-* **The depthwise step is the weak point** of this engine in the fast modes. Three kernel rows per clock instead of one would raise the mean speed by 31 %, but the engine would need 224 slices, four more than the chip has.
-* Within 220 slices, 8 × 8 with four pixels would be 26 % faster than this design, and 16 × 8 with three kernel rows 35 %. The first needs a feature memory of 256 bits and windows of four pixels, the second a line buffer, because three rows have to arrive at once.
+* **The depthwise step is the weak point** of this engine in narrow networks. Three kernel rows per clock instead of one would raise the mean speed over all modes by 23 %, that of the narrowest by 48 %, but the engine would need 224 slices, four more than the chip has.
+* Within 220 slices, 8 × 8 with four pixels would be 17 % faster than this design, and 16 × 8 with three kernel rows 26 %. The first needs a feature memory of 256 bits and windows of four pixels, the second a line buffer, because three rows have to arrive at once.
 
 The design in this repository takes the simplest memory system, one read port of 128 bits and no line buffer, and leaves 44 slices unused. The figure says what the next version should try first.
 
@@ -63,6 +63,20 @@ bitstream.
 ## 7.5 Side by side
 
 <!-- table:designs -->
+|  | one multiplier | multi-mode engine | one circuit per layer |
+|---|---:|---:|---:|
+| bitstream | `smartcam_serial.bit` | `smartcam.bit` | `smartcam_stream.bit` |
+| products per clock | 1 | 304 | 368 |
+| bits of weights, activations | 8 or 4, 8 | 8 or 4, 8 | 4, 4 |
+| look-up tables, of 53,200 | 3,509 (7 %) | 10,371 (19 %) | 18,369 (35 %) |
+| flip-flops, of 106,400 | 2,977 (3 %) | 10,343 (10 %) | 14,156 (13 %) |
+| DSP slices, of 220 | 2 (1 %) | 176 (80 %) | 76 (35 %) |
+| block memories, of 140 | 114 (81 %) | 114 (81 %) | 0 (0 %) |
+| highest clock after routing | 106 MHz | 109 MHz | 116 MHz |
+| MNIST, width 0.25, per second at 100 MHz | 225 | 19,849 | 91,620 |
+| CIFAR-10, width 1, per second at 100 MHz | 4.7 | 1,228 | does not fit |
+| another mode | next command | next command | another bitstream |
+| another network | new tables | new tables | another bitstream |
 <!-- end -->
 
 For a camera with several modes the engine in the middle is the right choice: its speed is enough for any camera, and everything that makes up a mode is data. The assembly line wins when one fixed network has to run as fast as the pixels arrive.

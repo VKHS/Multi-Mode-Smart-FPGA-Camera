@@ -105,8 +105,7 @@ def bits():
     a, b, c = load("accuracy_cifar10")["profiles"], load("accuracy_cifar10_w4")["profiles"], load("bits_cifar10")
     rows = []
     for mode, n in MODES["cifar10"].items():
-        cut = c["pointwise"]["4"].get(n) if "pointwise" in c else None
-        rows.append([f"`{mode}`: width {width(profile('cifar10', n))}, {profile('cifar10', n).size} × {profile('cifar10', n).size}", pc(a[n]["top1"]), "" if cut is None else pc(cut), pc(b[n]["top1"]), signed(100 * (b[n]["top1"] - a[n]["top1"]))])
+        rows.append([f"`{mode}`: width {width(profile('cifar10', n))}, {profile('cifar10', n).size} × {profile('cifar10', n).size}", pc(a[n]["top1"]), pc(c["modes"]["4"][n]), pc(b[n]["top1"]), signed(100 * (b[n]["top1"] - a[n]["top1"]))])
     return table(["CIFAR-10", "8 bits", "4 bits, only rounded", "4 bits, trained", "cost"], rows, ["---", "---:", "---:", "---:", "---:"])
 
 

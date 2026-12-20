@@ -78,32 +78,46 @@ network, or a second task.
 <p align="center"><img src="../figures/results/resources.png" width="100%"></p>
 
 <!-- table:resources -->
+| block | module | look-up tables | flip-flops | DSP slices | block memories |
+|---|---|---:|---:|---:|---:|
+| multi-mode engine | [`cam_core`](../rtl) | 9,282 | 9,046 | 176 | 114 |
+| control | [`cam_control`](../rtl) | 588 | 801 | 0 | 0 |
+| front end | [`cam_front`](../rtl) | 2,755 | 2,772 | 32 | 12 |
+| back end | [`cam_back`](../rtl) | 5,980 | 5,302 | 144 | 70 |
+| feature memory | [`cam_feature`](../rtl) | 0 | 0 | 0 | 32 |
+| one chain of eight slices | [`cam_chain`](../rtl) | 67 | 255 | 8 | 0 |
+| one requantiser | [`cam_lane`](../rtl) | 52 | 44 | 1 | 0 |
+| one multiplier | [`cam_serial`](../rtl) | 2,534 | 1,654 | 2 | 114 |
+| one circuit per layer | [`cam_stream`](../rtl) | 17,486 | 12,809 | 76 | 0 |
+| DMA | [`cam_dma`](../overlay/rtl) | 621 | 717 | 0 | 0 |
+| register port | [`cam_regs`](../overlay/rtl) | 33 | 122 | 0 | 0 |
+| **the chip** | XC7Z020 | **53,200** | **106,400** | **220** | **140** |
 <!-- end -->
 
-The engine is limited by memory, not by logic. A wide weight memory is the price for 256 products per clock, and 114 of 140 block memories are in use. A third of the logic is free. The streaming circuit is the mirror image: no block memory at all, and everything in look-up tables.
+The engine is limited by memory, not by logic. A wide weight memory is the price for 256 products per clock, and 114 of 140 block memories are in use. Four fifths of the look-up tables are free. The streaming circuit is the mirror image: no block memory at all, and everything in look-up tables.
 
 ## 13.4 What the modes are good for
 
 | situation | mode | why |
 |---|---|---|
 | one frame at a time from a webcam | `accurate` | the camera needs 33 ms per frame; no mode is the bottleneck |
-| the same, with the best accuracy for the least work | `auto` | the fast network answers most frames, the accurate one the rest |
+| the same, with the best accuracy for the least work | `auto` | the fast network answers most frames, the accurate one the rest; with 200 classes too few of them ([Section 9.4](09-modes.md#94-the-adaptive-mode)) |
 | many windows per frame: where is it? | `fast`, `eco` | 15 windows in the time of three accurate pictures |
 | a large archive of pictures | `balanced` or `eco` | thousands of pictures per second; the accuracy decides |
 | battery | `eco`, then `auto` | the work per answer falls by a factor of five to eleven |
 
 ## 13.5 What we learned
 
-1. **One engine is enough for all shapes, but not equally good for all.** Wide layers use 85 % of the multipliers, narrow ones 45 %. The unit that waits changes with the width, so a design that is balanced for one profile is unbalanced for the others.
+1. **One engine is enough for all shapes, but not equally good for all.** The widest CIFAR-10 network keeps 85 % of the multipliers busy, the narrowest 45 %. The unit that waits changes with the width, so a design that is balanced for one profile is unbalanced for the others.
 2. **What cannot be shared is small.** Weights dominate the memory and can be shared between widths and input sizes. The normalisation cannot, and costs 48 bits per channel and profile.
 3. **Configuration belongs into the data stream.** The engine has no mode register. A picture brings its own program, so there is no moment at which the mode is wrong, nothing to synchronise, and nothing to wait for.
 4. **The fastest circuit is not the best camera.** One circuit per layer is several times faster on a small network, but it cannot change, and it cannot hold a large network.
 5. **Comparing integers finds what comparing accuracies hides.** Every error of this project showed as a difference in the first picture; hardly any would have shown in the accuracy of ten pictures.
-6. **The processor is better than its reputation.** From the textbook loop to good NEON code lies a factor of eight, as much as from there to the logic.
+6. **The processor is better than its reputation.** From the textbook loop in C++ to good NEON code lies a factor of six to eight, nearly as much as from there to the logic.
 
 ## 13.6 Possible next steps
 
-* Three kernel rows per clock with a line buffer, or four pixels per clock: 26 to 35 % more speed from the 44 unused DSP slices ([Section 7.3](07-strategies.md#73-other-sizes)).
+* Three kernel rows per clock with a line buffer, or four pixels per clock: 17 to 26 % more speed from the 44 unused DSP slices ([Section 7.3](07-strategies.md#73-other-sizes)).
 * Sums per channel before the classifier: saves most of the 14 % that 200 classes cost.
 * Weights from the external memory, layer by layer, for networks beyond 256 KB.
 * A detector instead of a classifier: the same layers, with the maps read back instead of the sums. The companion project [YOLOv8 detection head on the PYNQ-Z2](https://github.com/VKHS/FPGA-Acceleration-of-the-YOLOv8-Detection-Head) shows the other half.

@@ -13,7 +13,10 @@ Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next
 <!-- table:overlays -->
 | file | look-up tables | flip-flops | DSP slices | block memories | possible clock | clock used |
 |---|---:|---:|---:|---:|---:|---:|
-| `smartcam.bit` | 10,376 (20 %) | 10,333 (10 %) | 176 (80 %) | 114 (81 %) | 117 MHz | 100 MHz |
+| `smartcam.bit` | 10,371 (19 %) | 10,343 (10 %) | 176 (80 %) | 114 (81 %) | 109 MHz | 100 MHz |
+| `smartcam_serial.bit` | 3,509 (7 %) | 2,977 (3 %) | 2 (1 %) | 114 (81 %) | 106 MHz | 100 MHz |
+| `smartcam_stream.bit` | 18,369 (35 %) | 14,156 (13 %) | 76 (35 %) | 0 (0 %) | 116 MHz | 100 MHz |
+| `smartcam_stream_fashion.bit` | 18,317 (34 %) | 14,106 (13 %) | 70 (32 %) | 0 (0 %) | 104 MHz | 100 MHz |
 <!-- end -->
 
 | file | content |
@@ -50,4 +53,4 @@ cmake --build build -j2
 The patch adds three things: the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others; a file with regions of the chip for parts of the design; and
 a factor for the space that the placer gives to every cell. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
 
-Yosys 0.33 connects the parity inputs of a block memory with 72 data bits wrongly ([Section 12.4](../docs/12-verification.md#124-the-bits-themselves)). The design avoids that shape, so the version does not matter.
+Yosys 0.33 connects the parity inputs of a block memory with 72 data bits wrongly ([Section 12.4](../docs/12-verification.md#124-the-bits-themselves)). The design avoids that shape, so the version does not matter. The same holds for 36 Kb memories with a single data bit, for which nextpnr leaves out configuration bits.

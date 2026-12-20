@@ -78,18 +78,18 @@ Place and route is the part of the work in which a good block diagram meets the 
 * **Registers belong into the hard blocks.** Every DSP slice uses its input, product and output registers; the cascade stays in its column.
 * **Copies instead of long wires.** Signals that steer all sixteen chains exist sixteen times (`(* keep *)` in `cam_back.v`).
 * **Distance to the processor.** The processing system occupies one corner of the chip, and the wires along its edge are scarce. The first attempts placed the accelerator right beside it, and the router gave up with 20,000 conflicts. The final flow assigns a region to every part ([`overlay/floorplan.txt`](../overlay/floorplan.txt)) and tells
-  the placer to leave more space between cells. Then the router converges in six rounds.
+  the placer to leave more space between cells. Then the router converges in five rounds.
 
 <p align="center"><img src="../figures/diagrams/floorplan.png" width="100%"></p>
 
 <!-- table:timing -->
-| engine after routing, 117 MHz | table outputs used | flip-flops | DSP slices | block memories |
+| engine after routing, 109 MHz | table outputs used | flip-flops | DSP slices | block memories |
 |---|---:|---:|---:|---:|
-| DMA and registers | 1,669 | 1,289 |  |  |
+| DMA and registers | 1,651 | 1,297 |  |  |
 | control | 1,195 | 972 |  |  |
 | feature memory | 0 | 0 |  | 32 |
-| front end | 3,678 | 2,770 | 32 | 12 |
-| back end | 8,354 | 5,302 | 144 | 70 |
+| front end | 3,677 | 2,772 | 32 | 12 |
+| back end | 8,349 | 5,302 | 144 | 70 |
 <!-- end -->
 
 ## 8.9 The same engine in HLS C++

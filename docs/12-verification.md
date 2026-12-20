@@ -7,6 +7,17 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 ## 12.1 What is compared
 
 <!-- table:checks -->
+| from → to | compared | script | result |
+|---|---|---|---|
+| PyTorch in training → integers | accuracy on 10,000 pictures | [`experiments/accuracy.py`](../experiments/accuracy.py) | see [Section 4.4](04-training.md#44-rounding-in-the-loop) |
+| integers → processor engine, PC and ARM code | every sum of the classes | [`sim/test_ps.py`](../sim/test_ps.py) | equal |
+| integers → multi-mode engine | every word of every map | [`sim/test_rtl.py`](../sim/test_rtl.py) | 875,440 words equal |
+| the same with trained networks and test pictures | every word of every map | `sim/test_rtl.py --trained` | 594,400 words equal |
+| integers → one multiplier | every word of every map | `sim/test_rtl.py --serial` | 34,968 words equal |
+| integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 5,790 sums equal |
+| integers → HLS C++ | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 716,176 words equal |
+| driver + DMA + accelerator, three designs, fast and slow memory | sums, clocks, registers | [`sim/test_overlay.py`](../sim/test_overlay.py) | 5,360 sums equal |
+| the bits of the `.bit` files, read back into gates | sums, clocks, registers | [`sim/test_bitstream.py`](../sim/test_bitstream.py) | 920 sums equal |
 <!-- end -->
 
 Random networks reach the corners of the arithmetic better than trained ones: negative sums, sums that overflow the range of a byte, weights of −127 and 127 only, all widths, all sizes, maps with an odd number of columns, maps that overlap in the memory. Trained networks then show that the real thing works, with real pictures.
@@ -38,11 +49,22 @@ The bitstreams of this repository are not made by AMD's tools but by open-source
 [`overlay/readback.py`](../overlay/readback.py) reads a `.bit` file and turns it back into a circuit: every configuration bit that is set becomes a switch, a truth table, a flip-flop, a memory, or a DSP slice. It uses no file of the synthesis or the placement. The result is Verilog, and it goes into the same simulation as the original, with the
 same Python driver.
 
-This test found an error that every other test had passed. In the first bitstream the clocks were right and all sums were wrong. The trace led to the constants: bits 53 and 62 of each 64-bit word were lost. Yosys 0.33 connects four parity inputs of a block memory with 72 data bits to the wrong wires; one digit in a library file is
+This test found two errors that every other test had passed. In the first bitstream of the engine the clocks were right and all sums were wrong. The trace led to the constants: bits 53 and 62 of each 64-bit word were lost. Yosys 0.33 connects four parity inputs of a block memory with 72 data bits to the wrong wires; one digit in a library file is
 wrong (`71` instead of `72`). The Verilog was right, its simulation was right, and the chip would have been wrong. The tables now use memories of 32 bits, where the faulty line is never used, and they take the same space.
 
+The second one showed in the same way, with one multiplier in the chip. Its weights lay in memories of 32,768 × 1 bit. A 36 Kb block with one data bit needs further configuration bits (in the database: `BRAM36_READ_WIDTH_B_1`, `BRAM36_WRITE_WIDTH_A_1`), and nextpnr does not write them. The weights now lie in memories of
+16,384 × 2 bits. On a board both errors would have looked the same: plausible times, senseless answers, and nothing that points to a memory.
+
 <!-- table:bitstream -->
+| file, read back | switches that are closed | look-up tables | flip-flops | DSP slices | block memories | sums compared | errors in sums, clocks, bits |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `smartcam.bit` | 258,697 | 10,581 | 10,343 | 176 | 114 | 720 | 0 |
+| `smartcam_serial.bit` | 108,316 | 4,198 | 2,977 | 2 | 114 | 80 | 0 |
+| `smartcam_stream.bit` | 262,774 | 21,127 | 14,156 | 76 | 0 | 60 | 0 |
+| `smartcam_stream_fashion.bit` | 257,386 | 21,137 | 14,106 | 70 | 0 | 60 | 0 |
 <!-- end -->
+
+The files hold more look-up tables than the netlists in [Section 13.3](13-results.md#133-resources), because some of them only pass a signal on to a carry chain or a flip-flop.
 
 ## 12.5 What remains open
 

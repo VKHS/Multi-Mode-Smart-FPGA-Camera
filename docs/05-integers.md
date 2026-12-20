@@ -53,14 +53,21 @@ The command of a layer has a flag for four-bit weights. They halve the memory of
 
 <p align="center"><a href="../experiments/bits.py"><img src="../figures/results/bits.png" width="100%"></a></p>
 
-<!-- bits-text -->
+Seven bits everywhere cost almost nothing, six cost two points, and with four the network falls from 90 to 71 %. The right half shows why: nearly all of the loss comes from the depthwise weights. They are 4 % of all weights, but a filter has only nine of them, and an error in one of the nine stays in every value of its channel. A
+pointwise layer adds up hundreds of products, and their rounding errors cancel each other: four bits cost 0.2 to 1 point, and the two largest layers, two thirds of all weights, lose least. **The bits belong where nine numbers decide, and can be saved where hundreds are added.**
 
-Training with the coarse weights in the loop recovers most of the loss:
+So the variant `cifar10_w4` uses four bits for the pointwise layers 2 to 7, 94 % of the weights. Its weights need 782 rows of the memory instead of 1,526. Only rounded, these layers together cost three points. Training with the coarse weights in the loop recovers nearly all of them:
 
 <!-- table:bits -->
+| CIFAR-10 | 8 bits | 4 bits, only rounded | 4 bits, trained | cost |
+|---|---:|---:|---:|---:|
+| `eco`: width 0.5, 16 × 16 | 75.54 | 72.69 | 75.18 | −0.36 |
+| `fast`: width 0.5, 24 × 24 | 81.29 | 78.41 | 81.16 | −0.13 |
+| `balanced`: width 0.75, 24 × 24 | 84.65 | 81.63 | 84.55 | −0.10 |
+| `accurate`: width 1, 32 × 32 | 89.62 | 86.75 | 89.44 | −0.18 |
 <!-- end -->
 
-The depthwise weights and the first layer keep eight bits in this variant: together they are 3 % of the weights, so there is nothing to gain from them. The network of [chapter 10](10-streaming.md) goes further, with four bits for **all** weights and activations.
+The depthwise weights, the first pointwise layer and the classifier keep eight bits: together they are 6 % of the weights, so there is little to gain from them. The network of [chapter 10](10-streaming.md) goes further, with four bits for **all** weights and activations.
 
 ## 5.5 Pictures in integers, too
 
