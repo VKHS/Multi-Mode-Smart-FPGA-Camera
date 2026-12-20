@@ -18,6 +18,7 @@ PARTS = dict(
     multi=[("DMA and registers", r"^u_pl\.(?!u_core)"), ("control", r"u_core\.u_control|u_core\.(?!u_)"), ("feature memory", r"u_core\.u_feature"), ("front end", r"u_core\.u_front"), ("back end", r"u_core\.u_back")],
     serial=[("DMA and registers", r"^u_pl\.(?!u_core)"), ("accelerator", r"u_core")],
     stream=[("DMA and registers", r"^u_pl\.(?!u_core)"), ("protocol", r"u_core\.(?!u_net)"), *[(f"layer {n + 1}", rf"u_(?:window|depth|point){n}\b") for n in range(6)], ("classes", r"u_classes|flattenu_cla")])
+PARTS["stream_fashion"] = PARTS["stream"]
 KINDS = {"SLICE_LUTX": 0, "SLICE_FFX": 1, "CARRY4": 2, "DSP48E1_DSP48E1": 3, "RAMB36E1_RAMB36E1": 4, "SELMUX2_1": 5, "RAMB18E1_RAMB18E1": 6}
 LUTRAM = {"RAM32X1D": 2, "RAM64X1D": 2, "RAM128X1D": 4, "RAM32M": 4, "RAM64M": 4}
 
