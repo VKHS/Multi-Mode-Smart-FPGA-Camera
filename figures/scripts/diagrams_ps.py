@@ -48,15 +48,11 @@ def ps_engine():
 
 
 def neon():
-    """The schedule of the pointwise loop: from the disassembly of the engine and the pipeline model (needs build/ps/dis.txt, made by experiments/ps_profile.py)."""
+    """The schedule of the pointwise loop: its machine instructions (from experiments/ps_profile.py) in the pipeline model."""
     import a9model
 
-    code, names = a9model.read_disassembly(ROOT / "build" / "ps" / "dis.txt")
-    pcs = [a for a in sorted(code) if "kernel_pointwise" in names.get(a, "")]
-    last = next(a for a in pcs if code[a].startswith("bne"))
-    first = int(code[last].split("\t")[1].split()[0], 16)
     trace = []
-    clocks = a9model.schedule([code[a] for a in pcs if first <= a <= last], trace=trace)
+    clocks = a9model.schedule(load("ps_profile")["inner_loop"], trace=trace)
     ops = [t for t in trace if t[0] == 5 and t[2] in ("neon", "nmem")]
     t0 = min(t[3] for t in ops)
     c = Canvas(11, 4.3)

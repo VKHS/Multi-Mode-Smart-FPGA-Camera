@@ -96,6 +96,14 @@ def prepare():
     return out
 
 
+def inner_loop(code, names):
+    """The instructions of the innermost pointwise loop, for the schedule in figures/scripts/diagrams_ps.py."""
+    pcs = [a for a in sorted(code) if "kernel_pointwise" in names.get(a, "")]
+    last = next(a for a in pcs if code[a].startswith("bne"))
+    first = int(code[last].split("\t")[1].split()[0], 16)
+    return [code[a] for a in pcs if first <= a <= last]
+
+
 def rounded(o):
     return {k: rounded(v) for k, v in o.items()} if isinstance(o, dict) else [rounded(v) for v in o] if isinstance(o, (list, tuple)) else float(f"{o:.6g}") if isinstance(o, (float, np.floating)) else o
 
@@ -116,7 +124,7 @@ if __name__ == "__main__":
     build(True)
     (B / "dis.txt").write_text(disassembly())
     CODE = read_disassembly(B / "dis.txt")
-    res = dict(clock_hz=CLK, l2_ns=L2_NS, ddr_ns=DDR_NS, two_core_speedup=THREADS2, engine={}, python={})
+    res = dict(clock_hz=CLK, l2_ns=L2_NS, ddr_ns=DDR_NS, two_core_speedup=THREADS2, inner_loop=inner_loop(*CODE), engine={}, python={})
     show = lambda k, r: print(f"{k:34s} {r['macs'] / 1e6:6.2f} M MAC, one core {r['ms'][0]:8.2f} to {r['ms'][1]:8.2f} ms, {r['macs'] / r['pipeline']:.2f} MAC per clock, {r.get('functions')}", flush=True)
     for task, names in (("cifar10", None), ("tinyimagenet", None), ("mnist", None)):
         net = random_network(task, 1)
