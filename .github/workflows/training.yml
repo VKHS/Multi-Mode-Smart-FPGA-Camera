@@ -1,12 +1,10 @@
-# Trains the networks of the medium datasets on the runners' processors. Started by a push to the branch "training" or by hand. The weights and the
-# course of the training go to a branch results-<name>, where `git fetch` finds them, and to the artifacts of the run.
+# Trains the networks of the medium datasets on the runners' processors, with the settings of the weights in this repository. Started by hand: Actions,
+# training, Run workflow. Up to two and a half hours per network; the weights and the course of the training are the artifacts of the run.
 name: training
 on:
-  push:
-    branches: [training]
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   train:
     name: ${{ matrix.name }}
@@ -60,12 +58,3 @@ jobs:
             weights/tinyimagenet*.npz
             results/*cifar10*.json
             results/*tinyimagenet*.json
-      - name: Keep the result on a branch of its own
-        run: |
-          git config user.name "Abdolvahab Khalili Sadaghiani"
-          git config user.email "32028020+VKHS@users.noreply.github.com"
-          git checkout --orphan results-${{ matrix.name }}
-          git rm -rq --cached .
-          git add -f $(ls weights/cifar10*.npz weights/tinyimagenet*.npz results/*_cifar10*.json results/*_tinyimagenet*.json 2>/dev/null)
-          git commit -qm "Trained: ${{ matrix.name }}"
-          git push -f origin results-${{ matrix.name }}
