@@ -1,0 +1,27 @@
+[
+ {
+  "change": "nothing",
+  "words": 7700,
+  "different": 0
+ },
+ {
+  "change": "lowest bit of one pointwise weight",
+  "words": 7700,
+  "different": 937
+ },
+ {
+  "change": "lowest bit of one depthwise weight",
+  "words": 7700,
+  "different": 2072
+ },
+ {
+  "change": "lowest bit of a weight in the first layer",
+  "words": 7700,
+  "different": 4630
+ },
+ {
+  "change": "bit 9 of one offset",
+  "words": 7700,
+  "different": 3499
+ }
+]
