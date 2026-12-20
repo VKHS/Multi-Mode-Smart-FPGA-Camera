@@ -1,0 +1,20 @@
+{
+ "full_bytes": 4045564,
+ "frames": 10008,
+ "frames_changed": 4828,
+ "runs": 55,
+ "partial_bytes": 1974012,
+ "full_ms_best": 10.11391,
+ "full_ms_driver": 27.900441379310344,
+ "partial_ms_best": 4.93503,
+ "partial_ms_driver": 13.613875862068966,
+ "tables_words": 38314,
+ "tables_clocks": 38314,
+ "tasks": [
+  "mnist",
+  "fashion",
+  "cifar10"
+ ],
+ "saved_per_picture_us": 39.4654,
+ "pictures_until_it_pays": 706.9595488531813
+}

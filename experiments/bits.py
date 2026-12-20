@@ -3,7 +3,8 @@
     python experiments/bits.py cifar10 --pictures 5000
 
 A weight of eight bits is moved to the nearest value that b bits could express (the scale of every channel stays). The arithmetic does not change, so the
-C++ engine computes the accuracy. results/accuracy_cifar10_w4.json is the counterpart: four bits after training with them.
+C++ engine computes the accuracy. The last rows belong to the choice of this project, four bits for the large pointwise layers: first only rounded, then
+with the network that was trained that way (weights/cifar10_w4.npz).
 """
 import argparse
 import json
@@ -31,6 +32,27 @@ def sections(net):
     out = {"depthwise, all layers": [("dw", i) for i in range(n)]}
     out.update({f"pointwise {i + 1}": [("pw", i)] for i in range(n)})
     out["classifier"] = [("fc", None)]
+    return out
+
+
+def chosen(net):
+    """The layers that get four bits: every pointwise layer but the first."""
+    return [("pw", i) for i in range(1, len(net.pw))]
+
+
+def size(net, parts):
+    return int(sum((net.fc if kind == "fc" else getattr(net, kind)[i]).size for kind, i in parts))
+
+
+def choice(net, names, d, pictures):
+    """Four and three bits in the chosen layers on some pictures, the trained network on the same ones, and the four modes on the complete test set."""
+    x = {s: data.resize(d.x_test, s) for s in {net.profiles[n].size for n in MODES[net.task].values()}}
+    some = {s: v[:pictures] for s, v in x.items()}
+    out = dict(chosen={bits: accuracy(net, chosen(net), bits, names, some, d.y_test[:pictures]) for bits in (4, 3)})
+    out["chosen"]["weights"] = size(net, chosen(net))
+    if (WEIGHTS / f"{net.task}_w4.npz").exists():
+        out["chosen"]["trained"] = accuracy(Network.load(WEIGHTS / f"{net.task}_w4.npz"), [], 8, names, some, d.y_test[:pictures])
+    out["modes"] = {4: accuracy(net, chosen(net), 4, sorted(set(MODES[net.task].values())), x, d.y_test)}
     return out
 
 
@@ -64,6 +86,8 @@ if __name__ == "__main__":
         print(f"{bits} bits everywhere", out["everything"][bits], flush=True)
     for k, v in parts.items():
         out["sections"][k] = {bits: accuracy(net, v, bits, names, x, y) for bits in (4, 3)}
-        out["sections"][k]["weights"] = int(sum((net.fc if kind == "fc" else getattr(net, kind)[i]).size for kind, i in v))
+        out["sections"][k]["weights"] = size(net, v)
         print(f"{k:24s}", {b: {n: round(100 * q, 2) for n, q in r.items()} for b, r in out["sections"][k].items() if b != "weights"}, flush=True)
+    out.update(choice(net, names, d, a.pictures))
+    print("pointwise layers but the first", out["chosen"], "\nthe modes on the complete test set, four bits, rounded only", out["modes"][4], flush=True)
     (ROOT / "results" / f"bits_{a.task}.json").write_text(json.dumps(out, indent=1) + "\n")

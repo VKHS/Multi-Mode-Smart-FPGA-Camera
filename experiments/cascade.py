@@ -20,7 +20,7 @@ from camnet.engine import Engine
 from camnet.integers import WEIGHTS, Network
 from camnet.nets import MODES
 
-LIMITS = [0, .3, .4, .5, .6, .7, .75, .8, .85, .9, .95, 1.01]
+LIMITS = [0, .1, .15, .2, .25, .3, .4, .5, .6, .7, .75, .8, .85, .9, .95, 1.01]
 
 
 def answers(net, d):
