@@ -53,8 +53,8 @@ The command of a layer has a flag for four-bit weights. They halve the memory of
 
 <p align="center"><a href="../experiments/bits.py"><img src="../figures/results/bits.png" width="100%"></a></p>
 
-Seven bits everywhere cost almost nothing, six cost two points, and with four the network falls from 90 to 71 %. The right half shows why: nearly all of the loss comes from the depthwise weights. They are 4 % of all weights, but a filter has only nine of them, and an error in one of the nine stays in every value of its channel. A
-pointwise layer adds up hundreds of products, and their rounding errors cancel each other: four bits cost 0.2 to 1 point, and the two largest layers, two thirds of all weights, lose least. **The bits belong where nine numbers decide, and can be saved where hundreds are added.**
+In the accurate mode seven bits everywhere cost almost nothing, six cost two points, and with four the network falls from 90 to 71 %. The right half shows why: nearly all of the loss comes from the depthwise weights. They are 4 % of all weights, but a filter has only nine of them, and an error in one of the nine stays in every value of its channel. A
+pointwise layer adds up hundreds of products, and their rounding errors cancel each other: four bits cost 0.2 to 1 point, and the two largest layers, two thirds of all weights, only 0.5 and 0.2. **The bits belong where nine numbers decide, and can be saved where hundreds are added.**
 
 So the variant `cifar10_w4` uses four bits for the pointwise layers 2 to 7, 94 % of the weights. Its weights need 782 rows of the memory instead of 1,526. Only rounded, these layers together cost three points. Training with the coarse weights in the loop recovers nearly all of them:
 

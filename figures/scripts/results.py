@@ -441,6 +441,37 @@ def bits():
     return save_plot(fig, "bits")
 
 
+def pruning():
+    """Three ways to fewer products, and what the engine makes of them."""
+    z, acc = load("pruning_cifar10"), load("accuracy_cifar10")["profiles"]
+    full = z["profile"]
+    pick = lambda names: [(profile_of("cifar10", n).macs / 1e6, ms("cifar10", n), 100 * acc[n]["top1"]) for n in names]
+    rows = [r for r in z["rows"] if r["accuracy"] > 0.5]
+    curves = [("narrower, 32 × 32 pixels", pick([f"w{w}_r32" for w in (100, 75, 50, 25)]), MODE["accurate"], "o", "-"),
+              ("smaller picture, width 1", pick([f"w100_r{r}" for r in (32, 24, 16)]), MODE["fast"], "D", (0, (5, 2))),
+              ("zeros in the weights, without training", [(r["macs"] / 1e6, ms("cifar10", full), 100 * r["accuracy"]) for r in rows], "#8d8d8d", "X", (0, (1.5, 1.5)))]
+    fig, (ax, bx) = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True)
+    for name, pts, color, mark, style in curves:
+        for a, k in ((ax, 0), (bx, 1)):
+            a.plot([p[k] for p in pts], [p[2] for p in pts], color=color, marker=mark, ls=style, ms=8, mec=PAPER, mew=1.1, label=name, zorder=3 if mark != "X" else 4)
+    for r in rows[1:]:
+        above = r["accuracy"] > 0.88
+        ax.annotate(f"{100 * r['zeros']:g} %" + (" zeros" if above else ""), (r["macs"] / 1e6, 100 * r["accuracy"]), xytext=(0, 12) if above else (9, -2), textcoords="offset points", fontsize=TICK, color=SOFT, va="center", ha="center" if above else "left")
+    ax.set_xlim(0, 22.5)
+    bx.set_xlim(0, 0.87)
+    ax.set_ylim(71.5, 91)
+    ax.set_ylabel("correct answers, %")
+    ax.set_xlabel("million products that are left")
+    bx.set_xlabel("milliseconds per picture in the engine")
+    bx.tick_params(labelleft=True)
+    title(ax, "a   The work on paper")
+    title(bx, "b   The time in the logic")
+    h, l = ax.get_legend_handles_labels()
+    fig.tight_layout(w_pad=2, rect=(0, 0.09, 1, 1))
+    fig.legend(h, l, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.01))
+    return save_plot(fig, "pruning")
+
+
 def frame():
     """Where the time of one webcam frame goes, with and without the logic."""
     e = load("ps_profile")
@@ -508,7 +539,7 @@ def resources():
     return save_plot(fig, "resources")
 
 
-FIGURES = [samples, maps, pareto, learning, bits, ps_ladder, pl_ladder, utilisation, sweep, cascade, calibration, switching, frame, resources]
+FIGURES = [samples, maps, pareto, learning, bits, pruning, ps_ladder, pl_ladder, utilisation, sweep, cascade, calibration, switching, frame, resources]
 
 if __name__ == "__main__":
     names = sys.argv[1:]

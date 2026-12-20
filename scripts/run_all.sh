@@ -24,6 +24,7 @@ step $PY experiments/accuracy.py $simple mnist_stream fashion_stream ${medium:+$
 step $PY experiments/cascade.py $simple $medium
 step $PY experiments/design_space.py
 [[ -n "$medium" ]] && step $PY experiments/bits.py cifar10
+[[ -f data/cifar10.npz ]] && step $PY experiments/pruning.py cifar10      # needs the training pictures: python -m camnet.data cifar10
 
 step $PY sim/test_rtl.py --tasks $simple $medium
 step $PY sim/test_rtl.py --serial --tasks $simple $medium

@@ -28,7 +28,7 @@ A **profile** is one network. It has three knobs:
 * the **input size**: 32 × 32 pixels or fewer. The work falls with the number of pixels;
 * the **bits of the weights**, per layer: eight, or four. This knob changes the memory, not the clocks.
 
-Pruning whole channels is the same as the first knob, so it is not a fourth one.
+Pruning whole channels is the same as the first knob, so it is not a fourth one. Pruning single weights saves products on paper, but no time on this engine ([Section 3.5](03-networks.md#35-pruning-zeros-do-not-make-a-layer-shorter)).
 
 A **mode** is a name for a profile: `eco`, `fast`, `balanced`, `accurate`. Every dataset has its own assignment, chosen from the measured curve of accuracy against time ([chapter 13](13-results.md)). A fifth mode, `auto`, combines two of them: the fast network answers, and
 the accurate one is asked when the fast one is not sure.

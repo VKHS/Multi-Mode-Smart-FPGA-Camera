@@ -6,7 +6,7 @@ Fourteen chapters, in the order in which the system was built. Each begins with 
 |---|---|---|
 | 1 | [The task](01-task.md) | what does a smart camera have to decide, and what is measured? |
 | 2 | [The PYNQ-Z2](02-pynq-z2.md) | what does the chip offer, and which budgets follow? |
-| 3 | [Networks and profiles](03-networks.md) | what do the networks compute, and what do width and resolution change? |
+| 3 | [Networks and profiles](03-networks.md) | what do the networks compute, and what do width, resolution and pruning change? |
 | 4 | [Training](04-training.md) | how does one set of weights serve twelve networks? |
 | 5 | [Integers](05-integers.md) | which arithmetic do all versions share, and how do two products fit one DSP slice? |
 | 6 | [The network on the processor](06-processor.md) | how fast are two Cortex-A9 cores, from a Python loop to NEON? |
