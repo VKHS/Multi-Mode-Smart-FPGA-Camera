@@ -32,6 +32,8 @@ class Webcam:
     def __init__(self, source):
         import cv2
 
+        if str(source).isdigit() and sys.platform == "linux" and not Path(f"/dev/video{source}").exists():
+            raise RuntimeError(f"no webcam: /dev/video{source} does not exist")
         self.cap = cv2.VideoCapture(int(source) if str(source).isdigit() else str(source))
         if not self.cap.isOpened():
             raise RuntimeError(f"OpenCV cannot open the source {source!r}")
