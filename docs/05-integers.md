@@ -7,13 +7,17 @@ bitstream have to reproduce it bit by bit.
 
 Activations are bytes, 0 to 255. Weights are signed, −127 to 127 (or −7 to 7 with four bits). A layer adds products to a sum *a* and then maps it back to a byte:
 
-$$y = \mathrm{clamp}\left(\left\lfloor \frac{(a+b)\,m}{2^{s}} \right\rfloor,\ 0,\ 255\right)$$
+```math
+y = \mathrm{clamp}\left(\left\lfloor \frac{(a+b)\,m}{2^{s}} \right\rfloor,\ 0,\ 255\right)
+```
 
 <p align="center"><img src="../figures/diagrams/arithmetic.png" width="100%"></p>
 
-In the trained network three things stand between the sum and the next activation: the normalisation $(a' - \mu)\,\gamma/\sigma + \beta$, the ReLU, and the division by the step of the next activation. All of them are linear or a clamp, so they collapse into one scale and one offset per channel, $y = \mathrm{round}(c\,(a + d))$, and
+In the trained network three things stand between the sum and the next activation: the normalisation $`(a' - \mu)\,\gamma/\sigma + \beta`$, the ReLU, and the division by the step of the next activation. All of them are linear or a clamp, so they collapse into one scale and one offset per channel, $`y = \mathrm{round}(c\,(a + d))`$, and
 
-$$m = \mathrm{round}(c\,2^{s}), \qquad b = \mathrm{round}\left(d + \frac{1}{2c}\right)$$
+```math
+m = \mathrm{round}(c\,2^{s}), \qquad b = \mathrm{round}\left(d + \frac{1}{2c}\right)
+```
 
 The term $1/2c$ deserves a look: adding half a unit of the *result* to the sum turns the cut-off of the shift into a rounding to the nearest integer. The chip needs no adder for rounding. And the clamp at zero is the ReLU.
 
@@ -34,7 +38,9 @@ widths, but a narrow network adds fewer inputs, so its sums have another mean an
 
 The multiplier of a DSP slice takes 25 × 18 bits. One product of two bytes uses a third of it. Two neighbouring pixels of a pointwise layer meet the **same** weight, so both can enter the same multiplication, 16 bits apart:
 
-$$(x_1 \cdot 2^{16} + x_0)\,w \;=\; x_1 w \cdot 2^{16} + x_0 w$$
+```math
+(x_1 \cdot 2^{16} + x_0)\,w \;=\; x_1 w \cdot 2^{16} + x_0 w
+```
 
 Eight slices form a cascade: each adds its product to the sum of the slice below, over dedicated wires. At the end there is one 48-bit number with both sums in it, and here a problem appears. The lower sum $S_0$ has up to 19 bits, not 16, so it runs into the field of the upper one.
 
@@ -43,7 +49,9 @@ Eight slices form a cascade: each adds its product to the sum of the slice below
 The usual answers cost a lot: separate the fields after every product (and add in look-up tables), or use bits 18 apart (then $x_1$ no longer fits the 25-bit port). The answer here costs six look-up tables per product. What the upper field contains is $S_1 + k$ with $k = \lfloor S_0 / 2^{16} \rfloor$, a number between −4 and 3.
 Three bits are enough to say which one. So a second, tiny column beside the cascade computes $S_1$ once more, **modulo 8**: three bits of each factor, three bits of sum. The difference of the two is $k$:
 
-$$k \equiv \left\lfloor P / 2^{16} \right\rfloor - S_1 \pmod 8$$
+```math
+k \equiv \left\lfloor P / 2^{16} \right\rfloor - S_1 \pmod 8
+```
 
 With it both sums are exact. Nothing is approximated, and `tests/test_arithmetic.py` checks it with the extreme values. 128 slices give 256 products per clock for the pointwise step, and 24 slices give 48 for the depthwise step, whose two windows also share their weights.
 

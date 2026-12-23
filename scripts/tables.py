@@ -470,6 +470,9 @@ def value(name):
         return pc(lessons(int(f[1]) if f[1].isdigit() else None, "right", f[2], together=f[1] != "lot"), 0)
     if f[0] == "layers":                                                   # photos per class, classifier or layers, mode: right answers in percent
         return pc(load("own_layers")[f[1]][f[2]][f[3]], 0)
+    if f[0] == "gain":                                                     # photos per class, mode: points that all layers bring over the classifier alone
+        r = load("own_layers")[f[1]]
+        return pc(r["layers"][f[2]] - r["classifier"][f[2]], 0)
     if f[0] == "words":
         return f"{sum(r['words'] for r in load(f[1])):,}"
     raise KeyError(name)

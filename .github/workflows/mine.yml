@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       layers:
-        description: "all layers learn on: better with many photos of each class, half an hour"
+        description: "all layers learn on: better, and the more so the more photos there are; ten minutes"
         type: boolean
         default: false
 permissions:

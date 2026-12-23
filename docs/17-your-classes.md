@@ -54,7 +54,9 @@ A fork is public. For photos that are not for everybody, take one of the other t
 
 The network for Tiny ImageNet had to tell 200 things apart, so its layers have learned to see what things have in common and what sets them apart. The last map, added up over the picture, is a description of the photo in 256 numbers, $s$. For ten classes or two hundred, the rest is one multiplication. In mode $m$ with $C_m$ channels:
 
-$$z_m = \lambda_m \, (W_{:,\,1 \ldots C_m} \; s_m + b_m)$$
+```math
+z_m = \lambda_m \, (W_{:,\,1 \ldots C_m} \; s_m + b_m)
+```
 
 Only the weights $W$ and the offsets $b_m$ have to be learned. That is a softmax regression: its loss has a single minimum, a computer finds it within a second, and few photos are enough, because few numbers are unknown.
 
@@ -72,7 +74,7 @@ A hard case, with photos that nobody of this project has taken: [TrashNet](https
 
 <p align="center"><img src="../figures/results/own_classes.png" width="100%"></p>
 
-Left: the mean of ten lessons, the bands are one standard deviation wide on each side. Right: the accurate mode, every single lesson. The means in per cent:
+Left: the mean of ten lessons, the bands are one standard deviation wide on each side; the open marks are from [Section 17.6](#176-all-layers-learn-on), one lesson each. Right: the accurate mode, every single lesson. The means in per cent:
 
 <!-- table:own -->
 | photos of each class | `eco` | `fast` | `balanced` | `accurate` | `auto` | second look in `auto` | what `accurate` expects of itself |
@@ -94,7 +96,7 @@ Things on your own desk, in front of your own webcam, are a far easier case. But
 
 ## 17.6 All layers learn on
 
-With many photos the layers can learn as well. [`train/mine.py`](../train/mine.py) begins where the lesson ends. It turns the integer network back into weights, normalisations and scales in floating point that compute exactly the same integers, and trains on from there, with the rounding in the loop as in [Chapter 4](04-training.md). It needs PyTorch:
+The layers can learn as well. [`train/mine.py`](../train/mine.py) begins where the lesson ends. It turns the integer network back into weights, normalisations and scales in floating point that compute exactly the same integers, and trains on from there, with the rounding in the loop as in [Chapter 4](04-training.md). It needs PyTorch:
 
 ```bash
 python train/mine.py photos/ mine.npz
@@ -105,13 +107,17 @@ On the photos of waste, always with the same 505 in the exam, so every number ma
 <!-- table:layers -->
 | photos of each class | what learns | `eco` | `fast` | `balanced` | `accurate` |
 |---:|---|---:|---:|---:|---:|
+| 30 | the classifier | 50 | 54 | 56 | 55 |
+|  | **all layers** | 55 | 59 | 59 | 59 |
+| 100 | the classifier | 55 | 59 | 62 | 61 |
+|  | **all layers** | 66 | 63 | 66 | 69 |
 | all | the classifier | 55 | 61 | 65 | 65 |
 |  | **all layers** | 72 | 75 | 74 | 78 |
 <!-- end -->
 
-All modes gain, the narrow ones most. At first the network gets worse: for six epochs the loss rises, while the layers forget what they knew about 200 classes. Then it falls to half of its first value. That takes at least 1,200 steps, twenty minutes on two cores, however few the photos are.
+It pays in every mode: with thirty photos of each class by about four points, with all photos by <!-- v:gain all balanced -->9<!-- /v --> to <!-- v:gain all eco -->17<!-- /v -->. The narrow `eco` gains most, and `accurate` is ahead again. With all photos the network first gets worse: for six epochs the loss rises, while the layers forget what they knew about 200 classes. Then it falls to half of its first value. That takes at least 1,200 steps, however few the photos are: twenty minutes on two cores, five on GitHub's processors.
 
-The script examines both networks with the photos that it has kept apart, and writes the better one. In a fork the same happens under *Actions, my classes, Run workflow*, with a tick at *all layers*.
+The script examines both networks with the photos that it has kept apart, and writes the better one, so a lesson that goes wrong does no harm. In a fork the same happens under *Actions, my classes, Run workflow*, with a tick at *all layers*.
 
 ## 17.7 What it cannot do
 

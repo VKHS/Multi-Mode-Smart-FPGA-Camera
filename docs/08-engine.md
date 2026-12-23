@@ -53,7 +53,9 @@ After `gi` clocks (one per group of eight inputs) the sums of sixteen outputs an
 
 A pair of pixels costs the front end three clocks per group of inputs, the back end one clock per group of inputs *and* group of outputs:
 
-$$t_{front} = 3\,\lceil C/8 \rceil, \qquad t_{back} = \lceil C/8 \rceil \lceil D/16 \rceil$$
+```math
+t_{front} = 3\,\lceil C/8 \rceil, \qquad t_{back} = \lceil C/8 \rceil \lceil D/16 \rceil
+```
 
 So the pointwise step sets the pace as soon as a layer has more than 48 outputs. Below that the large array waits:
 

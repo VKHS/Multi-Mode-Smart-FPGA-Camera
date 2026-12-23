@@ -24,7 +24,7 @@ SHOWN = ("mnist", "fashion", "cifar10", "tinyimagenet")
 def tables():
     """What web/camera.js has to know about the networks: camnet/nets.py as JSON."""
     names = dict(CLASSES, tinyimagenet=(ROOT / "weights" / "tinyimagenet_classes.txt").read_text().split("\n")[:200])
-    tasks = {t: dict(title=TITLES[t], net=v["net"], colours=v["colours"], sizes=v["sizes"], modes=MODES[t], names=list(names[t])) for t, v in TASKS.items() if t in MODES}
+    tasks = {t: dict(title=TITLES[t], net=v["net"], colours=v["colours"], sizes=v["sizes"], modes=MODES[t], names=list(names[t])) for t, v in TASKS.items() if t in MODES and t in TITLES}
     return dict(nets={k: NETS[k] for k in ("S", "M", "L")}, tasks=tasks)
 
 

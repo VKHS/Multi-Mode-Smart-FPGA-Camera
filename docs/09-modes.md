@@ -65,7 +65,9 @@ Since a change costs nothing, it can happen inside a frame:
 
 The sums of the classes become probabilities with a softmax, scaled by a constant that the training provides. The largest probability is the confidence. Below a limit, the same frame goes through the accurate network:
 
-$$\bar t = t_{fast} + q\,t_{accurate}, \qquad q = \text{share of pictures below the limit}$$
+```math
+\bar t = t_{fast} + q\,t_{accurate}, \qquad q = \text{share of pictures below the limit}
+```
 
 <p align="center"><img src="../figures/results/cascade.png" width="100%"></p>
 

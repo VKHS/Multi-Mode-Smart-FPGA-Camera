@@ -1,12 +1,12 @@
 """Your own classes, thoroughly: all layers of a trained network learn on, with the rounding of the chip in the loop.
 
-    python train/mine.py photos/ mine.npz                # photos/<class>/*.jpg, a hundred or more pictures of each class; needs PyTorch
+    python train/mine.py photos/ mine.npz                # photos/<class>/*.jpg, thirty or more pictures of each class; needs PyTorch
     python3 pynq/camera.py --network mine.npz            # on the board; with --simulate on a PC
 
 It starts with what camnet/teach.py has done in seconds: the layers of the Tiny ImageNet network and a new classifier. That integer network is turned back into
 floating-point weights and normalisations that compute the same numbers, and from there the training goes on, all four modes together: the accurate one learns
 the labels, the others its answers. A fifth of the pictures is kept apart, neighbours together, and both networks are examined with it, in integers, the way
-the camera does it. The better one is written to the file: a few dozen pictures can also spoil layers that a hundred thousand have made.
+the camera does it. The better one is written to the file, so a lesson that goes wrong does no harm.
 """
 import argparse
 import json
@@ -123,8 +123,9 @@ def learn_on(net, views, weight, epochs, lr, decay, smooth, say=print):
             opt.step()
             net.keep_signs()
             k += 1
-        log.append(dict(epoch=e + 1, loss=total / seen, train=hit / seen, seconds=time.time() - t))
-        say(f"epoch {e + 1:3d} of {epochs}: loss {total / seen:.3f}, {100 * hit / seen:.1f} % of the lesson right, {time.time() - t:.0f} s", flush=True)
+        if (e + 1) % max(1, epochs // 40) == 0 or e + 1 == epochs:                  # few pictures make many short epochs
+            log.append(dict(epoch=e + 1, loss=total / seen, train=hit / seen, seconds=time.time() - t))
+            say(f"epoch {e + 1:3d} of {epochs}: loss {total / seen:.3f}, {100 * hit / seen:.1f} % of the lesson right, {time.time() - t:.1f} s", flush=True)
     return log
 
 

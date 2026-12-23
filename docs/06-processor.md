@@ -32,7 +32,7 @@ it reloads values that it needs again, and it widens every byte to 32 bits befor
 
 **Signed pixels.** The Cortex-A9 has no instruction that multiplies signed by unsigned bytes. The engine stores $x - 128$ instead of $x$. The error, $128\sum w$, is the same for every pixel, so it disappears in the offset *b* when the network is loaded.
 
-**One instruction for three operations.** `vqdmulh` multiplies two 32-bit numbers, doubles, and keeps the upper half: $\lfloor 2 p q / 2^{32} \rfloor$. With $q = m \cdot 2^{31-s}$, computed once, this *is* $\lfloor p\,m/2^{s} \rfloor$: multiplication, shift and rounding of eight-bit results, four at a time. This works for shifts up to 31, which is why the
+**One instruction for three operations.** `vqdmulh` multiplies two 32-bit numbers, doubles, and keeps the upper half: $\lfloor 2 p q / 2^{32} \rfloor$. With $q = m \cdot 2^{31-s}$, computed once, this *is* $`\lfloor p\,m/2^{s} \rfloor`$: multiplication, shift and rounding of eight-bit results, four at a time. This works for shifts up to 31, which is why the
 integers of [chapter 5](05-integers.md) stop there.
 
 ## 6.5 The inner loop, clock by clock

@@ -1,8 +1,14 @@
-# A tag like v1.0.0 makes a release: everything that a board needs in one file, unpacked and tried before it is published. The text comes from CHANGELOG.md.
+# A tag like v1.0.0, or this workflow started by hand, makes a release: everything that a board needs in one file, unpacked and tried before it is published.
+# The text comes from CHANGELOG.md.
 name: release
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "a version with a section in CHANGELOG.md, for example 1.0.0"
+        required: true
 permissions:
   contents: write
 
@@ -11,14 +17,20 @@ jobs:
     name: pack, unpack, try, publish
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.10"                     # as on a board with PYNQ 3
       - run: pip install -r requirements.txt
+      - name: The text
+        run: |
+          awk -v v="## ${VERSION#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > /tmp/notes.md
+          test -s /tmp/notes.md || { echo "::error::CHANGELOG.md has no section ${VERSION#v}"; exit 1; }
       - name: Pack
-        run: python scripts/pack.py "$GITHUB_REF_NAME"
+        run: python scripts/pack.py "$VERSION"
       - name: Does it work in an empty folder?
         run: |
           mkdir /tmp/board && unzip -q build/smartcam-*.zip -d /tmp/board && cd /tmp/board/smartcam
@@ -27,7 +39,4 @@ jobs:
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > /tmp/notes.md
-          test -s /tmp/notes.md
-          gh release create "$GITHUB_REF_NAME" build/smartcam-*.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md
+        run: gh release create "v${VERSION#v}" build/smartcam-*.zip --target "$GITHUB_SHA" --title "Version ${VERSION#v}" --notes-file /tmp/notes.md
