@@ -8,6 +8,9 @@ Nothing is stored here: the first use of a dataset downloads it, checks its SHA-
 | `fashion` | 60,000 + 10,000 | 28 × 28, grey | clothes | [Zalando Research](https://github.com/zalandoresearch/fashion-mnist), MIT |
 | `cifar10` | 50,000 + 10,000 | 32 × 32, colour | animals and vehicles | [Krizhevsky](https://www.cs.toronto.edu/~kriz/cifar.html), or the mirror [owl_dataset](https://github.com/owlbarn/owl_dataset) |
 | `tinyimagenet` | 100,000 + 10,000 | 64 × 64, colour | 200 classes of ImageNet | [Stanford CS231n](http://cs231n.stanford.edu/tiny-imagenet-200.zip), 237 MB |
+| `shapes` | 60,000 + 10,000 | 32 × 32, grey | ten shapes in noise, **synthetic** | computed in three seconds by [`camnet/synthetic.py`](../camnet/synthetic.py) ([chapter 16](../docs/16-synthetic.md)) |
+
+Every dataset has a tag in [`camnet/nets.py`](../camnet/nets.py): `real` or `synthetic`. Results that come from computed pictures say so in their files and figures.
 
 ```bash
 python -m camnet.data mnist fashion cifar10              # everything, for training

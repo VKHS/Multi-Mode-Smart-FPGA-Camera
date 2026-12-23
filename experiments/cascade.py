@@ -18,7 +18,7 @@ from camnet import data
 from camnet.clocks import frame_clocks
 from camnet.engine import Engine
 from camnet.integers import WEIGHTS, Network
-from camnet.nets import MODES
+from camnet.nets import MODES, TASKS
 
 LIMITS = [0, .1, .15, .2, .25, .3, .4, .5, .6, .7, .75, .8, .85, .9, .95, 1.01]
 
@@ -65,7 +65,7 @@ if __name__ == "__main__":
         modes = list(dict.fromkeys(MODES[task].values()))
         chains = [list(c) for k in (2, 3) for c in combinations(modes, k)]
         curves = {" > ".join(c): [dict(zip(("limit", "accuracy", "clocks", "seen"), (l, *chain(r, c, l)))) for l in LIMITS] for c in chains}
-        out = dict(task=task, modes=MODES[task], single=single, chains=curves, calibration=calibration(r))
+        out = dict(data=TASKS[task]["tag"], task=task, modes=MODES[task], single=single, chains=curves, calibration=calibration(r))
         (ROOT / "results" / f"cascade_{task}.json").write_text(json.dumps(out, indent=1) + "\n")
         a, f = MODES[task]["accurate"], MODES[task]["fast"]
         c = next(x for x in curves[f"{f} > {a}"] if x["limit"] == 0.8)

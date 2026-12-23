@@ -1,4 +1,5 @@
 {
+ "data": "real",
  "task": "tinyimagenet",
  "modes": {
   "eco": "w75_r32",

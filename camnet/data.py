@@ -1,4 +1,4 @@
-"""The four datasets of the project, from simple to medium, as arrays of bytes.
+"""The datasets of the project as arrays of bytes: four of real pictures, from simple to medium, and one of computed ones.
 
     from camnet import data
     d = data.load("cifar10")            # d.x_train [50000, 32, 32, 3], d.y_train, d.x_test, d.y_test, d.classes
@@ -9,10 +9,11 @@
 | fashion      | 60,000 + 10,000, 28 x 28  | clothes, grey                         |
 | cifar10      | 50,000 + 10,000, 32 x 32  | animals and vehicles, colour          |
 | tinyimagenet | 100,000 + 10,000, 64 x 64 | 200 classes of ImageNet, colour       |
+| shapes       | 60,000 + 10,000, 32 x 32  | ten shapes in noise, grey, synthetic  |
 
 Files are downloaded on first use into data/ and unpacked into one .npz per set; load(name, "test") fetches and stores the test pictures alone, which
-is enough for the board. Every source (the official server, a mirror on GitHub) has to give the same bytes: the SHA-256 of the arrays is checked. The
-two grey sets get a black border of two pixels and become 32 x 32.
+is enough for the board. The shapes are not downloaded but computed (camnet/synthetic.py), which takes a few seconds. Every source, the official server or
+a mirror on GitHub, has to give the same bytes: the SHA-256 of the arrays is checked. The two grey sets get a black border of two pixels and become 32 x 32.
 """
 from __future__ import annotations
 
@@ -41,21 +42,24 @@ CLASSES = {
     "mnist": list("0123456789"),
     "fashion": ["T-shirt", "trousers", "pullover", "dress", "coat", "sandal", "shirt", "sneaker", "bag", "ankle boot"],
     "cifar10": ["airplane", "automobile", "bird", "cat", "deer", "dog", "frog", "horse", "ship", "truck"],
+    "shapes": ["disc", "ring", "half disc", "crescent", "triangle", "square", "frame", "plus", "star", "bar"],
 }
-TITLES = {"mnist": "MNIST", "fashion": "Fashion-MNIST", "cifar10": "CIFAR-10", "tinyimagenet": "Tiny ImageNet"}
-SIZE = {"mnist": 32, "fashion": 32, "cifar10": 32, "tinyimagenet": 64}
+TITLES = {"mnist": "MNIST", "fashion": "Fashion-MNIST", "cifar10": "CIFAR-10", "tinyimagenet": "Tiny ImageNet", "shapes": "Shapes, synthetic"}
+SIZE = {"mnist": 32, "fashion": 32, "cifar10": 32, "tinyimagenet": 64, "shapes": 32}
 # SHA-256 over the arrays x_train, y_train, x_test, y_test; for Tiny ImageNet over the JPEG files
 DIGEST = {
     "mnist": "06b0d1f124c4e5fa796686ade41a9b778edacc8622f2195a352ef479ad44fc16",
     "fashion": "ca3ab2a37f845e1b8ae23cab1b51749a3011ba3bf1d9016176d75cbaabac376f",
     "cifar10": "80387ddb9a0edf3fc4a964ee3770296169bb26a651050df20035579673099660",
     "tinyimagenet": "3259d2c7c58fa40cbf37a29cafad00d54c08b5723747349f39bccdd117b873e6",
+    "shapes": "c406677133475278b56f284fc38d55af76036f249c96366ac0dd8c5bbd2ad2da",
 }
 TEST_DIGEST = {                                                    # the same for the test pictures and labels alone
     "mnist": "c3f9adf9c66efb572b1f9326c3a511b45910c7173b97be66ceceeeeaef6b802b",
     "fashion": "9f1ec356a747bfe4ebab3cfb722d3694c9ca737e2570f6f90cf31d7b6fd689d4",
     "cifar10": "8193b3fbce55bec361cd1b8fd4880cb1649832dc4d6de6da1e7a21847a4843aa",
     "tinyimagenet": "288d5451825af61cffca983925d3e656665da0bd5d89fb16a0059af82de9baa3",
+    "shapes": "5970eadb1b79752fc1ab89996694af5eb15977682fe5c5b1c5eed5d6d9bbb968",
 }
 
 
@@ -169,8 +173,14 @@ def tiny_files(read, test_only=False):
     return out
 
 
+def _shapes(test_only):
+    from . import synthetic
+
+    return synthetic.dataset(test_only)
+
+
 # ------------------------------------------------------------------ interface
-SOURCES = {"mnist": lambda t: _grey("mnist", t), "fashion": lambda t: _grey("fashion", t), "cifar10": _cifar10, "tinyimagenet": _tiny}
+SOURCES = {"mnist": lambda t: _grey("mnist", t), "fashion": lambda t: _grey("fashion", t), "cifar10": _cifar10, "tinyimagenet": _tiny, "shapes": _shapes}
 
 
 def digest(arrays):
@@ -181,7 +191,7 @@ def digest(arrays):
 
 
 def fetch(name, test_only=False, source=None):
-    """Download, check and store one dataset; returns the path of its .npz. The complete set serves both purposes."""
+    """Download (or compute), check and store one dataset; returns the path of its .npz. The complete set serves both purposes."""
     path, small = DATA / f"{name}.npz", DATA / f"{name}_test.npz"
     if path.exists():
         return path

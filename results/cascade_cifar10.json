@@ -1,4 +1,5 @@
 {
+ "data": "real",
  "task": "cifar10",
  "modes": {
   "eco": "w50_r16",

@@ -1,4 +1,5 @@
 {
+ "data": "real",
  "task": "cifar10",
  "bits": [
   8,

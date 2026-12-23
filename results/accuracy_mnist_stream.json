@@ -1,4 +1,5 @@
 {
+ "data": "real",
  "task": "mnist",
  "bits": [
   4,

@@ -19,7 +19,7 @@ import camera
 import scenes
 from camnet import data
 from camnet.clocks import frame_clocks
-from camnet.nets import TASKS
+from camnet.nets import tagged
 from scenes import H, W, bicubic
 from smartcam import SmartCamera, scale, squares
 
@@ -155,7 +155,7 @@ def search(cam, items=60, every=8):
 
 
 if __name__ == "__main__":
-    t, cam = time.time(), SmartCamera(None, tasks=[t for t in TASKS if t != "tinyimagenet"])
+    t, cam = time.time(), SmartCamera(None, tasks=[t for t in tagged("real") if t != "tinyimagenet"])
     result = dict(sizes=SIZES, lights=LIGHTS, anywhere=anywhere(cam), dark=dark(), search=search(cam))
     (ROOT / "results" / "live.json").write_text(json.dumps(result, indent=1) + "\n")
     print(f"-> results/live.json, {time.time() - t:.0f} s")

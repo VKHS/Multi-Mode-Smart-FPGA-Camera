@@ -13,6 +13,7 @@ import torch
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from camnet.integers import WEIGHTS, Network, fold
+from camnet.nets import TASKS
 from supernet import SuperNet, weight_scale
 
 
@@ -63,4 +64,4 @@ if __name__ == "__main__":
     n.save(out)
     print(out, f"{out.stat().st_size / 1e3:.0f} KB")
     args = {k: v for k, v in c["args"].items() if k not in ("resume", "threads", "check", "limit")}
-    (Path(__file__).resolve().parents[1] / "results" / f"training_{out.stem}.json").write_text(json.dumps(dict(settings=args, log=c["log"]), indent=1) + "\n")
+    (Path(__file__).resolve().parents[1] / "results" / f"training_{out.stem}.json").write_text(json.dumps(dict(data=TASKS[c["task"]]["tag"], settings=args, log=c["log"]), indent=1) + "\n")

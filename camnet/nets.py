@@ -18,10 +18,11 @@ NETS = {
     "L": [(32, 2), (64, 1), (128, 2), (128, 1), (256, 2), (256, 1), (256, 1)],
 }
 TASKS = {
-    "mnist": dict(net="S", colours=1, classes=10, sizes=(32, 16)),
-    "fashion": dict(net="S", colours=1, classes=10, sizes=(32, 16)),
-    "cifar10": dict(net="M", colours=3, classes=10, sizes=(32, 24, 16)),
-    "tinyimagenet": dict(net="L", colours=3, classes=200, sizes=(64, 48, 32)),
+    "mnist": dict(net="S", colours=1, classes=10, sizes=(32, 16), tag="real"),
+    "fashion": dict(net="S", colours=1, classes=10, sizes=(32, 16), tag="real"),
+    "cifar10": dict(net="M", colours=3, classes=10, sizes=(32, 24, 16), tag="real"),
+    "tinyimagenet": dict(net="L", colours=3, classes=200, sizes=(64, 48, 32), tag="real"),
+    "shapes": dict(net="S", colours=1, classes=10, sizes=(32, 16), tag="synthetic"),            # computed pictures: camnet/synthetic.py
 }
 WIDTHS = (1.0, 0.75, 0.5, 0.25)
 # the four modes of the camera, from the fastest to the most accurate
@@ -30,7 +31,13 @@ MODES = {
     "fashion": dict(eco="w25_r16", fast="w75_r16", balanced="w50_r32", accurate="w100_r32"),
     "cifar10": dict(eco="w50_r16", fast="w50_r24", balanced="w75_r24", accurate="w100_r32"),
     "tinyimagenet": dict(eco="w75_r32", fast="w75_r48", balanced="w100_r48", accurate="w100_r64"),
+    "shapes": dict(eco="w25_r16", fast="w75_r16", balanced="w50_r32", accurate="w100_r32"),
 }
+
+
+def tagged(tag):
+    """The datasets with a tag: "real" pictures of the world, or "synthetic" ones, whose truth is known. Architectures that a test makes up have no tag."""
+    return [t for t, v in TASKS.items() if v.get("tag") == tag]
 
 
 def narrow(c, width):

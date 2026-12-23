@@ -11,11 +11,11 @@ from style import *
 
 from camnet import data
 from camnet.clocks import DESIGN, frame_clocks
-from camnet.nets import MODES, TASKS, Profile, profiles
+from camnet.nets import MODES, TASKS, Profile, profiles, tagged
 
 ORDER = ["eco", "fast", "balanced", "accurate"]
 have = lambda name: (RESULTS / f"{name}.json").exists()
-DONE = [t for t in TASKS if have(f"accuracy_{t}")]
+DONE = [t for t in tagged("real") if have(f"accuracy_{t}")]
 
 
 def profile_of(task, name):
@@ -29,7 +29,7 @@ def ms(task, name):
 
 def samples():
     """What the networks see: pictures of every dataset, and one of them at the sizes of the profiles."""
-    tasks = [t for t in TASKS if (data.DATA / f"{t}.npz").exists()]
+    tasks = [t for t in tagged("real") if (data.DATA / f"{t}.npz").exists()]
     fig = plt.figure(figsize=(11, 1.62 * len(tasks) + 0.45))
     H = fig.get_figheight()
     fig.text(0.3 / 11, 1 - 0.22 / H, "Four datasets, from simple to medium, and the sizes at which the profiles read them", fontsize=BASE + 1, va="center")
@@ -287,7 +287,7 @@ def sweep():
 
 def cascade():
     """The adaptive mode: accuracy against mean time."""
-    tasks = [t for t in TASKS if have(f"cascade_{t}")]
+    tasks = [t for t in tagged("real") if have(f"cascade_{t}")]
     fig, axes = plt.subplots(1, len(tasks), figsize=(11, 4.2), squeeze=False)
     for ax, t, ch in zip(axes[0], tasks, "abcd"):
         r = load(f"cascade_{t}")
@@ -318,7 +318,7 @@ def cascade():
 
 def calibration():
     """Confidence against accuracy."""
-    tasks = [t for t in TASKS if have(f"cascade_{t}")]
+    tasks = [t for t in tagged("real") if have(f"cascade_{t}")]
     fig, axes = plt.subplots(1, len(tasks), figsize=(11, 3.4), squeeze=False, sharey=True)
     for ax, t, ch in zip(axes[0], tasks, "abcd"):
         r = load(f"cascade_{t}")
@@ -341,7 +341,7 @@ def calibration():
 
 def learning():
     """Accuracy on the test pictures while the supernets learn, with the epochs in which rounding is switched on."""
-    tasks = [t for t in TASKS if have(f"training_{t}")]
+    tasks = [t for t in tagged("real") if have(f"training_{t}")]
     fig, axes = plt.subplots(1, len(tasks), figsize=(11, 3.3), squeeze=False)
     for ax, t, ch in zip(axes[0], tasks, "abcd"):
         log = [r for r in load(f"training_{t}")["log"] if "epoch" in r]

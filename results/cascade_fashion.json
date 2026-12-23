@@ -1,4 +1,5 @@
 {
+ "data": "real",
  "task": "fashion",
  "modes": {
   "eco": "w25_r16",

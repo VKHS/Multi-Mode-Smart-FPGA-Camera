@@ -18,7 +18,7 @@ from vectors import ROOT, random_network, random_pictures
 
 from camnet import data
 from camnet.integers import WEIGHTS, Network, run
-from camnet.nets import TASKS
+from camnet.nets import TASKS, tagged
 from camnet.clocks import Engine, frame_clocks, serial_clocks
 from camnet.program import END, Program, map_words, used_words
 
@@ -58,7 +58,7 @@ def main():
     ap.add_argument("--trained", action="store_true")
     ap.add_argument("--serial", action="store_true")
     ap.add_argument("--images", type=int, default=1)
-    ap.add_argument("--tasks", nargs="+", default=list(TASKS))
+    ap.add_argument("--tasks", nargs="+", default=tagged("real"))
     a = ap.parse_args()
     rows, total, wrong = [], 0, 0
 

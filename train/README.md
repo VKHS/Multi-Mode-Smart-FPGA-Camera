@@ -14,6 +14,10 @@ python train/export.py build/train/mnist.pt
 python experiments/accuracy.py mnist
 ```
 
+The computed `shapes` ([chapter 16](../docs/16-synthetic.md)) train like MNIST, with new pictures in every epoch: `python train/train.py shapes --epochs 20 --quantised 4`, half an hour on two cores.
+
+`--sturdy` disturbs every second training picture: darker, paler, blurred or noisy. It takes a few seconds more per epoch and [changes a lot](../docs/16-synthetic.md#168-real-pictures-computed-disturbances) for a camera that is out of focus: `python train/train.py mnist --epochs 8 --quantised 3 --sturdy --tag sturdy`.
+
 CIFAR-10 and Tiny ImageNet take one to two and a half hours on the four virtual cores of a GitHub runner: open *Actions*, choose [*training*](../.github/workflows/training.yml) and press *Run workflow*. The weights are artifacts of the run.
 
 How and why: [chapter 4](../docs/04-training.md). The settings of every finished training are in `results/training_<name>.json`.

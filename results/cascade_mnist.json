@@ -1,4 +1,5 @@
 {
+ "data": "real",
  "task": "mnist",
  "modes": {
   "eco": "w25_r16",

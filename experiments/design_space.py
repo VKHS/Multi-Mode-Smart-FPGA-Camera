@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from camnet.clocks import DESIGN, Engine, frame_clocks, serial_clocks
-from camnet.nets import MODES, TASKS, Profile, profiles
+from camnet.nets import MODES, Profile, profiles, tagged
 
 # step, engine, how the number was obtained
 LADDER = [
@@ -39,7 +39,7 @@ def ladder(task, name):
 def sweep():
     """Every engine with 1 to 4 pixels, 4 to 32 inputs and outputs: DSP slices, width of the weight memory, mean time over the modes of all tasks."""
     points = []
-    modes = [profile_of(t, n) for t in TASKS for n in MODES[t].values()]
+    modes = [profile_of(t, n) for t in tagged("real") for n in MODES[t].values()]
     base = [frame_clocks(p)[0] for p in modes]
     for px in (1, 2, 4):
         for pi in (4, 8, 16, 32):
@@ -57,7 +57,7 @@ def sweep():
 def layers():
     """Where the clocks of every profile go, and which half of the engine sets the pace."""
     out = {}
-    for t in TASKS:
+    for t in tagged("real"):
         for p in profiles(t):
             total, rows = frame_clocks(p)
             for r, l in zip(rows[1:], p.layers()):

@@ -16,7 +16,7 @@ from vectors import ROOT, random_network, random_pictures
 
 from camnet import data, export_ps
 from camnet.integers import WEIGHTS, Network, run
-from camnet.nets import TASKS
+from camnet.nets import tagged
 
 ARM = ["arm-linux-gnueabihf-g++", "-O3", "-mcpu=cortex-a9", "-mfpu=neon", "-mfloat-abi=hard", "-marm", "-static", "-Wno-psabi"]
 
@@ -43,8 +43,8 @@ def main():
     programs = {"PC": build(False)}
     if shutil.which("qemu-arm") and shutil.which(ARM[0]):
         programs["Cortex-A9"] = build(True)
-    nets = [("random", random_network(t, 1)) for t in TASKS]
-    nets += [("trained", Network.load(WEIGHTS / f"{t}.npz")) for t in TASKS if (WEIGHTS / f"{t}.npz").exists()]
+    nets = [("random", random_network(t, 1)) for t in tagged("real")]
+    nets += [("trained", Network.load(WEIGHTS / f"{t}.npz")) for t in tagged("real") if (WEIGHTS / f"{t}.npz").exists()]
     for kind, net in nets:
         model = export_ps.write(net, ROOT / "build" / "ps" / f"{kind}_{net.task}.bin")
         for name, p in net.profiles.items():

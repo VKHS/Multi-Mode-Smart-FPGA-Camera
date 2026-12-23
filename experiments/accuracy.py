@@ -14,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 from camnet import data
 from camnet.engine import Engine
 from camnet.integers import WEIGHTS, Network, run
+from camnet.nets import TASKS
 
 
 def evaluate(net, d):
@@ -39,5 +40,5 @@ if __name__ == "__main__":
         t = time.time()
         r = evaluate(net, data.load(net.task, "test"))
         trained = net.accuracy.get("training", {})
-        (ROOT / "results" / f"accuracy_{variant}.json").write_text(json.dumps(dict(task=net.task, bits=list(map(int, net.bits)), profiles=r, in_training=trained), indent=1) + "\n")
+        (ROOT / "results" / f"accuracy_{variant}.json").write_text(json.dumps(dict(data=TASKS[net.task]["tag"], task=net.task, bits=list(map(int, net.bits)), profiles=r, in_training=trained), indent=1) + "\n")
         print(f"{variant}, {time.time() - t:.0f} s: " + "  ".join(f"{k} {100 * v['top1']:.2f}" + (f" (training {100 * trained[k]:.2f})" if k in trained else "") for k, v in r.items()), flush=True)
