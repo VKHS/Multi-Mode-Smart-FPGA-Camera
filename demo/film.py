@@ -27,6 +27,19 @@ def font(size, bold=False):
     return _fonts[size, bold]
 
 
+def box(d, corners, radius, fill):
+    """A bar with round corners; with plain ones where Pillow is older than 8.2, as on the board images of 2021."""
+    d.rounded_rectangle(corners, radius, fill=fill) if hasattr(d, "rounded_rectangle") else d.rectangle(corners, fill=fill)
+
+
+def write(d, at, text, fill, font, anchor="la"):
+    """Text at its upper left corner ("la"), its upper right one ("ra") or its middle ("mm")."""
+    if hasattr(d, "textsize") and anchor != "la":                          # an old Pillow takes the word anchor, but does nothing with it
+        w, h = d.textsize(text, font=font)
+        at, anchor = (at[0] - w, at[1]) if anchor == "ra" else (at[0] - w / 2, at[1] - h / 2), "la"
+    d.text(at, text, fill=fill, font=font, **({} if anchor == "la" else dict(anchor=anchor)))
+
+
 def history(d, states, x, y, w, h):
     """One bar per frame: height is the confidence, colour the mode that had the last word; a red foot marks a wrong answer."""
     d.rectangle((x, y, x + w, y + h), fill=PANEL)
@@ -43,7 +56,7 @@ def page(title, picture, small, states, modes, note=""):
     f = Image.new("RGB", (976, 552), PAPER)
     d = ImageDraw.Draw(f)
     d.text((16, 12), title, fill=INK, font=font(17, True))
-    d.text((656, 14), note, fill=SOFT, font=font(13), anchor="ra") if note else None
+    write(d, (656, 14), note, SOFT, font(13), "ra")
     f.paste(Image.fromarray(picture), (16, 44))
     if s["box"]:
         x, y, q = s["box"]
@@ -58,14 +71,14 @@ def page(title, picture, small, states, modes, note=""):
         d.text((X, 76), f"wrong, it is: {s['label'][:24]}", fill=BAD, font=font(14, True))
     for i, (n, q) in enumerate(s["top"]):
         d.text((X, 106 + 23 * i), n[:14], fill=INK, font=font(13))
-        d.rounded_rectangle((X + 112, 109 + 23 * i, X + 114 + int(110 * q), 121 + 23 * i), 3, fill=GOOD)
+        box(d, (X + 112, 109 + 23 * i, X + 114 + int(110 * q), 121 + 23 * i), 3, GOOD)
         d.text((X + 122 + int(110 * q), 106 + 23 * i), f"{100 * q:.0f}", fill=SOFT, font=font(13))
     d.text((X, 236), f"the network sees {s['input']} × {s['input']}", fill=SOFT, font=font(12))
     f.paste(Image.fromarray(small if small.shape[2] == 3 else small.repeat(3, 2)).resize((112, 112), nearest), (X, 256))
     for i, m in enumerate(modes):
         on = m == s["used"] or (s["mode"] == "auto" and m == "fast" and s["used"] == "accurate")
-        d.rounded_rectangle((X + 132, 256 + 29 * i, X + 236, 279 + 29 * i), 6, fill=COLOUR[m] if on else PANEL)
-        d.text((X + 184, 267 + 29 * i), m, fill=INK if on else SOFT, font=font(13), anchor="mm")
+        box(d, (X + 132, 256 + 29 * i, X + 236, 279 + 29 * i), 6, COLOUR[m] if on else PANEL)
+        write(d, (X + 184, 267 + 29 * i), m, INK if on else SOFT, font(13), "mm")
     d.text((X, 386), f"mode {s['mode']}, " + (f"{s['logic_ms']:.3f} ms in the logic" if s["logic_ms"] else "on the processor"), fill=INK, font=font(13))
     d.text((X, 416), "confidence of the last frames", fill=SOFT, font=font(12))
     history(d, states, X, 436, 284, 88)

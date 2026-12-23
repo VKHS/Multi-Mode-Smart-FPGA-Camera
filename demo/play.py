@@ -28,37 +28,34 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "demo"), str(ROOT / "pynq"), str(ROOT)]
 import camera
 import film
+from camnet import data
 from camnet.clocks import frame_clocks
 from camnet.nets import MODES
+from camnet.program import Program
 from scenes import Dusk, Film, scene
 from smartcam import SmartCamera, open_board
 
 OUT = ROOT / "build" / "demo"
+scenes_data = lambda: data.DATA
 
 
-class Witness:
-    """In the place of the logic: the processor computes, the clocks come from camnet/clocks.py, and every n-th transfer also goes through the chip, which has
-    to agree in every sum and in the number of clocks."""
+class Counted:
+    """In the place of the logic: the processor computes the same sums, and camnet/clocks.py knows the clocks."""
+    mhz, kind, errors, clocks = 100, "counted", 0, 0
 
-    def __init__(self, chip, processor, every):
-        self.chip, self.processor, self.every, self.transfers, self.pictures, self.clocks, self.errors, self.known = chip, processor, every, 0, 0, 0, 0, {}
-        self.mhz, self.kind = chip.mhz, chip.kind
+    def __init__(self, processor, program):
+        self.processor, self.program, self.known = processor, program, {}
+
+    def alone(self, task, name):
+        """Clocks of one picture between others."""
+        if (task, name) not in self.known:
+            self.known[task, name] = frame_clocks(self.program.nets[task].profiles[name])[0] + self.program.extra_clocks(task, name) - 1
+        return self.known[task, name]
 
     def run_many(self, jobs):
         jobs = list(jobs)
-        sums, self.clocks = [self.processor.run(*j)[0] for j in jobs], 1
-        for task, name, _ in jobs:
-            if (task, name) not in self.known:
-                self.known[task, name] = frame_clocks(self.chip.program.nets[task].profiles[name])[0] + self.chip.program.extra_clocks(task, name) - 1
-            self.clocks += self.known[task, name]
-        if self.transfers % self.every == 0:
-            got = self.chip.run_many(jobs)
-            if any((a != b).any() for a, b in zip(got, sums)) or self.chip.clocks != self.clocks:
-                raise AssertionError(f"the chip disagrees: {jobs[0][:2]}, {self.chip.clocks} clocks, expected {self.clocks}")
-            self.pictures += len(jobs)
-        self.transfers += 1
-        self.errors = self.chip.errors
-        return sums
+        self.clocks = 1 + sum(self.alone(task, name) for task, name, _ in jobs)
+        return [self.processor.run(*j)[0] for j in jobs]
 
     def run(self, task, name, picture):
         s = self.run_many([(task, name, picture)])[0]
@@ -68,8 +65,29 @@ class Witness:
         return np.array(self.run_many([(task, name, x) for x in pictures]))
 
 
+class Witness(Counted):
+    """And every n-th transfer also goes through the chip, which has to agree in every sum and in the number of clocks."""
+
+    def __init__(self, processor, chip, every):
+        super().__init__(processor, chip.program)
+        self.chip, self.every, self.transfers = chip, every, 0
+        self.mhz, self.kind = chip.mhz, chip.kind
+
+    def run_many(self, jobs):
+        jobs = list(jobs)
+        sums = super().run_many(jobs)
+        if self.transfers % self.every == 0:
+            got = self.chip.run_many(jobs)
+            if any((a != b).any() for a, b in zip(got, sums)) or self.chip.clocks != self.clocks:
+                raise AssertionError(f"the chip disagrees: {jobs[0][:2]}, {self.chip.clocks} clocks, expected {self.clocks}")
+        self.transfers += 1
+        self.errors = self.chip.errors
+        return sums
+
+
 class Stage:
-    """The camera for the demonstrations: the board, its simulation or the processor. Tiny ImageNet needs the tables of the chip for itself."""
+    """The camera for the demonstrations: the board, its simulation, the processor alone, or ("count") the processor with the clocks of the logic, for figures.
+    Tiny ImageNet needs the tables of the chip for itself."""
 
     def __init__(self, how, witness=8, say=print):
         self.how, self.witness, self.say, self.board, self.cams = how, witness, say, None, {}
@@ -78,10 +96,12 @@ class Stage:
         tasks = ("tinyimagenet",) if task == "tinyimagenet" else ("mnist", "fashion", "cifar10")
         if tasks not in self.cams:
             self.cams.clear()                                              # one set of tables at a time
-            self.board = self.board or (None if self.how == "processor" else open_board())
+            self.board = self.board or (None if self.how in ("processor", "count") else open_board())
             cam = SmartCamera(self.board, tasks=tasks)
             if self.how == "simulate" and self.witness > 1:
-                cam.logic = Witness(cam.logic, SmartCamera(None, tasks=tasks).logic, self.witness)
+                cam.logic = Witness(SmartCamera(None, tasks=tasks).logic, cam.logic, self.witness)
+            if self.how == "count":
+                cam.logic, cam.simulated = Counted(cam.logic, Program(list(cam.nets.values()), {t: list(m.values()) for t, m in cam.modes.items()})), True
             self.cams[tasks] = cam
         return self.cams[tasks]
 
@@ -191,9 +211,8 @@ def cameras(stage, items, films):
         answers = cam.mixed([(s.task, m, camera.like_the_dataset(f, s.task)) for s, m, f in zip(three, modes, frames)])
         total = round(answers[0].clocks * 3)
         spent, changes, last = spent + total, changes + sum(a != b for a, b in zip(modes, last)), modes
-        if hasattr(cam.logic, "program") or isinstance(cam.logic, Witness):
-            program = getattr(cam.logic, "program", None) or cam.logic.chip.program
-            alone += sum(frame_clocks(cam.nets[s.task].profiles[MODES[s.task][m]])[0] + program.extra_clocks(s.task, MODES[s.task][m]) for s, m in zip(three, modes)) - 2
+        if stage.how != "processor":
+            alone += sum(Counted(None, cam.logic.program).alone(s.task, MODES[s.task][m]) for s, m in zip(three, modes)) + 1
         for i, (s, a) in enumerate(zip(three, answers)):
             t = s.truth(k)["label"]
             hits[i] += [] if t is None else [a.index == t]
@@ -217,8 +236,8 @@ def three_cameras(frames, scenes, modes, answers, labels, total, k):
     for i, (x, s, m, a, t) in enumerate(zip(frames, scenes, modes, answers, labels)):
         X = 16 + 318 * i
         f.paste(Image.fromarray(x).resize((308, 231)), (X, 44))
-        d.rounded_rectangle((X, 284, X + 92, 308), 6, fill=film.COLOUR[m])
-        d.text((X + 46, 296), m, fill=film.INK, font=film.font(13), anchor="mm")
+        film.box(d, (X, 284, X + 92, 308), 6, film.COLOUR[m])
+        film.write(d, (X + 46, 296), m, film.INK, film.font(13), "mm")
         d.text((X + 104, 284), f"{a.name}  {100 * a.confidence:.0f} %", fill=film.INK, font=film.font(18, True))
         good = None if t is None else a.index == t
         d.text((X, 318), "between two objects" if good is None else "right" if good else "wrong", fill=film.SOFT if good is None else film.GOOD if good else film.BAD, font=film.font(13))
@@ -237,6 +256,7 @@ def main(arguments=None):
     ap.add_argument("--items", type=int, help="objects per film")
     ap.add_argument("--films", action="store_true", help="write a film and a sheet of every demonstration into build/demo/")
     ap.add_argument("--witness", type=int, default=8, help="in the simulation: every n-th transfer goes through the Verilog as well")
+    ap.add_argument("--save", action="store_true", help="keep the report as results/demos.json, for the table of docs/15-tests.md")
     a = ap.parse_args(arguments)
     unknown = [n for n in a.names if n not in ALL]
     if unknown:
@@ -269,6 +289,8 @@ def main(arguments=None):
     logic = [c.logic for c in stage.cams.values()]
     report["how"] = dict(how=how, witness=a.witness if how == "simulate" else None)
     (OUT / "demo.json").write_text(json.dumps(report, indent=1) + "\n")
+    if a.save:
+        (ROOT / "results" / "demos.json").write_text(json.dumps(report, indent=1) + "\n")
     if how == "simulate" and logic and isinstance(logic[0], Witness):
         print(f"every {a.witness}th transfer also went through the Verilog, with the same sums in the same clocks")
     print("All demonstrations met their marks." if not failed else f"{failed} demonstrations did not meet their marks.", "Report: build/demo/demo.json")

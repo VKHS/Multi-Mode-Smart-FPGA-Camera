@@ -28,8 +28,9 @@ W, H = 640, 480
 bicubic, box = getattr(Image, "Resampling", Image).BICUBIC, getattr(Image, "Resampling", Image).BOX      # Pillow before 9.1, as on older boards
 
 
-def pool(task, n, seed):
-    """n test pictures and their labels, every class equally often. From data/ if the set is there, otherwise the ones of the smoke test."""
+def pool(task, n, seed, choice=None):
+    """n test pictures and their labels, every class equally often. From data/ if the set is there, otherwise the ones of the smoke test. choice: only these
+    classes."""
     rng = np.random.default_rng(seed)
     if (data.DATA / f"{task}.npz").exists() or (data.DATA / f"{task}_test.npz").exists():
         d = data.load(task, "test")
@@ -39,8 +40,8 @@ def pool(task, n, seed):
             if f"{task}/pictures" not in z.files:
                 raise RuntimeError(f"this film needs the test pictures of {data.TITLES[task]}: python3 pynq/setup_board.py {task}")
             x, y = z[f"{task}/pictures"], np.arange(10)
-    classes = int(y.max()) + 1
-    order = np.concatenate([rng.permutation(classes) for _ in range(-(-n // classes))])[:n]
+    choice = np.arange(int(y.max()) + 1) if choice is None else np.asarray(choice)
+    order = np.concatenate([rng.permutation(choice) for _ in range(-(-n // len(choice)))])[:n]
     pick = [int(rng.choice(np.flatnonzero(y == c))) for c in order]
     return x[pick], y[pick]
 
@@ -53,11 +54,11 @@ def smooth(h, w, cell, low, high, rng):
 
 class Scene:
     """What all films share: the size, the noise of the sensor, a hand that is not quite still."""
-    task, name, title, grid, mode, per_item, noise = "", "", "", None, "auto", 12, 5
+    task, name, title, grid, mode, per_item, noise, choice = "", "", "", None, "auto", 12, 5, None
 
     def __init__(self, items=20, seed=0):
         self.items, self.rng = items, np.random.default_rng(seed)
-        self.x, self.y = pool(self.task, items, seed + 1)
+        self.x, self.y = pool(self.task, items, seed + 1, self.choice)
         self.frames = items * self.per_item
         grain = self.rng.normal(0, 1, (H + 64, W + 64, 3))
         self.grain = grain.astype(np.float32)
@@ -207,8 +208,11 @@ class Dusk(Scene):
 
 
 class Slides(Scene):
-    """Photos of 200 classes, one after the other, with a short fade between two of them."""
+    """Photos, one after the other, with a short fade between two of them. The network chooses among 200 classes. The film shows animals, food, landscapes,
+    buildings and vehicles; in the photos of most other classes people are in the middle."""
     task, name, title, per_item = "tinyimagenet", "slides", "Two hundred classes", 6
+    choice = (0, 4, 5, 7, 8, 11, 13, 14, 15, 16, 17, 22, 25, 27, 32, 33, 34, 35, 40, 41, 42, 44, 46, 52, 55, 56, 57, 60, 67, 68, 69, 73, 75, 76, 78, 79, 87, 93, 94, 101, 102, 105, 107, 109,
+              115, 116, 117, 119, 120, 130, 131, 133, 135, 139, 140, 149, 158, 159, 160, 164, 166, 168, 170, 174, 175, 182, 184, 186, 188, 194, 195, 198, 199)
 
     def build(self):
         self.pictures = []

@@ -1,0 +1,169 @@
+{
+ "digits": {
+  "result": "ok",
+  "text": "100 % of the frames and 100 % of the digits right; the accurate network was asked for 6 % of the frames",
+  "marks": [
+   {
+    "what": "frames with the right digit",
+    "value": 1.0,
+    "limit": 0.9
+   },
+   {
+    "what": "digits read",
+    "value": 1.0,
+    "limit": 0.9
+   }
+  ],
+  "values": {
+   "frames": 1.0,
+   "objects": 1.0,
+   "asked": 0.05714285714285714
+  },
+  "seconds": 3.3
+ },
+ "belt": {
+  "result": "ok",
+  "text": "clothes right: eco 85 % (0.017 ms), fast 100 % (0.031 ms), balanced 85 % (0.069 ms), accurate 95 % (0.146 ms), auto 95 % (0.095 ms)",
+  "marks": [
+   {
+    "what": "clothes right in the adaptive mode",
+    "value": 0.95,
+    "limit": 0.75
+   },
+   {
+    "what": "compared with the accurate mode",
+    "value": 1.0,
+    "limit": 0.95
+   },
+   {
+    "what": "time in the logic saved",
+    "value": 0.35017123287671215,
+    "limit": 0.1
+   }
+  ],
+  "values": {
+   "eco": {
+    "frames": 0.8625,
+    "objects": 0.85,
+    "ms": 0.017000000000000005
+   },
+   "fast": {
+    "frames": 0.9625,
+    "objects": 1.0,
+    "ms": 0.031000000000000007
+   },
+   "balanced": {
+    "frames": 0.85,
+    "objects": 0.85,
+    "ms": 0.06899999999999999
+   },
+   "accurate": {
+    "frames": 0.95,
+    "objects": 0.95,
+    "ms": 0.14599999999999996
+   },
+   "auto": {
+    "frames": 0.95,
+    "objects": 0.95,
+    "ms": 0.094875
+   }
+  },
+  "seconds": 29.6
+ },
+ "search": {
+  "result": "ok",
+  "text": "the place is right in 90 %, place and class in 67 % of 48 frames, 10.0 ms per frame in the logic",
+  "marks": [
+   {
+    "what": "place",
+    "value": 0.8958333333333334,
+    "limit": 0.7
+   },
+   {
+    "what": "place and class",
+    "value": 0.6666666666666666,
+    "limit": 0.45
+   }
+  ],
+  "values": {
+   "place": 0.8958333333333334,
+   "both": 0.6666666666666666,
+   "ms": 9.964
+  },
+  "seconds": 64.3
+ },
+ "dusk": {
+  "result": "ok",
+  "text": "88 % right in all, 90 % below 15 % of daylight; without levelling 6 % there",
+  "marks": [
+   {
+    "what": "right in the dark",
+    "value": 0.8974358974358975,
+    "limit": 0.6
+   },
+   {
+    "what": "gained in the dark by levelling",
+    "value": 0.8333333333333334,
+    "limit": 0.4
+   }
+  ],
+  "values": {
+   "all": 0.88,
+   "dark": 0.8974358974358975,
+   "dark_without": 0.0641025641025641
+  },
+  "seconds": 40.4
+ },
+ "slides": {
+  "result": "ok",
+  "text": "42 % right, 72 % among the first five of 200 classes",
+  "marks": [
+   {
+    "what": "right",
+    "value": 0.425,
+    "limit": 0.3
+   },
+   {
+    "what": "among the first five",
+    "value": 0.725,
+    "limit": 0.55
+   }
+  ],
+  "values": {
+   "first": 0.425,
+   "five": 0.725
+  },
+  "seconds": 16.3
+ },
+ "cameras": {
+  "result": "ok",
+  "text": "right: mnist 100 %, fashion 75 %, cifar10 82 %; 96 changes of the mode and of the network in 1,624,929 clocks, exactly what the pictures need alone",
+  "marks": [
+   {
+    "what": "right, mean of the three cameras",
+    "value": 0.8583333333333334,
+    "limit": 0.8
+   },
+   {
+    "what": "clocks as expected",
+    "value": 1.0,
+    "limit": 1.0
+   }
+  ],
+  "values": {
+   "right": [
+    1.0,
+    0.75,
+    0.825
+   ],
+   "changes": 96,
+   "clocks": 1624929,
+   "alone": 1624929
+  },
+  "seconds": 4.3
+ },
+ "how": {
+  "how": "simulate",
+  "witness": 8
+ }
+}
