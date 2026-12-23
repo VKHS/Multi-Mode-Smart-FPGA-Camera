@@ -1,0 +1,6 @@
+# the same bytes on every system: a bitstream that Git for Windows treats as text is no bitstream any more
+* text=auto eol=lf
+*.bit binary
+*.npz binary
+*.png binary
+*.gif binary
