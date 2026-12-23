@@ -9,6 +9,7 @@ import smoke
 from camnet.integers import Network, run
 from camnet.nets import MODES
 
+pytestmark = pytest.mark.smoke
 needs_verilator = pytest.mark.skipif(not shutil.which("verilator"), reason="needs Verilator")
 
 

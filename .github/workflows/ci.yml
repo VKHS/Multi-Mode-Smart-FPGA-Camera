@@ -26,6 +26,7 @@ jobs:
   pictures:
     name: 0 · test pictures of the four datasets
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - id: cache
@@ -47,16 +48,16 @@ jobs:
   unit:
     name: 1 · arithmetic, compiler, small networks on every engine
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install Verilator and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install -r requirements.txt ruff
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt ruff
       - name: Names that do not exist, names that nobody uses
         run: ruff check .
       - name: Lint the Verilog
@@ -70,17 +71,17 @@ jobs:
   engines:
     name: 2 · every word of every layer, random networks
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: unit
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install Verilator and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
       - name: Multi-mode engine, all tasks and profiles, 8 and 4 bits
         run: python sim/test_rtl.py
       - name: One multiplier
@@ -99,6 +100,7 @@ jobs:
   simple:
     name: 3 · simple datasets, MNIST and Fashion-MNIST
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: [unit, pictures]
     steps:
       - uses: actions/checkout@v5
@@ -109,11 +111,10 @@ jobs:
         with:
           path: data
           key: test-pictures-1
-      - name: Install Verilator and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
       - name: Test pictures
         run: python -m camnet.data --test mnist fashion
       - name: Accuracy of the integer networks, 10,000 pictures each
@@ -132,6 +133,7 @@ jobs:
   medium:
     name: 4 · medium datasets, CIFAR-10 and Tiny ImageNet
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: simple
     steps:
       - uses: actions/checkout@v5
@@ -142,11 +144,10 @@ jobs:
         with:
           path: data
           key: test-pictures-1
-      - name: Install Verilator and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
       - name: Test pictures
         run: python -m camnet.data --test cifar10 tinyimagenet
       - name: Accuracy of the integer networks, 10,000 pictures each
@@ -165,6 +166,7 @@ jobs:
   processor:
     name: 5 · the processor-only version, PC and ARM code
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: [unit, pictures]
     steps:
       - uses: actions/checkout@v5
@@ -175,11 +177,10 @@ jobs:
         with:
           path: data
           key: test-pictures-1
-      - name: Install QEMU, the ARM compiler and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y qemu-user g++-arm-linux-gnueabihf
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: qemu-user g++-arm-linux-gnueabihf
+      - run: pip install -r requirements.txt
       - name: Plain loops, compiler and NEON against the reference
         run: |
           python -m camnet.data --test mnist
@@ -188,6 +189,7 @@ jobs:
   board:
     name: 6 · overlays, the board's programs and the notebooks, simulated
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: simple
     steps:
       - uses: actions/checkout@v5
@@ -198,11 +200,10 @@ jobs:
         with:
           path: data
           key: test-pictures-1
-      - name: Install Verilator and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install -r requirements.txt nbconvert ipykernel
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt nbconvert ipykernel
       - name: The set-up of the board
         run: python pynq/setup_board.py cifar10 tinyimagenet
       - name: Driver, DMA and three accelerators, fast and slow memory
@@ -223,6 +224,7 @@ jobs:
   bitstream:
     name: 7 · the gates in ${{ matrix.file }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: simple
     strategy:
       fail-fast: false
@@ -242,11 +244,10 @@ jobs:
           repository: openXC7/prjxray-db
           ref: 8d6875ce04dbc9917aae791811e2fa4a72217ab4
           path: prjxray-db
-      - name: Install Verilator and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
       - name: Take the file apart and build it again
         run: python overlay/bitstream.py same overlay/${{ matrix.file }}.bit --database prjxray-db
       - name: Bits to gates, and the board's driver on the gates
@@ -264,17 +265,17 @@ jobs:
   synthesis:
     name: 8 · Yosys synthesis for the Zynq-7020
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: unit
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install Yosys and NumPy
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y yosys
-          pip install numpy
+      - uses: ./.github/actions/apt
+        with:
+          install: yosys
+      - run: pip install numpy
       - name: Every block and the three accelerators
         run: python syn/synth.py
       - uses: actions/upload-artifact@v6
@@ -285,6 +286,7 @@ jobs:
   figures:
     name: 9 · design space, tables and figures
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: [simple, medium]
     steps:
       - uses: actions/checkout@v5
@@ -295,11 +297,10 @@ jobs:
         with:
           path: data
           key: test-pictures-1
-      - name: Install the fonts and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y fonts-liberation
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: fonts-liberation
+      - run: pip install -r requirements.txt
       - name: Engines of other sizes, from the clock model
         run: python experiments/design_space.py
       - name: Draw everything from the results
@@ -316,17 +317,17 @@ jobs:
   harder:
     name: 10 · accidents, networks drawn by lot, changed circuits
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     needs: unit
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - name: Install Verilator and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
       - name: Damaged words, a memory that sleeps, resets at any time, on three accelerators
         run: python sim/test_faults.py
       - name: 400 networks that nobody has designed, every word and every clock

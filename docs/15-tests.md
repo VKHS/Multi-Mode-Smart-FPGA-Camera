@@ -54,7 +54,7 @@ The name of a step is printed before it begins. If the board stands still, the l
         program must have set them again
 ```
 
-A smoke test that always says *ok* is worth nothing, so it has [tests of its own](../tests/test_smoke.py). They break one thing at a time: a bitstream that lost its last bytes or was copied as text, a port with 32 bits, a driver that forgets the cache, one wrong weight, another design in the chip. Each time the right step has to fail.
+A smoke test that always says *ok* is worth nothing, so it has [tests of its own](../tests/test_smoke.py). They break one thing at a time: a bitstream that lost its last bytes or was copied as text, a port with 32 bits, a driver that forgets the cache, one wrong weight, another design in the chip. Each time the right step has to fail. `python -m pytest -m smoke tests` runs them in half a minute, `-m demo` does the same for the demonstrations.
 
 ## 15.2 Demonstrations that are tests
 

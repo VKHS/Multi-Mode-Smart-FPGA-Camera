@@ -5,3 +5,5 @@
 *.png binary
 *.gif binary
 *.jpg binary
+# the notebooks are lessons with pictures in them; the languages of this project are Python, Verilog and C++
+*.ipynb linguist-documentation

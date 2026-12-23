@@ -21,6 +21,7 @@ jobs:
   films:
     name: six films from simple to medium datasets, on the simulated chip
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -31,11 +32,10 @@ jobs:
         with:
           path: data
           key: test-pictures-1
-      - name: Install Verilator, ffmpeg and the Python packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator ffmpeg
-          pip install -r requirements.txt
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator ffmpeg
+      - run: pip install -r requirements.txt
       - name: Test pictures of the four datasets
         if: steps.cache.outputs.cache-hit != 'true'
         run: |

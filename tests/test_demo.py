@@ -13,6 +13,8 @@ import play as demos
 import scenes
 from camnet import data
 
+pytestmark = pytest.mark.demo
+
 
 @pytest.fixture(params=["smoke pictures", "datasets"])
 def pictures(request, monkeypatch, tmp_path):

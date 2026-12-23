@@ -16,6 +16,7 @@ jobs:
   python:
     name: Python ${{ matrix.python }}, ${{ matrix.like }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -30,11 +31,10 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - name: Install Verilator, NumPy and Pillow
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
-          pip install ${{ matrix.packages }}
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install ${{ matrix.packages }}
       - name: The processor alone
         run: python pynq/smoke.py --processor
       - name: The simulated chip
@@ -46,6 +46,7 @@ jobs:
   pynq:
     name: through PYNQ ${{ matrix.pynq }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -58,10 +59,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
-      - name: Install Verilator and PYNQ
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - name: Install PYNQ
         run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator
           pip install "setuptools<81" wheel
           pip install --no-build-isolation pynq==${{ matrix.pynq }} "pycparser<3" pillow
       - name: PYNQ's own Python code on the simulated chip, all four overlays
@@ -73,6 +75,7 @@ jobs:
   arm:
     name: 32-bit ARM code, Ubuntu ${{ matrix.version }} as under PYNQ ${{ matrix.pynq }}
     runs-on: ubuntu-24.04
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -88,17 +91,19 @@ jobs:
         with:
           path: data
           key: test-pictures-1
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator qemu-user-static mmdebstrap
       - name: The simulated chip, a program of the PC that will run beside the ARM code
         run: |
-          sudo apt-get update
-          sudo apt-get install -y verilator qemu-user-static mmdebstrap
           sudo systemctl restart systemd-binfmt               # from now on the kernel hands ARM programs to QEMU
           cat /proc/sys/fs/binfmt_misc/qemu-arm
           pip install numpy
           python -c "import sys; sys.path.insert(0, 'sim'); import board; print(board.compile_overlay(name='overlay_multi'))"
       - name: An Ubuntu for ARMv7 with its own Python, NumPy, Pillow and compiler
         run: |
-          sudo mmdebstrap --architectures=armhf --variant=apt --include=python3-numpy,python3-pil,g++ ${{ matrix.suite }} /tmp/board \
+          sudo mmdebstrap --architectures=armhf --variant=apt --include=python3-numpy,python3-pil,g++ \
+            --aptopt='Acquire::Retries "3"' --aptopt='Acquire::http::Timeout "20"' ${{ matrix.suite }} /tmp/board \
             "deb http://ports.ubuntu.com/ubuntu-ports ${{ matrix.suite }} main universe"
           ldd build/rtl/overlay_multi/tb_overlay | grep -o '/[^ ]*' | sudo xargs cp -L --parents -t /tmp/board
           sudo mount --bind "$PWD" /tmp/board/mnt

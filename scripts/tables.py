@@ -196,14 +196,18 @@ def checks():
     ov = load("overlay")
     over = sum(r["sums"] for d in ov.values() for r in d["rows"])
     assert all(r["different"] == 0 for d in ov.values() for r in d["rows"])
+    shapes, faults = load("rtl_shapes")["networks"], [r for c in load("faults").values() for r in c["rows"]]
+    assert not any(r["different"] or r["clocks"] != r["predicted"] for r in shapes) and not any(r["silent"] or r["next_wrong"] for r in faults)
     rows = [["PyTorch in training → integers", "accuracy on 10,000 pictures", "[`experiments/accuracy.py`](../experiments/accuracy.py)", "see [Section 4.4](04-training.md#44-rounding-in-the-loop)"],
             ["integers → processor engine, PC and ARM code", "every sum of the classes", "[`sim/test_ps.py`](../sim/test_ps.py)", "equal"],
             ["integers → multi-mode engine", "every word of every map", "[`sim/test_rtl.py`](../sim/test_rtl.py)", f"{words('rtl_random'):,} words equal"],
             ["the same with trained networks and test pictures", "every word of every map", "`sim/test_rtl.py --trained`", f"{words('rtl_trained'):,} words equal"],
+            ["the same with 400 architectures drawn by lot", "every word of every map, clocks", "[`sim/test_shapes.py`](../sim/test_shapes.py)", f"{sum(r['words'] for r in shapes):,} words equal"],
             ["integers → one multiplier", "every word of every map", "`sim/test_rtl.py --serial`", f"{words('rtl_serial'):,} words equal"],
             ["integers → one circuit per layer", "every sum", "[`sim/test_stream.py`](../sim/test_stream.py)", f"{words('rtl_stream_random', 'sums') + words('rtl_stream_trained', 'sums'):,} sums equal"],
             ["integers → HLS C++", "every word of every map", "[`sim/test_hls.py`](../sim/test_hls.py)", f"{words('hls'):,} words equal"],
             ["driver + DMA + accelerator, three designs, fast and slow memory", "sums, clocks, registers", "[`sim/test_overlay.py`](../sim/test_overlay.py)", f"{over:,} sums equal"],
+            ["the same with damaged words, a memory that sleeps, resets at any time", "sums, clocks", "[`sim/test_faults.py`](../sim/test_faults.py)", f"{sum(r['cases'] for r in faults):,} accidents, not one wrong answer"],
             ["the bits of the `.bit` files, read back into gates", "sums, clocks, registers", "[`sim/test_bitstream.py`](../sim/test_bitstream.py)", f"{sum(r['sums'] for d in load('bitstream').values() for r in d['rows']):,} sums equal"]]
     return table(["from → to", "compared", "script", "result"], rows)
 

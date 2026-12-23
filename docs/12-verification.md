@@ -13,10 +13,12 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 | integers → processor engine, PC and ARM code | every sum of the classes | [`sim/test_ps.py`](../sim/test_ps.py) | equal |
 | integers → multi-mode engine | every word of every map | [`sim/test_rtl.py`](../sim/test_rtl.py) | 875,440 words equal |
 | the same with trained networks and test pictures | every word of every map | `sim/test_rtl.py --trained` | 594,400 words equal |
+| the same with 400 architectures drawn by lot | every word of every map, clocks | [`sim/test_shapes.py`](../sim/test_shapes.py) | 3,503,401 words equal |
 | integers → one multiplier | every word of every map | `sim/test_rtl.py --serial` | 34,968 words equal |
 | integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 5,790 sums equal |
 | integers → HLS C++ | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 716,176 words equal |
 | driver + DMA + accelerator, three designs, fast and slow memory | sums, clocks, registers | [`sim/test_overlay.py`](../sim/test_overlay.py) | 5,360 sums equal |
+| the same with damaged words, a memory that sleeps, resets at any time | sums, clocks | [`sim/test_faults.py`](../sim/test_faults.py) | 2,202 accidents, not one wrong answer |
 | the bits of the `.bit` files, read back into gates | sums, clocks, registers | [`sim/test_bitstream.py`](../sim/test_bitstream.py) | 920 sums equal |
 <!-- end -->
 
