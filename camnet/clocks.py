@@ -2,7 +2,8 @@
 
 Two counters walk over the map. The front end spends three clocks per group of eight channels on a pair of pixels (one kernel row per clock), the back
 end one clock per group of inputs and group of outputs. They meet in a ring of 64 words: the front end waits when it is full, the back end when it is
-empty. The model repeats this clock by clock for every pair; sim/test_rtl.py and tests/ compare it with the Verilog.
+empty. The model repeats this clock by clock for every pair. sim/test_rtl.py compares it with the Verilog for the networks of this project, and
+sim/test_shapes.py for hundreds of random ones: it has to be right to the last clock.
 
     python -m camnet.clocks            # every profile
 """
@@ -35,7 +36,7 @@ class Engine:
 
 
 DESIGN = Engine()
-FRONT, BACK, COMMAND, CLASSES = 15, 31, 8, 97               # latencies of the two pipelines, of a command and of sixteen classes, from the Verilog
+FRONT, BACK, COMMAND, CLASSES = 22, 24, 8, 97               # latencies of the two pipelines, of a command and of sixteen classes, from the Verilog
 SERIAL_LAYER, SERIAL_CLASSES = 34, 35
 
 
@@ -50,7 +51,7 @@ def layer_clocks(e, inputs, outputs, stride, size, out_size, dw=True, pool=False
     if not dw:
         steps = wo
     front = up(inputs, e.dc) * up(3, e.dr) if dw else gi
-    back = max(gi * go, 2)
+    back = go * max(gi, up(e.po, 8))                                    # a result leaves as words of eight channels, one per clock
     room = max(1, e.ring // n)                                          # pairs that fit the ring
     now, ends = 0, []                                                  # now: the front end is free again
     at = -1
@@ -68,7 +69,7 @@ def layer_clocks(e, inputs, outputs, stride, size, out_size, dw=True, pool=False
     if dwonly:
         return COMMAND + now + FRONT - 1
     if pool:
-        return COMMAND + at + CLASSES
+        return COMMAND + at + CLASSES - (gi == 1)
     return COMMAND + at + BACK - (outputs % e.po != 0) - (gi == 1)        # a half group of outputs or a single group of inputs ends one clock earlier
 
 

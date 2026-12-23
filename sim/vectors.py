@@ -11,16 +11,17 @@ from camnet.nets import TASKS, WIDTHS, Profile
 
 
 def random_network(task, seed=0, bits=8, names=None, extreme=False, sizes=None):
-    """Random integer weights, with offsets and scales that spread every layer's results over 0 ... 255. extreme: weights of -127 and 127 only."""
+    """Random integer weights, with offsets and scales that spread every layer's results over 0 ... 255. bits: of the pointwise weights behind the first
+    layer, or a list for all layers. extreme: weights of -127 and 127 only."""
     rng = np.random.default_rng(seed)
     ps = [p for p in (Profile(task, w, r) for r in sizes or TASKS[task]["sizes"] for w in WIDTHS) if names is None or p.name in names]
     full = max(ps, key=lambda p: p.width).layers()
-    top = 2 ** (bits - 1) - 1
+    bits = [8] + [bits] * (len(full) - 1) if isinstance(bits, int) else list(bits)
     draw = (lambda s, t: rng.choice([-t, t], s)) if extreme else (lambda s, t: np.clip(np.rint(rng.normal(0, t / 2.5, s)), -t, t))
     dw = [draw((l.inputs, 9), 127).astype(np.int8) for l in full]
-    pw = [draw((l.outputs, l.inputs), 127 if i == 0 else top).astype(np.int8) for i, l in enumerate(full)]
+    pw = [draw((l.outputs, l.inputs), 2 ** (b - 1) - 1).astype(np.int8) for l, b in zip(full, bits)]
     fc = draw((TASKS[task]["classes"], full[-1].outputs), 127).astype(np.int8)
-    net = Network(task, dw, pw, fc, [8] + [bits] * (len(full) - 1), {}, {}, {})
+    net = Network(task, dw, pw, fc, bits, {}, {}, {})
     for p in ps:
         x = words(rng.integers(0, 256, (2, p.size, p.size, TASKS[task]["colours"]), np.uint8))
         rows = []
