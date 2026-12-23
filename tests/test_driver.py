@@ -46,7 +46,7 @@ def test_maps(cam):
     x, trace = cam.prepare(pictures(1, 5)[0]), []
     want = run(cam.nets["mnist"], cam.profile, x[None], trace)[0]
     maps, sums = cam.logic.maps("mnist", cam.profile, x)
-    assert (sums == want).all() and all((m == t[0]).all() for m, t in zip(maps, trace[1::2], strict=True))
+    assert (sums == want).all() and len(maps) == len(trace) // 2 and all((m == t[0]).all() for m, t in zip(maps, trace[1::2]))
 
 
 def test_batch_and_processor(cam):

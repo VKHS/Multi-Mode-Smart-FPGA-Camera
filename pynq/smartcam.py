@@ -37,7 +37,7 @@ from camnet import data, engine
 from camnet.data import CLASSES
 from camnet.integers import Network, run
 from camnet.nets import MODES
-from camnet.program import END, Program
+from camnet.program import END, IMAGE, READ, Program, pack
 
 CORES = ThreadPoolExecutor(2)                                             # C++ called from Python runs on both cores at the same time
 KINDS = {1: "one multiplier", 2: "multi-mode engine", 3: "one circuit per layer"}
@@ -48,13 +48,23 @@ class TransferError(RuntimeError):
 
 
 def open_board(bitfile="overlay/smartcam.bit", **options):
-    """The board with one of the overlays, or its simulation when the environment variable SMARTCAM_SIMULATE is set."""
-    if os.environ.get("SMARTCAM_SIMULATE"):
+    """The board with one of the overlays. The environment variable SMARTCAM_SIMULATE replaces the chip by a simulation of its Verilog: "1" with
+    sim/board.py in the place of PYNQ, "pynq" with PYNQ's own Python code above it, if that package is installed on the PC."""
+    how = os.environ.get("SMARTCAM_SIMULATE")
+    if not how:
+        return Board(bitfile, **options)
+    if str(ROOT / "sim") not in sys.path:
         sys.path.insert(0, str(ROOT / "sim"))
-        from board import Board as Simulated
+    if how == "pynq":
+        from pynq_device import plug
 
-        return Simulated(bitfile, **options)
-    return Board(bitfile, **options)
+        plug()
+        b = Board(bitfile, **options)
+        b.simulated, b.patience = True, 600.0
+        return b
+    from board import Board as Simulated
+
+    return Simulated(bitfile, **options)
 
 
 class Board:
@@ -74,11 +84,14 @@ class Board:
         self.mhz = Clocks.fclk0_mhz
         # The logic uses the high-performance port 0 with 64 bits. Its width is a setting of the processing system that the
         # boot image has made, and loading an overlay does not touch it: bit 0 of two control registers means 32 bits.
-        port = MMIO(0xF8008000, 0x1000)
+        self.port = MMIO(0xF8008000, 0x1000)
         for control in (0x00, 0x14):                                     # read side, write side
-            port.write(control, port.read(control) & ~1)
+            self.port.write(control, self.port.read(control) & ~1)
         self.mmio = self.overlay.dma.mmio                                # registers of the DMA
         self.allocate = allocate                                         # physically contiguous memory
+
+    def port_bits(self):
+        return 32 if self.port.read(0x00) & 1 or self.port.read(0x14) & 1 else 64
 
 
 class Channel:
@@ -111,15 +124,19 @@ class Accelerator:
     STATES = ("ready", "tables", "picture", "command", "command", "command", "layer at work", "reading", "end", "start of a layer", "classes")
     MOST = 64                                                             # pictures in one transfer
 
-    def __init__(self, board, nets, modes=None):
+    def __init__(self, board, nets=(), modes=None):
+        """nets: none is enough for echo()."""
         self.board, self.mmio, self.mhz = board, board.mmio, board.mhz
         ident = self.mmio.read(0x60)
         if ident and ident >> 8 != 0x43414D:
             raise RuntimeError(f"no camera accelerator at the registers (identification {ident:#x})")
         self.kind = KINDS.get(ident & 255, "unknown, behind AMD's DMA")      # AMD's DMA has no such register and answers 0
         self.send, self.receive = Channel(self.mmio, 0x00), Channel(self.mmio, 0x30)
-        self.program = Program(nets, modes)
         self.clocks, self.errors, self.trouble, self.rooms, self.frames, self.commands = 0, 0, "", {}, {}, {}
+        self.reset()
+        if not nets:
+            return
+        self.program = Program(nets, modes)
         self.tables = self._room("tables", len(self.program.tables) + 1)
         self.tables[:-1] = self.program.tables
         self.tables[-1] = END                                           # the chip answers when everything has arrived
@@ -250,6 +267,18 @@ class Accelerator:
     def run_batch(self, task, name, pictures):
         """Many pictures in the same mode, for datasets -> sums [n, classes]."""
         return np.array(self.run_many([(task, name, x) for x in pictures]), np.int32).reshape(len(pictures), self.program.nets[task].fc.shape[0])
+
+    def echo(self, words, address=0):
+        """For checks: 64-bit words, an even number of them, go into the feature memory and come back. Both directions of the DMA, the data port and the
+        memory take part, but no table and no multiplier."""
+        n = len(words) // 2
+        data = self._room("pictures", 2 * n + 3)
+        data[0], data[1:-2] = pack((IMAGE, 0, 4), (2, 4, 2), (address, 16, 16), (n, 32, 16)), words
+        data[-2], data[-1] = pack((READ, 0, 4), (address, 16, 16), (n, 32, 16)), END
+        data.flush()
+        got = self._once(data, self._room("answers", 2 * n + 1))
+        self.clocks = int(got[-1]) & 0xFFFFFFFF
+        return got[:-1]
 
     def maps(self, task, name, picture):
         """For checks: one picture, and after every layer its map comes back from the chip. Returns [maps [h, w, channels]], sums."""

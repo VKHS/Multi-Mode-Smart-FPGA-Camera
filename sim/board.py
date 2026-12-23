@@ -88,6 +88,7 @@ class Board:
         with open(file, "r+b") as f:
             self.dram = np.frombuffer(mmap.mmap(f.fileno(), 0), np.uint8)
         self.next = self.buffers = 0
+        self.width = 64
         args = [str(x) for k, v in options.items() for x in (f"--{k}", v)]
         self.p = subprocess.Popen([str(exe or model_of(bitfile)), str(file), hex(BASE), *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=ROOT / "rtl")
         self.mmio = self
@@ -128,6 +129,10 @@ class Board:
     def set(self, name, value):
         """Change the memory system from now on: width of the port (64 or 32), errors, pauses."""
         self._ask(0, 5, SETTINGS[name], int(value))
+        self.width = int(value) if name == "width" else self.width
+
+    def port_bits(self):
+        return self.width
 
     def run(self, clocks):
         self._ask(0, 3, clocks)
