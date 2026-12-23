@@ -20,6 +20,12 @@ Three more ask what happens when things are not as they should be ([chapter 15](
 | `test_shapes.py` | <!-- v:shapes networks -->400<!-- /v --> networks drawn by lot. Does the engine compute every word, and does the clock model know every clock? |
 | `test_mutants.py` | <!-- v:changes all -->120<!-- /v --> small changes of the Verilog, one at a time. Would the tests notice a wrong circuit? |
 
+And one needs no reference at all ([chapter 16](../docs/16-synthetic.md)):
+
+| script | question |
+|---|---|
+| `test_known.py` | networks made by hand count dots, find the direction of a line, move bytes. Their answers are known from a formula. Does every version give them, and would an error in the reference itself be noticed? |
+
 `vectors.py` makes random networks and pictures, `rtl.py` drives the bare accelerator, `board.py` is a simulated PYNQ-Z2 with the interface that `pynq/smartcam.py` expects: a memory, a cache, and accidents on request. `pynq_device.py` lets PYNQ's own Python code run on it. The test benches in C++ are in `tb/`. All results go to `results/`.
 
 Needed: `pip install -r requirements.txt`, g++ and [Verilator](https://www.veripool.org/verilator/) 5; for the ARM code `g++-arm-linux-gnueabihf` and `qemu-user`.

@@ -144,6 +144,24 @@
   "checked": true
  },
  {
+  "task": "mnist",
+  "profile": "w50_r20",
+  "bits": 8,
+  "words": 3040,
+  "different": 0,
+  "iterations": 4146,
+  "checked": true
+ },
+ {
+  "task": "mnist",
+  "profile": "w50_r28",
+  "bits": 8,
+  "words": 5920,
+  "different": 0,
+  "iterations": 7758,
+  "checked": true
+ },
+ {
   "task": "fashion",
   "profile": "w100_r32",
   "bits": 8,
@@ -285,6 +303,15 @@
   "words": 1256,
   "different": 0,
   "iterations": 1568,
+  "checked": true
+ },
+ {
+  "task": "fashion",
+  "profile": "w50_r12",
+  "bits": 8,
+  "words": 1120,
+  "different": 0,
+  "iterations": 1654,
   "checked": true
  },
  {
@@ -504,6 +531,24 @@
   "checked": true
  },
  {
+  "task": "cifar10",
+  "profile": "w50_r20",
+  "bits": 8,
+  "words": 5220,
+  "different": 0,
+  "iterations": 17876,
+  "checked": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w50_r36",
+  "bits": 8,
+  "words": 16868,
+  "different": 0,
+  "iterations": 54628,
+  "checked": false
+ },
+ {
   "task": "tinyimagenet",
   "profile": "w100_r64",
   "bits": 8,
@@ -718,5 +763,23 @@
   "different": 0,
   "iterations": 8288,
   "checked": true
+ },
+ {
+  "task": "tinyimagenet",
+  "profile": "w50_r40",
+  "bits": 8,
+  "words": 5600,
+  "different": 0,
+  "iterations": 26048,
+  "checked": false
+ },
+ {
+  "task": "tinyimagenet",
+  "profile": "w50_r56",
+  "bits": 8,
+  "words": 10592,
+  "different": 0,
+  "iterations": 49152,
+  "checked": false
  }
 ]

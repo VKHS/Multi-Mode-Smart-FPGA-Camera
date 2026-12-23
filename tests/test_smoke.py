@@ -61,7 +61,7 @@ def test_everything_in_order(simulate, capsys):
     text = capsys.readouterr().out
     assert "0 failed" in text and "Everything works" in text
     report = json.loads((smoke.ROOT / "build" / "smoke.json").read_text())
-    assert report["ok"] == 12 and report["change"]["clocks"][0] == report["change"]["clocks"][1]
+    assert report["ok"] == 13 and report["change"]["clocks"][0] == report["change"]["clocks"][1]
 
 
 def test_without_the_logic():
@@ -87,7 +87,7 @@ def test_a_damaged_file(simulate, tmp_path):
 def test_a_data_port_of_32_bits(simulate):
     broken_board(simulate, width=32)
     steps, first, _ = go()
-    assert [steps[s] for s in ("overlay", "clock", "port", "tables", "modes")] == ["ok", "ok", "failed", "not tried", "not tried"]
+    assert [steps[s] for s in ("overlay", "clock", "port", "counts", "tables", "modes")] == ["ok", "ok", "failed", "not tried", "not tried", "not tried"]
     assert "32 bits per clock instead of 64" in first
     assert steps["adaptive"] == steps["page"] == "ok"                      # the processor can still do all of this
 
@@ -115,6 +115,24 @@ def test_wrong_weights(simulate):
     simulate.setattr(Network, "load", classmethod(load))
     steps, first, _ = go()
     assert steps["port"] == "ok" and steps["engine"] == "failed" and first.startswith("fashion")
+
+
+@needs_verilator
+def test_a_chip_that_counts_wrong(simulate):
+    """The tables of the counting network get one other weight on their way to the chip. The formula does not know that, so the step must fail."""
+    from camnet import known
+
+    right = known.counter
+
+    def counter(*a, **k):
+        net = right(*a, **k)
+        net.pw[2][0, 0] ^= 1
+        return net
+
+    simulate.setattr(known, "counter", counter)
+    steps, first, _ = go()
+    assert steps["port"] == "ok" and steps["counts"] == "failed" and "the chip counts" in first and "neither a trained network" in first
+    assert steps["tables"] == steps["modes"] == "ok"                       # here nothing else is wrong
 
 
 @needs_verilator

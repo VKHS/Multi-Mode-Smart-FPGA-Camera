@@ -13,10 +13,10 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rtl
-from test_rtl import compare
+from test_rtl import ODD, compare
 from vectors import ROOT, random_network, random_pictures
 
-from camnet.nets import TASKS
+from camnet.nets import tagged
 from camnet.program import Program
 
 
@@ -36,7 +36,7 @@ def compile_hls(checked=False):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--keep", help="only write the test words to this file")
-    ap.add_argument("--tasks", nargs="+", default=list(TASKS))
+    ap.add_argument("--tasks", nargs="+", default=tagged("real"))
     a = ap.parse_args()
     if a.keep:
         stream = []
@@ -51,8 +51,9 @@ def main():
     native, checked = compile_hls(), compile_hls(True)
     rows, total, wrong = [], 0, 0
     for task in a.tasks:
-        for bits in (8, 4):
-            net = random_network(task, seed=bits, bits=bits)
+        nets = [(bits, random_network(task, seed=bits, bits=bits)) for bits in (8, 4)]
+        nets += [(8, random_network(task, seed=size, names=[f"w50_r{size}"], sizes=(size,))) for size in ODD[task]]          # maps with an odd number of columns
+        for bits, net in nets:
             for name, p in net.profiles.items():
                 small = p.macs < 2e6
                 prog, x = Program([net], {task: [name]}), random_pictures(task, p.size, 1, 3)

@@ -186,13 +186,19 @@ DEPTH:
     }
 }
 
-// A pair of pixels as it is, for pointwise layers without a depthwise step and for the classifier
-void copy(const Layer &l, int at) {
+// A pair of pixels as it is, for pointwise layers without a depthwise step and for the classifier. A map with an odd number of columns has a last pair
+// with a single pixel. Its other half is whatever the memory holds, and it must not reach the sums of the classes.
+void copy(const Layer &l, int at, bool single) {
 COPY:
     for (int g = 0; g < l.gi; g++) {
 #pragma HLS PIPELINE II=1
         CLOCK;
-        ring[g] = feature[(at + g) & 8191];
+        Word f = feature[(at + g) & 8191];
+        for (int c = 0; c < 8; c++) {
+#pragma HLS UNROLL
+            if (single) f.x[1][c] = 0;
+        }
+        ring[g] = f;
     }
 }
 
@@ -267,7 +273,7 @@ ROWS:
         for (int st = 0; st < l.steps; st++) {
             const bool make = !l.dw || (l.s2 ? st % 2 == 1 : st != 0);
             if (l.dw) depth(l, base, y == 0, y0 + 1 >= l.hi, st, at, make);
-            else copy(l, base[1] + at);
+            else copy(l, base[1] + at, l.odd && st + 1 == l.wp);
             if (make && l.dwonly) store(l, to);
             if (make && !l.dwonly) point(l, first, to, sum);
             if (make) first = false;

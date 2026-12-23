@@ -203,6 +203,25 @@ class Smoke:
                 raise Wrong(describe(sent, got), "nothing but the way through the memory has been used so far: buffers and caches, port HP0, the overlay")
         return f"{4 * pattern.nbytes / 1e6:.1f} MB there and back, every bit once as 1 and once as 0, {clocks:,} clocks"
 
+    def counts(self):
+        "a network that counts dots"
+        from camnet import known
+        from camnet.synthetic import dots
+        from smartcam import MODES, SmartCamera
+
+        net = known.counter("mnist", names=list(MODES["mnist"].values()))
+        cam = self._try(lambda: SmartCamera(self.board, nets={"mnist": net}))
+        for mode, name in cam.modes["mnist"].items():
+            cam.select("mnist", mode)
+            x = np.stack([dots(k, cam.size) for k in range(10)])
+            want = known.light(net, name, x)                               # a formula, not a stored answer
+            for k in range(10):
+                sums, best = self._try(lambda: cam.logic.run("mnist", name, x[k]))
+                if (sums != want[k]).any() or best != k:
+                    raise Wrong(f"{mode}: the chip counts {best} dots where {k} are, {int((sums != want[k]).sum())} of 10 sums are wrong", "neither a trained network nor a stored answer "
+                                "takes part here: the arithmetic or the tables of the logic are at fault")
+        return "0 to 9 dots, right in all four modes; answers from a formula, no training involved"
+
     def tables(self):
         "the tables of three networks"
         from smartcam import SmartCamera
@@ -423,10 +442,10 @@ class Smoke:
         return wrong == 0
 
     # ------------------------------------------------------------------ all steps
-    ORDER = [("files", ()), ("system", ()), ("engine", ("files",)), ("overlay", ("files", "system")), ("clock", ("overlay",)), ("port", ("overlay",)), ("tables", ("port",)),
-             ("modes", ("tables",)), ("change", ("modes",)), ("adaptive", ("engine",)), ("accidents", ("modes",)), ("page", ("adaptive",)), ("webcam", ("adaptive",)),
-             ("speed", ("modes",)), ("tiny", ("modes",)), ("others", ("modes",))]
-    LOGIC = {"overlay", "clock", "port", "tables", "modes", "change", "accidents", "speed", "tiny", "others"}
+    ORDER = [("files", ()), ("system", ()), ("engine", ("files",)), ("overlay", ("files", "system")), ("clock", ("overlay",)), ("port", ("overlay",)), ("counts", ("port",)),
+             ("tables", ("port",)), ("modes", ("tables",)), ("change", ("modes",)), ("adaptive", ("engine",)), ("accidents", ("modes",)), ("page", ("adaptive",)),
+             ("webcam", ("adaptive",)), ("speed", ("modes",)), ("tiny", ("modes",)), ("others", ("modes",))]
+    LOGIC = {"overlay", "clock", "port", "counts", "tables", "modes", "change", "accidents", "speed", "tiny", "others"}
 
     def run(self):
         """All steps in order. Returns the number of failures."""
