@@ -10,5 +10,7 @@
 | `reconfiguration.py` | the price of changing the circuit instead of the commands | [9](../docs/09-modes.md#93-the-alternative-reconfiguring-the-fpga) |
 | `ps_profile.py` | times on the Cortex-A9 | [6](../docs/06-processor.md) |
 | `live.py` | what the camera can stand: small objects, darkness, a photo somewhere on a wall; with and without the steps that prepare a frame | [15](../docs/15-tests.md#153-what-the-demonstrations-have-found) |
+| `synthetic.py` | computed shapes: how far is every mode from the best that is possible, and how honest is its confidence? | [16](../docs/16-synthetic.md#164-a-dataset-with-a-known-limit) |
+| `disturbed.py` | real pictures with computed noise, blur, shadow, distance ...: what do the modes stand? | [16](../docs/16-synthetic.md#168-real-pictures-computed-disturbances) |
 
 Each writes a file in `results/`; `python scripts/tables.py` puts the numbers into the documents, `python figures/scripts/results.py` into the plots.
