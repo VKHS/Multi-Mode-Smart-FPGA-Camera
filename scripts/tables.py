@@ -203,6 +203,7 @@ def checks():
             ["integers → multi-mode engine", "every word of every map", "[`sim/test_rtl.py`](../sim/test_rtl.py)", f"{words('rtl_random'):,} words equal"],
             ["the same with trained networks and test pictures", "every word of every map", "`sim/test_rtl.py --trained`", f"{words('rtl_trained'):,} words equal"],
             ["the same with 400 architectures drawn by lot", "every word of every map, clocks", "[`sim/test_shapes.py`](../sim/test_shapes.py)", f"{sum(r['words'] for r in shapes):,} words equal"],
+            ["a formula → integers and every version of them", "sums of networks made by hand, bytes that only move", "[`sim/test_known.py`](../sim/test_known.py), [Chapter 16](16-synthetic.md)", f"{value('known numbers')} numbers right"],
             ["integers → one multiplier", "every word of every map", "`sim/test_rtl.py --serial`", f"{words('rtl_serial'):,} words equal"],
             ["integers → one circuit per layer", "every sum", "[`sim/test_stream.py`](../sim/test_stream.py)", f"{words('rtl_stream_random', 'sums') + words('rtl_stream_trained', 'sums'):,} sums equal"],
             ["integers → HLS C++", "every word of every map", "[`sim/test_hls.py`](../sim/test_hls.py)", f"{words('hls'):,} words equal"],
@@ -328,6 +329,57 @@ def live_cost():
 TABLES += [demos, accidents, changes, live_cost]
 
 
+# ------------------------------------------------------------------ chapter 16
+MODE_ROWS = ("eco", "fast", "balanced", "accurate", "auto")
+
+
+def known():
+    """What was asked, where the right answer comes from, and how often it was missed."""
+    d, rows = load("synthetic_known")["rows"], []
+    text = dict(counting=("networks that count pixels", "a formula"), lines=("a network that finds the direction of a line", "how the line was drawn"),
+                moving=("networks that only move bytes", "where every byte has to arrive, in every map"), extremes=("the trained networks, pictures at the edges", "the reference, and plain Python for small profiles"),
+                shuffled=("the trained networks, channels in another order", "the same network in the usual order"), driver=("counting and lines through registers, DRAM and driver", "a formula"))
+    for test, (what, truth) in text.items():
+        r = [q for q in d if q["test"] == test]
+        rows.append([what, truth, len({q["version"] for q in r} - {"by the book"}), f"{sum(q['pictures'] for q in r):,}", f"{sum(q['numbers'] for q in r):,}", sum(q["different"] for q in r)])
+    return table(["what runs", "where the right answer comes from", "versions", "pictures", "numbers compared", "wrong"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
+
+
+def planted():
+    d = load("synthetic_known")["planted"]
+    names = list(d["rows"][0]["found"])
+    rows = [[r["error"], *("found" if r["found"][n] else "–" for n in names), f"{pc(r['accuracy'], 1)} %"] for r in d["rows"]]
+    return table(["error in the reference", *names, "accuracy"], [["*none*", *["–"] * len(names), f"{pc(d['accuracy'], 1)} %"], *rows], ["---"] + [":---:"] * len(names) + ["---:"])
+
+
+def observed():
+    d = load("synthetic_shapes")
+    s, c, rows = d["standard"], d["contrast"], []
+    for name, text in (("best, 32 pixels", "**best possible, 32 pixels**"), ("best, 16 pixels", "best possible, 16 pixels")):
+        b = s["best"][name]
+        rows.append([text, f"{pc(b['accuracy'], 1)} %", "", f"{pc(b['promised'], 1)} %", f"{signed(c[name]['threshold'], 1)} dB", "" if "32" in name else f"{c[name]['behind']:.1f} dB", ""])
+    for m in MODE_ROWS:
+        v = s["modes"][m]
+        rows.append([f"`{m}`", f"{pc(v['counted'], 1)} %", f"{pc(v['true'], 1)} %", f"{pc(v['confidence'], 1)} %", f"{signed(c[m]['threshold'], 1)} dB", f"{c[m]['behind']:.1f} dB", f"{v['clocks']:,.0f}"])
+    return table(["", "right, counted", "right, by the truth", "claimed", "75 % right at", "behind the best", "clocks"], rows, ["---"] + ["---:"] * 6)
+
+
+def sturdy():
+    """MNIST trained with clean pictures and with some disturbed ones, at the fifth level of every disturbance."""
+    d = {(r["network"], r["disturbance"], r["level"], r["mode"]): r["accuracy"] for r in load("synthetic_disturbed")["rows"]}
+    names = list(dict.fromkeys(k[1] for k in d))
+    levels = {n: list(dict.fromkeys(k[2] for k in d if k[1] == n)) for n in names}
+    at = lambda network, name, level, mode: f"{pc(d[network, name, level, mode], 1)} %"
+    rows = [["not disturbed", *(at(w, "noise", 0, m) for m in ("fast", "accurate") for w in ("mnist", "mnist_sturdy"))]]
+    unit = {"less light": "brightness {} %", "less contrast": "contrast {} %", "noise": "{} grey levels", "out of focus": "blur {} pixels", "off the middle": "{} pixels", "turned": "{}°", "farther away": "size {} %",
+            "partly covered": "square of {} %", "half in shadow": "{} %"}
+    rows += [[f"{n}: {unit[n].format(levels[n][4])}", *(at(w, n, levels[n][4], m) for m in ("fast", "accurate") for w in ("mnist", "mnist_sturdy"))] for n in names]
+    return table(["MNIST", "`fast`", "`fast`, sturdy", "`accurate`", "`accurate`, sturdy"], rows, ["---"] + ["---:"] * 4)
+
+
+TABLES += [known, planted, observed, sturdy]
+
+
 # ------------------------------------------------------------------ single numbers
 def value(name):
     """v:accuracy cifar10 accurate, v:clocks mnist fast, v:ms ..., v:fps ..., v:build multi mhz, v:words rtl_random, v:sweep 8 16 2 3 all ..."""
@@ -359,6 +411,30 @@ def value(name):
     if f[0] == "changes":
         r = [r["result"] for r in load("mutants")["rows"] if r["result"] != "does not compile"]
         return str(len(r) if f[1] == "all" else r.count(f[1]))
+    if f[0] == "known" and f[1] in ("tried", "noticed"):                   # weights of the counting network that were off by one
+        return f"{load('synthetic_known')['planted']['weights'][f[1]]:,}"
+    if f[0] == "known":                                                    # clocks: pictures whose clocks were counted, each profile has one value; numbers: compared with the truth
+        d = load("synthetic_known")
+        assert not any(r["different"] for r in d["rows"]) and all(lo == hi for _, lo, hi in d["clocks"].values())
+        return f"{sum(n for n, _, _ in d['clocks'].values()):,}" if f[1] == "clocks" else f"{sum(r['numbers'] for r in d['rows']):,}"
+    if f[0] == "observer":                                                 # best, promised; behind or factor and a mode: decibels, and the same as a ratio of contrasts
+        d = load("synthetic_shapes")
+        if f[1] in ("best", "promised"):
+            return pc(d["standard"]["best"]["best, 32 pixels"]["accuracy" if f[1] == "best" else "promised"], 1)
+        behind = d["contrast"][f[2] if f[2] != "16" else "best, 16 pixels"]["behind"]
+        return f"{behind:.1f}" if f[1] == "behind" else f"{10 ** (behind / 20):.1f}"
+    if f[0] == "stands":                                                   # network, mode, level, disturbance: right answers in percent. Rules of the adaptive mode as last, surer, both
+        mode = {"last": "auto", "surer": "auto, the surer one", "both": "auto, both together"}.get(f[2], f[2])
+        r = next(r for r in load("synthetic_disturbed")["rows"] if (r["network"], r["mode"], f"{r['level']:g}", r["disturbance"]) == (f[1], mode, f[3], " ".join(f[4:])))
+        return pc(r["accuracy"], 0 if f[2] in MODES["mnist"] else 1)
+    if f[0] == "empty":                                                    # network, mode, picture: what it says and how sure it claims to be
+        name, sure = load("synthetic_disturbed")["nothing"][f[1]][" ".join(f[3:])][f[2]]
+        return f"{name}, {100 * sure:.0f} %"
+    if f[0] == "looks":                                                    # share of the pictures in percent; per look: share of the second looks
+        d = load("synthetic_shapes")["standard"]["second looks"]
+        k = " ".join(f[2:])
+        share = 100 * d[k] / (d["asked"] if f[1] == "of" else 1)
+        return f"{share:.0f}" if share >= 1 else f"{share:.1f}"
     if f[0] == "words":
         return f"{sum(r['words'] for r in load(f[1])):,}"
     raise KeyError(name)

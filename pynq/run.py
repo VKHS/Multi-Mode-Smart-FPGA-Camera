@@ -4,6 +4,7 @@
     python3 pynq/run.py mnist                                   # all four modes on 1,000 digits
     python3 pynq/run.py mnist fashion cifar10 --processor       # and the version without the logic next to it
     python3 pynq/run.py tinyimagenet --images 500
+    python3 pynq/run.py shapes                                  # computed pictures; docs/16-synthetic.md knows how good the answers can be
     python3 pynq/run.py cifar10 --photos cat.jpg truck.jpg      # your own pictures, every mode
 
 Run it in a terminal of the board's Jupyter page, which is root and has PYNQ's Python environment. Without a board, --simulate runs the same
@@ -19,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("tasks", nargs="+", choices=["mnist", "fashion", "cifar10", "tinyimagenet"])
+    ap.add_argument("tasks", nargs="+", choices=["mnist", "fashion", "cifar10", "tinyimagenet", "shapes"])
     ap.add_argument("--modes", nargs="+", help="default: all four")
     ap.add_argument("--images", type=int, default=1000)
     ap.add_argument("--photos", nargs="*", default=[])
@@ -36,8 +37,9 @@ def main():
     board = open_board(**({"mhz": a.mhz} if a.mhz and not a.simulate else {}))
     print(f"{'simulated overlay' if board.simulated else 'PYNQ-Z2'}, logic at {board.mhz:g} MHz")
     rows = []
-    # the three smaller networks share the chip; Tiny ImageNet needs the tables for itself
-    groups = [[t for t in a.tasks if t != "tinyimagenet"], [t for t in a.tasks if t == "tinyimagenet"]]
+    # the three smaller networks share the chip; Tiny ImageNet needs the tables for itself, and the computed shapes come alone as well
+    single = ("tinyimagenet", "shapes")
+    groups = [[t for t in a.tasks if t not in single], *([t] for t in a.tasks if t in single)]
     for tasks in filter(None, groups):
         cam = SmartCamera(board, tasks=tasks)
         alone = SmartCamera(None, tasks=tasks) if a.processor else None

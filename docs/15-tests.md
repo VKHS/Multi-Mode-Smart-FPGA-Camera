@@ -26,25 +26,27 @@ python3 pynq/smoke.py --simulate           # on a PC, with the simulated chip
   4  the overlay                           ok  multi-mode engine, 100 MHz
   5  the clock of the logic                ok  runs (its speed means nothing in the simulation)
   6  DMA, data port and feature memory     ok  0.5 MB there and back, every bit once as 1 and once as 0, 114,694 clocks
-  7  the tables of three networks          ok  306 KB in 38,231 clocks
-  8  every mode of every network           ok  120 pictures, the right sums in the expected clocks
-  9  changing the mode with every picture  ok  48 pictures: 756,157 clocks sorted by mode, 756,157 with 43 changes
- 10  the adaptive mode                     ok  30 of 30 right; the accurate network was asked 9 times
- 11  an accident, and the reset            ok  noticed; after the reset the sums are right again
- 12  the camera program and its web page   ok  page, pictures and buttons answer; 5 frames
+  7  a network that counts dots            ok  0 to 9 dots, right in all four modes; answers from a formula, no training involved
+  8  the tables of three networks          ok  306 KB in 38,231 clocks
+  9  every mode of every network           ok  120 pictures, the right sums in the expected clocks
+ 10  changing the mode with every picture  ok  48 pictures: 756,157 clocks sorted by mode, 756,157 with 43 changes
+ 11  the adaptive mode                     ok  30 of 30 right; the accurate network was asked 9 times
+ 12  an accident, and the reset            ok  noticed; after the reset the sums are right again
+ 13  the camera program and its web page   ok  page, pictures and buttons answer; 5 frames
  ...
-12 ok, 4 skipped, 0 failed, 0 not tried, 13 s. Report: build/smoke.json
+13 ok, 4 skipped, 0 failed, 0 not tried, 13 s. Report: build/smoke.json
 ```
 
 Nothing has to be downloaded: [`pynq/smoke.npz`](../pynq/smoke.npz) holds thirty test pictures, one per class of MNIST, Fashion-MNIST and CIFAR-10, with the right sums of every mode. Three pictures of each set are hard ones, so that the adaptive mode has something to do. `--all` adds Tiny ImageNet and the three other overlays, `--soak 10` ten minutes of mixed
 pictures with every sum compared, and `--processor` leaves the logic out.
 
-The order is the idea. Each step uses one or two parts more than the steps before it, so **the first step that fails names the culprit**, and the steps that depend on it are not tried:
+The order is the idea. Each step uses at most three parts more than the steps before it, so **the first step that fails names the culprit**, and the steps that depend on it are not tried:
 
 <p align="center"><img src="../figures/diagrams/smoke.png" width="100%"></p>
 
-Step 6 is the most useful one on a new board. It writes random words into the feature memory and reads them back: no weight, no multiplier and no table takes part, only the DMA, the data port, the buffers. The port is a classic trap, because it has 32 bits after booting, and loading an overlay does not change that. Step 9 repeats the central promise of this project on your
-own board: the same 48 pictures of three datasets in four modes need the same number of clocks, whether the mode changes 11 times or 43 times.
+Step 6 is the most useful one on a new board. It writes random words into the feature memory and reads them back: no weight, no multiplier and no table takes part, only the DMA, the data port, the buffers. The port is a classic trap, because it has 32 bits after booting, and loading an overlay does not change that. Step 7 is the first
+one with arithmetic, and its answers come from a formula: a [network made by hand](16-synthetic.md#161-networks-whose-answers-are-known) counts dots. If it is right and a later step is not, the weights are to blame and not the chip. Step 10 repeats the central promise of this
+project on your own board: the same 48 pictures of three datasets in four modes need the same number of clocks, whether the mode changes 11 times or 43 times.
 
 The name of a step is printed before it begins. If the board stands still, the last line tells where. A step that fails says what it has seen and what that usually means:
 
@@ -210,4 +212,4 @@ What is still missing is the board itself: a real memory controller, a real webc
 | [`ci.yml`](../.github/workflows/ci.yml) | every push | the checks of [Chapter 12](12-verification.md), all accidents, all random networks, and twelve changed circuits |
 
 ---
-[Contents](README.md) · previous: [14 · On the board](14-board.md) · [References](references.md)
+[Contents](README.md) · previous: [14 · On the board](14-board.md) · next: [16 · Synthetic data](16-synthetic.md)

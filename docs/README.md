@@ -1,6 +1,6 @@
 # Documentation
 
-Fifteen chapters, in the order in which the system was built. Each begins with the question that it answers.
+Sixteen chapters, in the order in which the system was built. Each begins with the question that it answers.
 
 | | chapter | question |
 |---|---|---|
@@ -19,4 +19,5 @@ Fifteen chapters, in the order in which the system was built. Each begins with t
 | 13 | [Results](13-results.md) | accuracy, speed, resources, from MNIST to Tiny ImageNet |
 | 14 | [On the board](14-board.md) | how do I run it? |
 | 15 | [Smoke test, demonstrations, and a harder look](15-tests.md) | does it work here and now, what can it do, and would the tests notice if it did not? |
+| 16 | [Synthetic data](16-synthetic.md) | who checks the reference, how good could the answers be, and what do the modes stand? |
 | | [References](references.md) | papers, manuals, datasets, tools |

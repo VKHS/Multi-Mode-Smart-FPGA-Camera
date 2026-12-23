@@ -9,6 +9,7 @@ The repository contains everything that the PYNQ-Z2 needs: bitstreams, their har
 | 2 | **MNIST**, **Fashion-MNIST** | all modes, with and without the logic; three designs | [`2_simple_datasets.ipynb`](../pynq/notebooks/2_simple_datasets.ipynb) |
 | 3 | **CIFAR-10**, **Tiny ImageNet** | medium datasets, trade-offs, the adaptive mode | [`3_medium_datasets.ipynb`](../pynq/notebooks/3_medium_datasets.ipynb) |
 | 4 | films, a webcam | the smart camera | [`4_live_camera.ipynb`](../pynq/notebooks/4_live_camera.ipynb), [`camera.py`](../pynq/camera.py), [`play.py`](../demo/play.py) |
+| 5 | computed pictures, nothing to download | dots that the chip counts, shapes next to the best possible answer | [`5_synthetic_data.ipynb`](../pynq/notebooks/5_synthetic_data.ipynb) |
 
 **What has been tried.** No board was available. The bitstreams have been read back into gates and simulated with the driver ([Section 12.4](12-verification.md#124-the-bits-themselves)). The notebooks have been executed on the simulated overlay, which gives the same words in the same clocks; the outputs that you see in them come from there. The programs
 of the board also ran as 32-bit ARM code in the Ubuntu versions behind PYNQ 2.7 and 3.0, and through PYNQ's own Python code ([Section 15.7](15-tests.md#157-the-boards-own-software)).

@@ -8,7 +8,7 @@
 | `run.py` | datasets from the command line: accuracy, times, comparison with the processor |
 | `measure.py` | the measurement behind `run.py` and the notebooks |
 | `setup_board.py` | once per board: compiles the processor engine, downloads the datasets |
-| `notebooks/` | four lessons, from one layer to the live camera |
+| `notebooks/` | five lessons, from one layer to the live camera and to computed pictures |
 
 ```python
 from smartcam import SmartCamera, open_board

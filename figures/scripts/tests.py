@@ -16,13 +16,14 @@ def smoke():
     parts = [("files", "ps"), ("Python\npackages", "ps"), ("C++\nengine", "ps"), ("overlay,\nPYNQ", "ps"), ("registers", "pl"), ("clock", "pl"), ("DMA", "pl"), ("data port,\ncaches", "pl"),
              ("feature\nmemory", "pl"), ("tables", "pl"), ("arith-\nmetic", "pl"), ("com-\nmands", "pl"), ("reset", "pl"), ("web\npage", "ps"), ("webcam", "ps")]
     steps = [("1", "files", [0], []), ("2", "Python and its packages", [1], []), ("3", "120 pictures on the processor", [2], [0, 1]), ("4", "load the overlay, who is there?", [3, 4], [0, 1]),
-             ("5", "count clocks for half a second", [5], [1, 3, 4]), ("6", "0.5 MB there and back", [6, 7, 8], [1, 3, 4, 5]), ("7", "306 KB of weights and constants", [9], [0, 1, 3, 4, 5, 6, 7]),
-             ("8", "120 pictures in 12 modes", [10, 11], [0, 1, 3, 4, 5, 6, 7, 8, 9]), ("9", "48 pictures, 43 changes of the mode", [], [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
-             ("10", "30 pictures, a second look if unsure", [], [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]), ("11", "an answer too long for its buffer", [12], [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
-             ("12", "camera program, page, buttons", [13], [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]), ("13", "ten frames", [14], [1, 13])]
-    c = Canvas(11, 5.6)
-    X, Y, DX, DY = 3.35, 4.42, 0.503, 0.305
-    c.text(0.3, 5.36, "One command, thirteen steps: each step adds one or two parts of the system to those that are already proved", size=BASE + 1, ha="left")
+             ("5", "count clocks for half a second", [5], [1, 3, 4]), ("6", "0.5 MB there and back", [6, 7, 8], [1, 3, 4, 5]), ("7", "dots counted, checked by a formula", [9, 10, 11], [1, 3, 4, 5, 6, 7, 8]),
+             ("8", "306 KB of weights and constants", [], [0, 1, 3, 4, 5, 6, 7, 9]), ("9", "120 pictures in 12 modes", [], [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+             ("10", "48 pictures, 43 changes of the mode", [], [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]), ("11", "30 pictures, a second look if unsure", [], [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+             ("12", "an answer too long for its buffer", [12], [1, 3, 4, 5, 6, 7, 8, 9, 10, 11]), ("13", "camera program, page, buttons", [13], [0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11]),
+             ("14", "ten frames", [14], [1, 13])]
+    c = Canvas(11, 5.9)
+    X, Y, DX, DY = 3.35, 4.72, 0.503, 0.305
+    c.text(0.3, 5.66, "One command, fourteen steps: each step adds a few parts of the system to those that are already proved", size=BASE + 1, ha="left")
     for i, (name, kind) in enumerate(parts):
         c.lines(X + DX * (i + 0.5), Y + 0.27 + (0.13 if "\n" in name else 0), name.split("\n"), color={"ps": "#4a30b8", "pl": "#00725c"}[kind], gap=0.145, size=TICK - 0.7)
     for j, (number, text, new, known) in enumerate(steps):

@@ -23,6 +23,9 @@ step $PY pynq/smoke.py --simulate
 $PY -m camnet.data --test $simple $medium
 step $PY experiments/accuracy.py $simple mnist_stream fashion_stream ${medium:+$medium cifar10_w4 cifar10_w25_r32}
 step $PY experiments/cascade.py $simple $medium
+step $PY experiments/accuracy.py shapes     # computed pictures: nothing to download
+step $PY experiments/cascade.py shapes
+step $PY experiments/synthetic.py
 step $PY experiments/design_space.py
 [[ -n "$medium" ]] && step $PY experiments/bits.py cifar10
 [[ -f data/cifar10.npz ]] && step $PY experiments/pruning.py cifar10      # needs the training pictures: python -m camnet.data cifar10
@@ -38,9 +41,11 @@ step $PY sim/test_ps.py
 step $PY sim/test_overlay.py
 step $PY sim/test_faults.py
 step $PY sim/test_shapes.py
+step $PY sim/test_known.py
 if [[ -n "$medium" ]]; then
     step $PY demo/play.py --simulate --films --save
     step $PY experiments/live.py
+    step $PY experiments/disturbed.py
     step $PY sim/test_mutants.py --count 120
 else
     step $PY demo/play.py --simulate --films digits belt
@@ -52,6 +57,6 @@ if [[ -n "${PRJXRAY_DB:-}" ]]; then
 fi
 step $PY experiments/reconfiguration.py
 
-for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results ${medium:+tests}; do step $PY figures/scripts/$f.py; done
+for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results ${medium:+tests synthetic}; do step $PY figures/scripts/$f.py; done
 step $PY scripts/tables.py                # rewrites the generated tables of the documents
 step $PY -m pytest -q tests

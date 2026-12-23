@@ -2,7 +2,7 @@
 
     python3 pynq/camera.py                               # webcam at the USB port of the board; open http://<board>:8080 in a browser
     python3 pynq/camera.py --source demo:digits          # no webcam: a film from demo/scenes.py; also belt, search, dusk, slides
-    python3 pynq/camera.py --source cifar10              # the test pictures of a dataset, one after the other
+    python3 pynq/camera.py --source cifar10              # the test pictures of a dataset, one after the other; shapes for the computed ones
     python3 pynq/camera.py --source film.mp4 --task cifar10 --mode auto
     python3 pynq/camera.py --grid 5x3                    # where is the object? the fast network searches 15 squares, the accurate one decides
     python3 pynq/camera.py --source mnist --simulate     # without a board
@@ -373,7 +373,7 @@ def open_source(name, rate=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", default="0", help="number of the webcam, a film, demo:digits (belt, search, dusk, slides), or a dataset")
-    ap.add_argument("--task", choices=["mnist", "fashion", "cifar10", "tinyimagenet"])
+    ap.add_argument("--task", choices=["mnist", "fashion", "cifar10", "tinyimagenet", "shapes"])
     ap.add_argument("--mode", default="auto", choices=["eco", "fast", "balanced", "accurate", "auto"])
     ap.add_argument("--limit", type=float, default=0.8, help="confidence below which the mode auto asks the accurate network")
     ap.add_argument("--grid", help="columns x rows, such as 5x3")
@@ -396,7 +396,7 @@ def main():
         ap.error(str(e))
     task = a.task or known or "cifar10"
     grid = grid or getattr(getattr(source, "scene", None), "grid", None)
-    tasks = [task] if task == "tinyimagenet" else [t for t in ("mnist", "fashion", "cifar10") if (WEIGHTS / f"{t}.npz").exists()]
+    tasks = [task] if task in ("tinyimagenet", "shapes") else [t for t in ("mnist", "fashion", "cifar10") if (WEIGHTS / f"{t}.npz").exists()]
     cam = SmartCamera(None if a.processor else open_board(), tasks=tasks)
     loop, show = Loop(cam, source, task, a.mode, a.limit, grid), None
     if a.port:

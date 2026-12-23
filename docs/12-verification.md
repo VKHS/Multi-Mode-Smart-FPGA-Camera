@@ -14,9 +14,10 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 | integers → multi-mode engine | every word of every map | [`sim/test_rtl.py`](../sim/test_rtl.py) | 875,440 words equal |
 | the same with trained networks and test pictures | every word of every map | `sim/test_rtl.py --trained` | 594,400 words equal |
 | the same with 400 architectures drawn by lot | every word of every map, clocks | [`sim/test_shapes.py`](../sim/test_shapes.py) | 3,503,401 words equal |
+| a formula → integers and every version of them | sums of networks made by hand, bytes that only move | [`sim/test_known.py`](../sim/test_known.py), [Chapter 16](16-synthetic.md) | 7,437,532 numbers right |
 | integers → one multiplier | every word of every map | `sim/test_rtl.py --serial` | 34,968 words equal |
 | integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 5,790 sums equal |
-| integers → HLS C++ | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 716,176 words equal |
+| integers → HLS C++ | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 764,536 words equal |
 | driver + DMA + accelerator, three designs, fast and slow memory | sums, clocks, registers | [`sim/test_overlay.py`](../sim/test_overlay.py) | 5,360 sums equal |
 | the same with damaged words, a memory that sleeps, resets at any time | sums, clocks | [`sim/test_faults.py`](../sim/test_faults.py) | 2,202 accidents, not one wrong answer |
 | the bits of the `.bit` files, read back into gates | sums, clocks, registers | [`sim/test_bitstream.py`](../sim/test_bitstream.py) | 920 sums equal |
@@ -25,6 +26,8 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 Random networks reach the corners of the arithmetic better than trained ones: negative sums, sums that overflow the range of a byte, weights of −127 and 127 only, all widths, all sizes, maps with an odd number of columns, maps that overlap in the memory. Trained networks then show that the real thing works, with real pictures.
 
 The streams are also interrupted at random, on both sides, because a DMA does that. The results have to stay the same.
+
+Equality has a weak spot: if the reference were wrong, everything would be equally wrong. That is why one row of the table needs no reference. The answers of its networks [follow from a formula](16-synthetic.md#161-networks-whose-answers-are-known), and an error in the reference would show at once.
 
 ## 12.2 Does the test see an error?
 

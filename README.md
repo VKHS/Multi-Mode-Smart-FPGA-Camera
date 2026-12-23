@@ -3,6 +3,7 @@
 [![verification](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml)
 [![smoke test](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml)
 [![demonstrations](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml)
+[![synthetic data](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/synthetic.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/synthetic.yml)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--4870--2768-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-4870-2768)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -15,9 +16,10 @@ Image classification on the PYNQ-Z2, explained and built twice: first **entirely
 * **One set of weights for all widths**: a supernet, trained with integer arithmetic in the loop; eight-bit weights, or four bits per section.
 * **Modes are data**: a picture brings its own program of seven or eight commands. A mode change costs zero clocks.
 * **Three strategies on the same chip with the same driver**: one multiplier, the multi-mode engine, and one circuit per layer with 92,000 pictures per second.
-* **Finished overlays**: [`.bit` and `.hwh` files](overlay/README.md), the [Python program of the processor side](pynq/README.md) with a live web page, and four notebooks.
+* **Finished overlays**: [`.bit` and `.hwh` files](overlay/README.md), the [Python program of the processor side](pynq/README.md) with a live web page, and five notebooks.
 * **A chain of checks** from the training to the bits in the file: every version computes the same integers, and every integer is compared.
 * **A smoke test and six demonstrations**: one command says whether a board works, and which part does not; films from simple to medium datasets show what the camera can do, with marks to meet.
+* **Synthetic data under a tag of its own**: networks that count dots by a formula, a computed dataset for which the best possible result is known, and nine disturbances in known steps for the real pictures.
 
 <p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
 
@@ -54,6 +56,7 @@ not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doi
 | 2 | **MNIST**, **Fashion-MNIST** (simple) | does the logic give the same answers as the processor, and how much faster? | [`2_simple_datasets.ipynb`](pynq/notebooks/2_simple_datasets.ipynb), `pynq/run.py mnist fashion --processor` |
 | 3 | **CIFAR-10**, **Tiny ImageNet** (medium) | what does each mode cost and gain; does the adaptive mode pay? | [`3_medium_datasets.ipynb`](pynq/notebooks/3_medium_datasets.ipynb), `pynq/run.py cifar10 tinyimagenet` |
 | 4 | films with known content, a webcam | the smart camera | [`4_live_camera.ipynb`](pynq/notebooks/4_live_camera.ipynb), `demo/play.py`, `pynq/camera.py` |
+| 5 | computed pictures, no download | are the numbers right, and how good could the answers be? | [`5_synthetic_data.ipynb`](pynq/notebooks/5_synthetic_data.ipynb), `pynq/run.py shapes` |
 
 <p align="center"><a href="docs/01-task.md#13-from-simple-to-medium"><img src="figures/results/samples.png" width="100%"></a></p>
 
@@ -98,6 +101,7 @@ python pynq/run.py mnist --images 100 --processor --simulate
 | 13 | [Results](docs/13-results.md) | accuracy, speed, resources, from MNIST to Tiny ImageNet |
 | 14 | [On the board](docs/14-board.md) | how do I run it? |
 | 15 | [Smoke test, demonstrations, and a harder look](docs/15-tests.md) | does it work here and now, what can it do, and would the tests notice if it did not? |
+| 16 | [Synthetic data](docs/16-synthetic.md) | who checks the reference, how good could the answers be, and what do the modes stand? |
 | | [References](docs/references.md) | papers, manuals, datasets, tools |
 
 ## A short tour
@@ -146,22 +150,28 @@ Test pictures are cut out, bright and in the middle. The world is not. [Chapter 
 
 <p align="center"><a href="docs/15-tests.md#153-what-the-demonstrations-have-found"><img src="figures/results/live.png" width="100%"></a></p>
 
+### How good could the answers be?
+
+For photographs nobody can say. For computed pictures it is known to the last pixel, and [Chapter 16](docs/16-synthetic.md) makes use of it: networks whose sums follow from a formula check the reference that everything else is compared with, and a dataset with a best possible observer shows what each mode leaves on the table. The label in the corner marks everything that comes from synthetic data.
+
+<p align="center"><a href="docs/16-synthetic.md#165-how-far-from-the-best"><img src="figures/results/synthetic_limit.png" width="100%"></a></p>
+
 ## The repository
 
 | folder | content |
 |---|---|
-| [`docs/`](docs/README.md) | the fifteen chapters |
-| `camnet/` | the networks, their integers, the compiler from a network to commands, the clock model, the generator of the streaming circuit |
+| [`docs/`](docs/README.md) | the sixteen chapters |
+| `camnet/` | the networks, their integers, the compiler from a network to commands, the clock model, the generator of the streaming circuit; networks with known answers and synthetic pictures |
 | [`train/`](train/README.md) | training of the supernets, with rounding in the loop |
 | [`ps/`](ps/README.md) | the processor-only engine in C++ and NEON |
 | [`rtl/`](rtl/README.md), [`hls/`](hls/README.md) | the accelerators in Verilog, the engine in HLS C++ |
 | [`overlay/`](overlay/README.md), [`vivado/`](vivado/README.md) | bitstreams, the circuit around the accelerators, two ways to build them |
 | [`pynq/`](pynq/README.md) | the program on the board: smoke test, driver, live camera, notebooks |
 | [`demo/`](demo/README.md) | films with known content for the camera, each with marks to meet |
-| [`sim/`](sim/README.md), `tb/`, `tests/` | every version against the reference; accidents, networks drawn by lot, changed circuits |
+| [`sim/`](sim/README.md), `tb/`, `tests/` | every version against the reference; accidents, networks drawn by lot, changed circuits, networks with known answers |
 | [`experiments/`](experiments/README.md), `results/` | the scripts behind the numbers, and the numbers |
 | [`figures/`](figures/scripts) | the scripts that draw every figure |
-| [`data/`](data/README.md), `weights/` | datasets (downloaded), trained integer networks |
+| [`data/`](data/README.md), `weights/` | datasets (downloaded or computed), trained integer networks |
 
 ## Run everything
 
@@ -169,7 +179,7 @@ Test pictures are cut out, bright and in the middle. The world is not. [Chapter 
 scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about three hours on two cores
 ```
 
-GitHub repeats the checks on every push and keeps the results as artifacts: the [smoke test](.github/workflows/smoke.yml) with Python 3.8 to 3.15, through three versions of PYNQ and as 32-bit ARM code; the [demonstrations](.github/workflows/demo.yml) with their films; and the [verification](.github/workflows/ci.yml), from the arithmetic through the simple and the medium datasets to
+GitHub repeats the checks on every push and keeps the results as artifacts: the [smoke test](.github/workflows/smoke.yml) with Python 3.8 to 3.15, through three versions of PYNQ and as 32-bit ARM code; the [demonstrations](.github/workflows/demo.yml) with their films; the [synthetic data](.github/workflows/synthetic.yml) with every single answer; and the [verification](.github/workflows/ci.yml), from the arithmetic through the simple and the medium datasets to
 the gates in the bitstreams.
 
 ## License
