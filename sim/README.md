@@ -12,6 +12,14 @@ The reference is `camnet/integers.py`, a few dozen lines of NumPy. Everything el
 | `test_bitstream.py` | the same program on the gates that are read back from a `.bit` file |
 | `test_negative.py` | does the comparison see a single wrong bit? |
 
-`vectors.py` makes random networks and pictures, `rtl.py` drives the bare accelerator, `board.py` is a simulated PYNQ-Z2 with the interface that `pynq/smartcam.py` expects. The test benches in C++ are in `tb/`. All results go to `results/`.
+Three more ask what happens when things are not as they should be ([chapter 15](../docs/15-tests.md)):
+
+| script | question |
+|---|---|
+| `test_faults.py` | <!-- v:accidents -->2,202<!-- /v --> accidents: damaged words, a memory that refuses or sleeps, resets at any time, random words as commands. Does a wrong answer ever pass without a word? |
+| `test_shapes.py` | <!-- v:shapes networks -->400<!-- /v --> networks drawn by lot. Does the engine compute every word, and does the clock model know every clock? |
+| `test_mutants.py` | <!-- v:changes all -->120<!-- /v --> small changes of the Verilog, one at a time. Would the tests notice a wrong circuit? |
+
+`vectors.py` makes random networks and pictures, `rtl.py` drives the bare accelerator, `board.py` is a simulated PYNQ-Z2 with the interface that `pynq/smartcam.py` expects: a memory, a cache, and accidents on request. `pynq_device.py` lets PYNQ's own Python code run on it. The test benches in C++ are in `tb/`. All results go to `results/`.
 
 Needed: `pip install -r requirements.txt`, g++ and [Verilator](https://www.veripool.org/verilator/) 5; for the ARM code `g++-arm-linux-gnueabihf` and `qemu-user`.

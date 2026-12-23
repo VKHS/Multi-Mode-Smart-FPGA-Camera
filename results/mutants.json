@@ -1,0 +1,966 @@
+{
+ "possible": 896,
+ "seed": 0,
+ "rows": [
+  {
+   "file": "cam_back.v",
+   "line": 55,
+   "before": "o <= endo ? 4'd0 : o + 4'd1;",
+   "change": "4'd0 -> 4'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 170,
+   "before": "a1 <= a1 + n1;",
+   "change": "a1    <= a1 + n1; -> a1 <= a1;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 99,
+   "before": "c3 <= c2; z3 <= z2; o3 <= o2; w3 <= w2;",
+   "change": "z3 <= z2; -> z3 <= z3;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 197,
+   "before": "olast <= (va[6] && la[6]) || (vb[6] && lb[6]);",
+   "change": "|| -> &&",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 65,
+   "before": "wire put = state == IMAGE && (beat || !need) && !(format == 2'd2 && !ph[0]);",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 99,
+   "before": "if (beat) busy <= 1'b1;",
+   "change": "busy <= 1'b1; -> busy <= busy;",
+   "result": "noticed",
+   "by": "clocks"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 183,
+   "before": "m_tlast <= 1'b0;",
+   "change": "m_tlast  <= 1'b0; -> m_tlast <= m_tlast;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_front.v",
+   "line": 66,
+   "before": "below <= yc + (dw && s2 ? 9'd3 : 9'd2) >= {1'b0, hi};",
+   "change": "9'd2 -> 9'd3",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 93,
+   "before": "o1 <= odd && st + 8'd1 == wp;",
+   "change": "o1 <= odd && st + 8'd1 == wp; -> o1 <= o1;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_lane.v",
+   "line": 22,
+   "before": "d <= a1 + b1; m2 <= m1; s2 <= s1;",
+   "change": "s2 <= s1; -> s2 <= s2;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 116,
+   "before": "flying <= 0; run0 <= 0; idle0 <= 0; act0 <= 0; err0 <= 0; s0 <= 0; arvalid <= 0; room <= 64; claim <= 0; rv <= 0; ask <= 0; give <= 0;",
+   "change": "rv <= 0; -> rv <= rv;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_control.v",
+   "line": 95,
+   "before": "pair <= rgb;",
+   "change": "pair  <= rgb; -> pair <= pair;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 48,
+   "before": "wire endg = endr && g == gi;",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 107,
+   "before": "if (xwe) ring[xwa] <= {xwd[64 + 8*i +: 8], xwd[8*i +: 8]};",
+   "change": " +  ->  - ",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 161,
+   "before": "awlen <= n1 - 1'b1;",
+   "change": "1'b1 -> 1'b0",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 62,
+   "before": "head <= 1'b0;",
+   "change": "head <= 1'b0; -> head <= head;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 211,
+   "before": "busy <= 1'b0;",
+   "change": "busy     <= 1'b0; -> busy <= busy;",
+   "result": "noticed",
+   "by": "clocks"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 57,
+   "before": "wire [3:0] beats = memory == 0 ? 4'd15 : memory == 1 ? 4'd2 : 4'd5;",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 57,
+   "before": "wire [3:0] beats = memory == 0 ? 4'd15 : memory == 1 ? 4'd2 : 4'd5;",
+   "change": "4'd15 -> 4'd0",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 48,
+   "before": "wire endg = endr && g == gi;",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 96,
+   "before": "so <= xo + (bcast ? 5'd0 : g);",
+   "change": "5'd0 -> 5'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 158,
+   "before": "if (!fits) err1[0] <= 1; // the packet is longer than the buffer",
+   "change": "err1[0] <= 1; -> err1[0] <= err1[0];",
+   "result": "noticed",
+   "by": "answer too long"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 75,
+   "before": "run <= 1'b1; y <= 8'd0; st <= 8'd0; g <= 5'd0; r <= r0; yc <= 9'd0;",
+   "change": "g <= 5'd0; -> g <= g;",
+   "result": "noticed",
+   "by": "reset"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 151,
+   "before": "if (act1 && run1 && !ask_reset && (level1 >= to_edge1 || (ended && level1 != 0))) s1 <= 4;",
+   "change": "|| -> &&",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 167,
+   "before": "ls <= {ls[6:0], l13};",
+   "change": "ls  <= {ls[6:0], l13}; -> ls <= ls;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 88,
+   "before": "assign eready = slot && (state == WORK || state == FLUSH);",
+   "change": "|| -> &&",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 171,
+   "before": "free <= free - n1;",
+   "change": "free  <= free - n1; -> free <= free;",
+   "result": "noticed",
+   "by": "answer too long"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 249,
+   "before": "eo <= 4'd0;",
+   "change": "4'd0 -> 4'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 108,
+   "before": "if (act0 && give == 0) begin act0 <= 0; idle0 <= 1; end",
+   "change": "act0 <= 0; -> act0 <= act0;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 192,
+   "before": "run1 <= 0; idle1 <= 0; act1 <= 0; ended <= 0; err1 <= 0; s1 <= 0; awvalid <= 0; wvalid <= 0; open <= 0; accept <= 0; left <= 0;",
+   "change": "run1 <= 0; -> run1 <= run1;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_control.v",
+   "line": 221,
+   "before": "o_class <= 16'd0;",
+   "change": "o_class  <= 16'd0; -> o_class <= o_class;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_back.v",
+   "line": 59,
+   "before": "free <= 1'b1;",
+   "change": "1'b1 -> 1'b0",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_chain.v",
+   "line": 61,
+   "before": "s0 <= {k, lo};",
+   "change": "s0 <= {k, lo}; -> s0 <= s0;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 208,
+   "before": "m_tvalid <= 1'b1;",
+   "change": "m_tvalid <= 1'b1; -> m_tvalid <= m_tvalid;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 169,
+   "before": "else if (res || res2) ca <= endc ? cb : ca + 9'd1;",
+   "change": "9'd1 -> 9'd2",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 168,
+   "before": "if (pool) ca <= cb + {8'd0, eo[3] || (eo[2:0] == 3'd7 && es > 3'd2)}; // one class early, the memory is far away",
+   "change": "3'd2 -> 3'd3",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 208,
+   "before": "else quiet <= quiet + 1'b1;",
+   "change": "quiet <= quiet + 1'b1; -> quiet <= quiet;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 75,
+   "before": "run <= 1'b1; y <= 8'd0; st <= 8'd0; g <= 5'd0; r <= r0; yc <= 9'd0;",
+   "change": "1'b1 -> 1'b0",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 75,
+   "before": "run <= 1'b1; y <= 8'd0; st <= 8'd0; g <= 5'd0; r <= r0; yc <= 9'd0;",
+   "change": "8'd0 -> 8'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 64,
+   "before": "wire need = format == 2'd1 ? ph != 2'd3 : format == 2'd0 ? ph == 2'd0 : 1'b1;",
+   "change": "2'd1 -> 2'd2",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 238,
+   "before": "es <= 3'd0;",
+   "change": "3'd0 -> 3'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 69,
+   "before": "wire pop0 = m_tvalid && m_tready;",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 77,
+   "before": "b0 <= inb; b1 <= inb; b2 <= inb + stride; xo <= {FA{1'b0}};",
+   "change": " +  ->  - ",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 157,
+   "before": "dwb <= s_tdata[41:32];",
+   "change": "dwb   <= s_tdata[41:32]; -> dwb <= dwb;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 143,
+   "before": "accept <= act1 && !ended && !(push1 && s_tlast) && level1 < 60;",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 115,
+   "before": "if (rst || clear) begin",
+   "change": "|| -> &&",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 227,
+   "before": "3'd3: ev <= ev + eb;",
+   "change": "ev <= ev + eb; -> ev <= ev;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 60,
+   "before": "xo <= ends ? {FA{1'b0}} : xo + gstep;",
+   "change": "1'b0 -> 1'b1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 87,
+   "before": "0: if (act0 && warm0 && some0 && run0 && !ask_reset) begin",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 100,
+   "before": "clocks <= busy ? clocks + 32'd1 : 32'd1;",
+   "change": " +  ->  - ",
+   "result": "noticed",
+   "by": "clocks"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 63,
+   "before": "y <= y + 8'd1;",
+   "change": "8'd1 -> 8'd2",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 113,
+   "before": "a0 <= sa[31:3]; ask <= wd[LW-1:3]; give <= wd[LW-1:3]; act0 <= 1; idle0 <= 0;",
+   "change": "idle0 <= 0; -> idle0 <= idle0;",
+   "result": "noticed",
+   "by": "registers"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 254,
+   "before": "ew <= 1'b0;",
+   "change": "1'b0 -> 1'b1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 123,
+   "before": "4'd2: state <= IMAGE;",
+   "change": "state <= IMAGE; -> state <= state;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 93,
+   "before": "araddr <= {a0, 3'b0};",
+   "change": "araddr  <= {a0, 3'b0}; -> araddr <= araddr;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 131,
+   "before": "lwe[memory] <= 1'b1;",
+   "change": "1'b1 -> 1'b0",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 121,
+   "before": "always @(posedge clk) sel1 <= sel;",
+   "change": "sel1 <= sel; -> sel1 <= sel1;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_chain.v",
+   "line": 29,
+   "before": "a <= {1'b0, x1[8*i +: 8], 8'd0, x0[8*i +: 8]};",
+   "change": "a <= {1'b0, x1[8*i +: 8], 8'd0, x0[8*i +: 8]}; -> a <= a;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 172,
+   "before": "moved <= moved + n1;",
+   "change": "moved <= moved + n1; -> moved <= moved;",
+   "result": "noticed",
+   "by": "registers"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 242,
+   "before": "edone <= 1'b1;",
+   "change": "edone <= 1'b1; -> edone <= edone;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 250,
+   "before": "es <= 3'd0;",
+   "change": "es <= 3'd0; -> es <= es;",
+   "result": "noticed",
+   "by": "reset"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 224,
+   "before": "eh <= {q[48*{eo[2:1], 1'b1} +: 32], q[48*{eo[2:1], 1'b0} +: 32]};",
+   "change": "1'b1 -> 1'b0",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 219,
+   "before": "CR0: flags <= {4'b0, ask_reset, 1'b1, run0};",
+   "change": "flags <= {4'b0, ask_reset, 1'b1, run0}; -> flags <= flags;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 68,
+   "before": "act <= 1'b0; head <= 1'b1; ready <= 7'd0; left <= pairs;",
+   "change": "act <= 1'b0; -> act <= act;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_control.v",
+   "line": 124,
+   "before": "4'd3: state <= RUN1;",
+   "change": "4'd3 -> 4'd4",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 164,
+   "before": "wire res2 = c[16][4] && c[16][2] && !pool && !(half && c[16][1]);",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 59,
+   "before": "free <= 1'b1;",
+   "change": "free <= 1'b1; -> free <= free;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 213,
+   "before": "if (rst) begin clocks <= 0; work <= 0; ask_reset <= 0; quiet <= 0; clear <= 0; end",
+   "change": "work <= 0; -> work <= work;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_control.v",
+   "line": 89,
+   "before": "assign s_tready = !rst && (state == HEAD || state == LOAD || state == RUN1 || state == RUN2 || state == RUN3 || (state == IMAGE && need));",
+   "change": "|| -> &&",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 168,
+   "before": "first <= byte8;",
+   "change": "first <= byte8; -> first <= first;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 125,
+   "before": "4'd4: state <= READ;",
+   "change": "4'd4 -> 4'd5",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 49,
+   "before": "we <= set && !rst;",
+   "change": "we   <= set && !rst; -> we <= we;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 207,
+   "before": "if (!ask_reset || arvalid || awvalid || wvalid || claim || flying != 0 || open != 0 || left != 0) quiet <= 0;",
+   "change": "|| -> &&",
+   "result": "noticed",
+   "by": "reset while the tables are loaded"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 110,
+   "before": "step <= 4'd0;",
+   "change": "4'd0 -> 4'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 77,
+   "before": "b0 <= inb; b1 <= inb; b2 <= inb + stride; xo <= {FA{1'b0}};",
+   "change": "b2 <= inb + stride; -> b2 <= b2;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 50,
+   "before": "wire [FA-1:0] gstep = bcast ? {{(FA-1){1'b0}}, 1'b1} : {{(FA-5){1'b0}}, gi} + 1'b1;",
+   "change": " +  ->  - ",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 125,
+   "before": "4'd4: state <= READ;",
+   "change": "state <= READ; -> state <= state;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 65,
+   "before": "wire put = state == IMAGE && (beat || !need) && !(format == 2'd2 && !ph[0]);",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 201,
+   "before": "va <= 8'd0;",
+   "change": "8'd0 -> 8'd1",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_front.v",
+   "line": 173,
+   "before": "if (go) xwa <= 6'd0;",
+   "change": "6'd0 -> 6'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 166,
+   "before": "vs <= {vs[6:0], v13}; // vs[7]: pixel 1 is at the output of the lanes",
+   "change": "vs  <= {vs[6:0], v13}; -> vs <= vs;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 175,
+   "before": "xwe <= 1'b0;",
+   "change": "xwe <= 1'b0; -> xwe <= xwe;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_back.v",
+   "line": 201,
+   "before": "va <= 8'd0;",
+   "change": "va <= 8'd0; -> va <= va;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 192,
+   "before": "run1 <= 0; idle1 <= 0; act1 <= 0; ended <= 0; err1 <= 0; s1 <= 0; awvalid <= 0; wvalid <= 0; open <= 0; accept <= 0; left <= 0;",
+   "change": "s1 <= 0; -> s1 <= s1;",
+   "result": "noticed",
+   "by": "reset"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 181,
+   "before": "left <= left - 1'b1;",
+   "change": "left   <= left - 1'b1; -> left <= left;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_lane.v",
+   "line": 21,
+   "before": "a1 <= a; b1 <= b; m1 <= {1'b0, m}; s1 <= s;",
+   "change": "b1 <= b; -> b1 <= b1;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_chain.v",
+   "line": 46,
+   "before": "r <= c[3*i +: 3] + t;",
+   "change": "r    <= c[3*i +: 3] + t; -> r <= r;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 164,
+   "before": "v13 <= v[12][3] && v[12][1];",
+   "change": "v13 <= v[12][3] && v[12][1]; -> v13 <= v13;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 116,
+   "before": "flying <= 0; run0 <= 0; idle0 <= 0; act0 <= 0; err0 <= 0; s0 <= 0; arvalid <= 0; room <= 64; claim <= 0; rv <= 0; ask <= 0; give <= 0;",
+   "change": "arvalid <= 0; -> arvalid <= arvalid;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 217,
+   "before": "wide <= 0;",
+   "change": "wide   <= 0; -> wide <= wide;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 103,
+   "before": "ldr <= row;",
+   "change": "ldr <= row; -> ldr <= ldr;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 206,
+   "before": "if (we && (wa == CR0 || wa == CR1) && wd[2]) ask_reset <= 1;",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 186,
+   "before": "if (we && wa == CR1) run1 <= wd[0];",
+   "change": "run1 <= wd[0]; -> run1 <= run1;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 139,
+   "before": "wire load = s1 == 2 && left != 0 && (!wvalid || wready);",
+   "change": "|| -> &&",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_front.v",
+   "line": 135,
+   "before": "q[5] <= c4[7:3];",
+   "change": "q[5] <= c4[7:3]; -> q[5] <= q[5];",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 116,
+   "before": "flying <= 0; run0 <= 0; idle0 <= 0; act0 <= 0; err0 <= 0; s0 <= 0; arvalid <= 0; room <= 64; claim <= 0; rv <= 0; ask <= 0; give <= 0;",
+   "change": "give <= 0; -> give <= give;",
+   "result": "survived",
+   "by": null
+  },
+  {
+   "file": "cam_control.v",
+   "line": 71,
+   "before": "2'd0: rgb = s_tdata[47:0];",
+   "change": "2'd0 -> 2'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 70,
+   "before": "if (y == ho) run <= 1'b0;",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 92,
+   "before": "lwe <= 4'd0;",
+   "change": "4'd0 -> 4'd1",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 112,
+   "before": "rs <= 3'd0;",
+   "change": "3'd0 -> 3'd1",
+   "result": "noticed",
+   "by": "clocks"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 168,
+   "before": "rs <= rs + 3'd1;",
+   "change": "3'd1 -> 3'd2",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 218,
+   "before": "m_tvalid <= 1'b0;",
+   "change": "1'b0 -> 1'b1",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 89,
+   "before": "assign s_tready = !rst && (state == HEAD || state == LOAD || state == RUN1 || state == RUN2 || state == RUN3 || (state == IMAGE && need));",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 227,
+   "before": "3'd3: ev <= ev + eb;",
+   "change": "3'd3 -> 3'd4",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 49,
+   "before": "wire ends = endg && st == steps;",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 140,
+   "before": "else word <= format == 2'd0 ? {16'd0, word[63:16]} : s_tdata;",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 53,
+   "before": "g <= endg ? 5'd0 : g + 5'd1;",
+   "change": "5'd1 -> 5'd2",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 96,
+   "before": "grey <= ph == 2'd0 ? s_tdata[15:0] : word[15:0];",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 81,
+   "before": "wire last_pair = left == 16'd1;",
+   "change": "16'd1 -> 16'd2",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 219,
+   "before": "busy <= 1'b0;",
+   "change": "1'b0 -> 1'b1",
+   "result": "noticed",
+   "by": "reset"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 197,
+   "before": "rs <= 3'd0;",
+   "change": "rs    <= 3'd0; -> rs <= rs;",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 139,
+   "before": "if (ph == 2'd0) word <= format == 2'd0 ? {16'd0, s_tdata[63:16]} : s_tdata;",
+   "change": "== -> !=",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_lane.v",
+   "line": 23,
+   "before": "q <= d * m2; s3 <= s2;",
+   "change": "s3 <= s2; -> s3 <= s3;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_lane.v",
+   "line": 24,
+   "before": "p <= q; s4 <= s3;",
+   "change": "p  <= q; -> p <= p;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_back.v",
+   "line": 164,
+   "before": "wire res2 = c[16][4] && c[16][2] && !pool && !(half && c[16][1]);",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 124,
+   "before": "d0 <= p0[191:64]; d1 <= p1[191:64]; dk <= wq[191:64];",
+   "change": "d0 <= p0[191:64]; -> d0 <= d0;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 91,
+   "before": "c1 <= {iss && !rst, make, r == 0, endr, g == gi, st == 1, g, r, 1'b0};",
+   "change": "c1 <= {iss && !rst, make, r == 0, endr, g == gi, st == 1, g, r, 1'b0}; -> c1 <= c1;",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_front.v",
+   "line": 60,
+   "before": "xo <= ends ? {FA{1'b0}} : xo + gstep;",
+   "change": " +  ->  - ",
+   "result": "noticed",
+   "by": "maps"
+  },
+  {
+   "file": "cam_dma.v",
+   "line": 205,
+   "before": "clear <= quiet[5] && quiet[4:3] != 2'b11;",
+   "change": "&& -> ||",
+   "result": "noticed",
+   "by": "echo"
+  },
+  {
+   "file": "cam_control.v",
+   "line": 190,
+   "before": "3'd2: rq <= fq;",
+   "change": "rq <= fq; -> rq <= rq;",
+   "result": "noticed",
+   "by": "echo"
+  }
+ ]
+}

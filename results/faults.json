@@ -4,8 +4,8 @@
   "rows": [
    {
     "accident": "a word of the picture or of the commands arrives damaged",
-    "cases": 62,
-    "repeated": 62,
+    "cases": 124,
+    "repeated": 124,
     "silent": 0,
     "refused": 0,
     "next_wrong": 0
@@ -37,6 +37,22 @@
    {
     "accident": "a reset in the middle of a transfer",
     "cases": 400,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset while the tables are being loaded",
+    "cases": 100,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an answer that nobody fetches, then a reset",
+    "cases": 40,
     "repeated": 0,
     "silent": 0,
     "refused": 0,
@@ -109,6 +125,22 @@
     "next_wrong": 0
    },
    {
+    "accident": "a reset while the tables are being loaded",
+    "cases": 100,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an answer that nobody fetches, then a reset",
+    "cases": 5,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
     "accident": "random words in place of commands",
     "cases": 10,
     "repeated": 0,
@@ -169,6 +201,22 @@
    {
     "accident": "a reset in the middle of a transfer",
     "cases": 400,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset while the tables are being loaded",
+    "cases": 100,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an answer that nobody fetches, then a reset",
+    "cases": 40,
     "repeated": 0,
     "silent": 0,
     "refused": 0,

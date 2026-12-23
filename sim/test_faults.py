@@ -5,7 +5,8 @@
 
 Every accident happens on the simulated board (tb/tb_overlay.cpp can damage a word, refuse a burst or fall asleep) in the middle of a picture's transfer.
 Behind each of them three things are looked at. Were the sums that the driver returned the right ones? How many transfers has it repeated? Is the next
-picture right? "silent" counts the worst case, a wrong answer that looks like an answer, and has to stay zero.
+picture right, in every sum and in the number of its clocks, although it is one for another mode? "silent" counts the worst case, a wrong answer that looks
+like an answer, and has to stay zero.
 """
 import argparse
 import json
@@ -26,28 +27,34 @@ CORES = {"multi": [], "serial": ["-DSERIAL"], "stream": ["-DSTREAM"]}
 
 
 class Bench:
-    """One accelerator with one small network, and pictures whose sums are known."""
+    """One accelerator with a small network, the multi-mode engine with a narrow and a wide mode of it, and pictures whose sums and clocks are known."""
 
     def __init__(self, core):
         self.board = Board(exe=compile_overlay(name=f"overlay_{core}", defines=CORES[core]))
         self.board.patience = 0.05
         self.board.set("silence", 1 << 18 if core == "serial" else 1 << 14)            # clocks without traffic after which the simulated processor stops waiting
         self.net = Network.load("mnist_stream") if core == "stream" else random_network("mnist", seed=1)
-        self.name = next(iter(self.net.own)) if core == "stream" else "w25_r16"
-        self.logic = Accelerator(self.board, [self.net], {"mnist": [self.name]})
-        self.x = random_pictures("mnist", self.net.profiles[self.name].size, 8, 3)
-        self.want = run(self.net, self.name, self.x)
-        self.words = len(self.logic.frames["mnist", self.name][0])
-        self.logic.run("mnist", self.name, self.x[0])
-        self.clocks = self.logic.clocks
+        self.names = [next(iter(self.net.own))] if core == "stream" else ["w25_r16", "w75_r16"] if core == "multi" else ["w25_r16"]
+        self.logic = Accelerator(self.board, [self.net], {"mnist": self.names})
+        self.x, self.want, self.words, self.clocks = {}, {}, {}, {}
+        for name in self.names:
+            self.x[name] = random_pictures("mnist", self.net.profiles[name].size, 8, 3)
+            self.want[name] = run(self.net, name, self.x[name])
+            self.words[name] = len(self.logic.frames["mnist", name][0])
+            self.logic.run("mnist", name, self.x[name][0])
+            self.clocks[name] = self.logic.clocks
+
+    def mode(self, k):
+        return self.names[k % len(self.names)]
 
     def picture(self, k):
-        return (self.logic.run("mnist", self.name, self.x[k % 8])[0] == self.want[k % 8]).all()
+        """The k-th picture, in the k-th mode: is every sum right?"""
+        return (self.logic.run("mnist", self.mode(k), self.x[self.mode(k)][k // 2 % 8])[0] == self.want[self.mode(k)][k // 2 % 8]).all()
 
     def begin(self, k=0):
         """The transfer of a picture starts, and nobody waits for it."""
-        buffer, pixels, answer = self.logic.frames["mnist", self.name]
-        pixels[:] = self.x[k % 8].reshape(-1)
+        buffer, pixels, answer = self.logic.frames["mnist", self.mode(k)]
+        pixels[:] = self.x[self.mode(k)][k // 2 % 8].reshape(-1)
         buffer.flush()
         self.logic.receive.start(answer), self.logic.send.start(buffer)
 
@@ -65,7 +72,7 @@ def campaign(bench, what, accidents):
             row["refused"] += 1                                          # the driver gives up with a message
             bench.logic.load()
         row["repeated"] += bench.logic.errors - before
-        row["next_wrong"] += not bench.picture(k)
+        row["next_wrong"] += not bench.picture(k + 1) or bench.logic.clocks != bench.clocks[bench.mode(k + 1)]          # in the other mode
     return row
 
 
@@ -74,9 +81,9 @@ def accidents(b, core, rng, share):
     L, some = b.logic, lambda n: max(2, round(n * share))
     pick = lambda n, most: sorted(rng.choice(n, min(n, some(most)), replace=False).tolist())
 
-    def damaged(k):
+    def damaged(k, n):
         b.board.set("bad_read", k + 1)
-        return b.picture(k)
+        return b.picture(n)
 
     def tables(k):
         b.board.set("bad_read", k + 1)
@@ -93,11 +100,23 @@ def accidents(b, core, rng, share):
         finally:
             b.board.run(n)                                               # it wakes up
 
-    def reset_after(n, k):
-        """The transfer is interrupted after n clocks. The tables stay, so the next picture must be right without loading them again."""
+    def reset_after(part, k):
+        """The transfer is interrupted somewhere. The tables stay, so the next picture must be right without loading them again."""
         b.begin(k)
-        b.board.run(n)
+        b.board.run(int(part * b.clocks[b.mode(k)]))
         L.reset()
+
+    def unfetched(part):
+        """A picture is sent, but nobody has opened the channel for its answer."""
+        L.send.start(L.frames["mnist", b.names[0]][0])
+        b.board.run(int(part * b.clocks[b.names[0]]))
+        L.reset()
+
+    def half_loaded(n):
+        """A reset in the middle of the tables; what has been loaded so far is worth nothing."""
+        L.receive.start(L.answer[:1]), L.send.start(L.tables)
+        b.board.run(n)
+        L.load()
 
     def garbage(seed):
         """Random words in place of commands: whatever they mean, after the driver's recovery the chip works."""
@@ -119,18 +138,24 @@ def accidents(b, core, rng, share):
             __len__ = lambda self: 9
             invalidate = lambda self: None
         try:
-            L._once(L.frames["mnist", b.name][0], Nowhere())
+            L._once(L.frames["mnist", b.names[0]][0], Nowhere())
             return False
         except TransferError as e:
             L.load()
             return "no memory" in str(e) or None
 
-    ends = b.board.simulated and int(1.1 * b.clocks)
-    yield "a word of the picture or of the commands arrives damaged", [lambda k=k: damaged(k) for k in pick(b.words, 400)]
+    def every_word():
+        """Each word of a transfer once, in every mode: k-th word, number of a picture in the mode."""
+        for i, name in enumerate(b.names):
+            yield from ((k, k // len(b.names) * len(b.names) + i) for k in pick(b.words[name], 400))
+
+    yield "a word of the picture or of the commands arrives damaged", [lambda k=k, n=n: damaged(k, n) for k, n in every_word()]
     yield "a word of the tables arrives damaged", [lambda k=k: tables(k) for k in pick(len(L.tables), 60)]
     yield "the memory refuses the answer", [refused] * some(10)
     yield "the memory sleeps for longer than the driver waits", [lambda n=n: asleep(n) for n in ([1 << 16, 1 << 18, 1 << 19] * 3)[:some(9)]]
-    yield "a reset in the middle of a transfer", [lambda n=n, k=k: reset_after(n, k) for k, n in enumerate(rng.integers(1, ends, some(20 if core == "serial" else 400)).tolist())]
+    yield "a reset in the middle of a transfer", [lambda n=n, k=k: reset_after(n, k) for k, n in enumerate(rng.uniform(0, 1.1, some(20 if core == "serial" else 400)))]
+    yield "a reset while the tables are being loaded", [lambda n=n: half_loaded(n) for n in rng.integers(1, len(L.tables) + 60, some(100)).tolist()]
+    yield "an answer that nobody fetches, then a reset", [lambda n=n: unfetched(n) for n in rng.uniform(0.5, 2, some(5 if core == "serial" else 40))]
     yield "random words in place of commands", [lambda s=s: garbage(s) for s in range(some(10 if core == "serial" else 200))]
     yield "an address without memory", [astray] * 2
 
@@ -165,7 +190,7 @@ def main():
         errors = b.board.counters()["errors"] - 2                          # the two addresses without memory are violations on purpose
         wrong += sum(r["silent"] + r["next_wrong"] for r in rows) + errors + (not all(found.values()))
         out[core] = dict(kind=b.logic.kind, rows=rows, forgotten_copies_noticed=found, protocol_errors=errors)
-        print(f"{core}: {b.logic.kind}, {b.words} words and {b.clocks:,} clocks per picture, {time.time() - t:.0f} s; protocol errors {errors}; "
+        print(f"{core}: {b.logic.kind}, {b.words[b.names[0]]} words and {b.clocks[b.names[0]]:,} clocks per picture, {time.time() - t:.0f} s; protocol errors {errors}; "
               f"a driver without flush or invalidate is noticed: {found}", flush=True)
         for r in rows:
             print(f"    {r['accident']:56s} {r['cases']:4d} cases, {r['repeated']:4d} transfers repeated, {r['refused']:3d} given up, {r['silent']} silent, next picture wrong {r['next_wrong']}", flush=True)
