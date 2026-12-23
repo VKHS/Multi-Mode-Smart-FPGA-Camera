@@ -10,8 +10,8 @@ A computed picture has no secrets. It is known to the last pixel how it was made
 | | command | answers | on a PC |
 |---|---|---|---|
 | [known answers](#161-networks-whose-answers-are-known) | `python sim/test_known.py` | does every version compute the right numbers, not only the same ones? | five minutes |
-| [computed shapes](#164-a-dataset-with-a-known-limit) | `python experiments/synthetic.py` | how far is each mode from the best that is possible, and how honest is its confidence? | ten minutes |
-| [computed disturbances](#168-real-pictures-computed-disturbances) | `python experiments/disturbed.py` | what do the real networks stand: noise, blur, shadow, distance? | twenty minutes |
+| [computed shapes](#164-a-dataset-with-a-known-limit) | `python experiments/synthetic.py` | how far is each mode from the best that is possible, and how honest is its confidence? | six minutes |
+| [computed disturbances](#168-real-pictures-computed-disturbances) | `python experiments/disturbed.py` | what do the real networks stand: noise, blur, shadow, distance? | an hour |
 | the tests | `python -m pytest -m synthetic tests` | a short version of all of this | half a minute |
 
 **The tag.** Computed and real data never mix. Every dataset has a tag in [`camnet/nets.py`](../camnet/nets.py), `real` or `synthetic`; every result that comes from computed pictures carries `"data": "synthetic"` in its file, every figure of this chapter a yellow label, and a [test](../tests/test_synthetic.py) looks after it. The tables of the other chapters contain real pictures only. Nothing here has to be downloaded, apart from the test pictures for section 16.8.

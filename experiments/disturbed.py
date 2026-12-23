@@ -1,6 +1,6 @@
 """The real test pictures with computed disturbances: what does each mode stand, and what does the adaptive mode do about it?
 
-    python experiments/disturbed.py                              # all networks, twenty minutes; results/synthetic_disturbed.{json,csv}
+    python experiments/disturbed.py                              # all networks, an hour on two cores; results/synthetic_disturbed.{json,csv}
     python experiments/disturbed.py mnist_sturdy --only noise "out of focus"     # one of weights/*.npz, some disturbances; all other results stay
     python experiments/disturbed.py cifar10 --pictures 500       # a quick look; fewer than 2,000 pictures go to build/ and not to results/
 
@@ -216,7 +216,7 @@ def main():
     lines = [r for n in NETWORKS for name in DISTURBANCES for r in known.values() if (r["network"], r["disturbance"]) == (n, name)]
     file.write_text(json.dumps(dict(data="synthetic disturbance", pictures=a.pictures, limit=LIMIT, nothing=nothing, rows=lines), indent=1) + "\n")
     with open(file.with_suffix(".csv"), "w", newline="") as f:
-        w = csv.DictWriter(f, list(lines[0]))
+        w = csv.DictWriter(f, list(lines[0]), lineterminator="\n")
         w.writeheader()
         w.writerows({k: f"{v:.5f}" if isinstance(v, float) and k != "level" else v for k, v in r.items()} for r in lines)
     print(f"{sum(q['pictures'] for r in rows.values() for q in r if q['mode'] == 'fast'):,} disturbed pictures, {time.time() - t:.0f} s")

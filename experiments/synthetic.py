@@ -1,6 +1,6 @@
 """The synthetic dataset "shapes": how good are the modes compared with the best that is possible, and how honest is their confidence?
 
-    python experiments/synthetic.py                       # ten minutes on two cores; results/synthetic_*.{json,csv}
+    python experiments/synthetic.py                       # six minutes on two cores; results/synthetic_*.{json,csv}
     python experiments/synthetic.py --pictures 200        # a quick look, nothing is written
     python experiments/synthetic.py --check               # everything, and the answers have to be those in results/synthetic_pictures.csv
     python experiments/synthetic.py --rounding build/train/shapes_float.pt       # needs PyTorch: what do the integers lose where a picture is faint?
@@ -120,7 +120,7 @@ def standard(s, file=None):
         "asked, still wrong, nobody can be sure": part(again & (a1 != y) & (a2 != y) & ~clear), "asked": part(again), "asked, nobody can be sure": part(again & ~clear), "nobody can be sure": part(~clear)}
     if file:
         with open(file, "w", newline="") as f:
-            w = csv.writer(f)
+            w = csv.writer(f, lineterminator="\n")
             w.writerow(["picture", "class", "turn", "area", "dx", "dy", "noise", "contrast", "background", "best", "best_p", "true_p", "best16", "best16_p"]
                        + [f"{m}{k}" for m in answers for k in ("", "_confidence", "_true_p")] + ["auto_clocks"])
             for i in range(n):
@@ -261,7 +261,7 @@ def main():
     if full:
         (ROOT / "results" / "synthetic_shapes.json").write_text(json.dumps(out, indent=1) + "\n")
         with open(ROOT / "results" / "synthetic_conditions.csv", "w", newline="") as f:
-            w = csv.DictWriter(f, list(s.rows[0]))
+            w = csv.DictWriter(f, list(s.rows[0]), lineterminator="\n")
             w.writeheader()
             w.writerows({k: f"{v:.5f}" if isinstance(v, float) else v for k, v in r.items()} for r in s.rows)
     if a.check:

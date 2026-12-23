@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Everything behind the documents except training and place and route: tests, simulations, experiments, tables, figures. About three hours on two cores.
+# Everything behind the documents except training and place and route: tests, simulations, experiments, tables, figures. About four hours on two cores.
 # Needs: Python with requirements.txt, g++, verilator, yosys; for the processor part g++-arm-linux-gnueabihf and qemu-user;
 # for its profile a QEMU with plugins (ps/README.md); for the bitstreams the Project X-Ray database (overlay/README.md).
 #

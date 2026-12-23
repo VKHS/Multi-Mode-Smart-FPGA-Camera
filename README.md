@@ -176,7 +176,7 @@ For photographs nobody can say. For computed pictures it is known to the last pi
 ## Run everything
 
 ```bash
-scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about three hours on two cores
+scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about four hours on two cores
 ```
 
 GitHub repeats the checks on every push and keeps the results as artifacts: the [smoke test](.github/workflows/smoke.yml) with Python 3.8 to 3.15, through three versions of PYNQ and as 32-bit ARM code; the [demonstrations](.github/workflows/demo.yml) with their films; the [synthetic data](.github/workflows/synthetic.yml) with every single answer; and the [verification](.github/workflows/ci.yml), from the arithmetic through the simple and the medium datasets to
