@@ -1,7 +1,8 @@
 """The live camera: frames from a USB webcam, a class for every frame, and a web page with the picture, the probabilities and one button per mode.
 
     python3 pynq/camera.py                               # webcam at the USB port of the board; open http://<board>:8080 in a browser
-    python3 pynq/camera.py --source cifar10              # no webcam: the test pictures of a dataset take its place
+    python3 pynq/camera.py --source demo:digits          # no webcam: a film from demo/scenes.py; also belt, search, dusk, slides
+    python3 pynq/camera.py --source cifar10              # the test pictures of a dataset, one after the other
     python3 pynq/camera.py --source film.mp4 --task cifar10 --mode auto
     python3 pynq/camera.py --grid 5x3                    # 15 overlapping squares per frame in one transfer: where is the object?
     python3 pynq/camera.py --source mnist --simulate     # without a board
@@ -27,23 +28,35 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 
 # ---------------------------------------------------------------------- sources
 class Webcam:
-    """A camera number, a film or a stream address: everything that OpenCV opens."""
+    """A camera number, a film or a stream address: everything that OpenCV opens. label is there for the sources that know what they show."""
+    label = None
 
-    def __init__(self, source):
+    def __init__(self, source, patience=30):
+        self.source, self.live, self.patience = str(source), str(source).isdigit(), patience
+        if self.live and sys.platform == "linux" and not Path(f"/dev/video{source}").exists():
+            raise RuntimeError(f"no webcam: /dev/video{source} does not exist. Without one: --source demo:digits")
+        if not self.open():
+            raise RuntimeError(f"OpenCV cannot open the source {source!r}")
+
+    def open(self):
         import cv2
 
-        if str(source).isdigit() and sys.platform == "linux" and not Path(f"/dev/video{source}").exists():
-            raise RuntimeError(f"no webcam: /dev/video{source} does not exist")
-        self.cap = cv2.VideoCapture(int(source) if str(source).isdigit() else str(source))
-        if not self.cap.isOpened():
-            raise RuntimeError(f"OpenCV cannot open the source {source!r}")
-        if str(source).isdigit():
+        self.cap = cv2.VideoCapture(int(self.source) if self.live else self.source)
+        if self.live:
             self.cap.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
             self.cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
             self.cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)
+        return self.cap.isOpened()
 
     def read(self):
+        """The next frame, or None at the end of a film. A webcam that falls silent, because somebody has touched its plug, is opened again."""
         good, frame = self.cap.read()
+        end = time.monotonic() + self.patience
+        while not good and self.live and time.monotonic() < end:
+            self.cap.release()
+            time.sleep(1)
+            if self.open():
+                good, frame = self.cap.read()
         return frame[:, :, ::-1] if good else None
 
 
@@ -65,28 +78,43 @@ class Dataset:
 
 
 class Newest(threading.Thread):
-    """Reads the source as fast as it delivers and keeps one frame."""
+    """Reads the source as fast as it delivers and keeps one frame, together with its number and its label."""
 
     def __init__(self, source):
         super().__init__(daemon=True)
-        self.source, self.frame, self.number, self.ended, self.new = source, None, 0, False, threading.Condition()
+        self.source, self.last, self.ended, self.trouble, self.new = source, (None, 0, None), False, "", threading.Condition()
         self.start()
 
     def run(self):
         while not self.ended:
-            f = self.source.read()
+            try:
+                f = self.source.read()
+            except Exception as e:                                         # the main loop has to hear of it
+                f, self.trouble = None, f"{type(e).__name__}: {e}"
             with self.new:
                 if f is None:
                     self.ended = True
                 else:
-                    self.frame, self.number = f, self.number + 1
+                    self.last = f, self.last[1] + 1, getattr(self.source, "label", None)
                 self.new.notify_all()
 
     def after(self, number, seconds=5.0):
-        """Wait for a frame that is newer than `number`."""
+        """Wait for a frame that is newer than `number`: (frame, its number, label), or None if there is none."""
         with self.new:
-            self.new.wait_for(lambda: self.number > number or self.ended, seconds)
-            return (self.frame, self.number) if self.number > number else (None, number)
+            self.new.wait_for(lambda: self.last[1] > number or self.ended, seconds)
+            return self.last if self.last[1] > number else None
+
+
+class Every:
+    """The other way: every frame of the source, one after the other, however long each of them takes. For films that are evaluated."""
+
+    def __init__(self, source):
+        self.source, self.ended, self.trouble = source, False, ""
+
+    def after(self, number, seconds=0):
+        f = None if self.ended else self.source.read()
+        self.ended = f is None
+        return None if f is None else (f, number + 1, getattr(self.source, "label", None))
 
 
 # ---------------------------------------------------------------------- one frame
@@ -112,33 +140,48 @@ def squares(frame, columns, rows):
     return [(x, y, s) for y in at(rows, h) for x in at(columns, w)]
 
 
-class Loop:
-    """Source -> camera -> state for the page. `step` handles one frame; settings change between frames."""
+def as_grid(text):
+    """"5x3" -> (5, 3): columns, rows."""
+    try:
+        columns, rows = map(int, text.lower().split("x"))
+        if 1 <= columns <= 16 and 1 <= rows <= 16:
+            return columns, rows
+    except ValueError:
+        pass
+    raise ValueError(f"a grid is written as columns x rows, for example 5x3, up to 16x16, and not {text!r}")
 
-    def __init__(self, cam, source, task, mode, limit=0.8, grid=None):
-        self.cam, self.source, self.newest = cam, source, Newest(source)
-        self.task, self.mode, self.limit, self.grid = task, mode, limit, grid
+
+class Loop:
+    """Source -> camera -> state for the page. `step` handles one frame; settings change between frames.
+
+    every: no frame is left out, for films that are evaluated. Otherwise the newest frame counts, and the answer belongs to the present.
+    """
+
+    def __init__(self, cam, source, task, mode, limit=0.8, grid=None, every=False):
+        self.cam, self.source, self.limit, self.grid, self.setting = cam, source, limit, grid, (task, mode)
+        if task not in cam.modes or mode not in self.modes(task):
+            raise ValueError(f"no mode {mode!r} for {task!r}, only {', '.join(self.modes(task)) if task in cam.modes else ', '.join(cam.modes)}")
+        self.newest = (Every if every else Newest)(source)
         self.number, self.frames, self.times, self.state, self.picture, self.ready = 0, 0, [], {}, None, threading.Condition()
 
-    def modes(self, task=None):
-        names = list(self.cam.modes[task or self.task])
+    def modes(self, task):
+        names = list(self.cam.modes[task])
         return names + ["auto"] if {"fast", "accurate"} <= set(names) else names
 
     def choose(self, task=None, mode=None):
-        """From the page. Unknown names change nothing."""
-        if task in self.cam.modes:
-            self.task = task
-            if self.mode not in self.modes():
-                self.mode = self.modes()[0]
-        if mode in self.modes():
-            self.mode = mode
+        """From the page, in another thread than `step`: so both settings change in one piece. Unknown names change nothing."""
+        old = self.setting
+        task = task if task in self.cam.modes else old[0]
+        mode = mode if mode in self.modes(task) else old[1] if old[1] in self.modes(task) else self.modes(task)[0]
+        self.setting = task, mode
 
     def step(self):
-        frame, number = self.newest.after(self.number)
-        if frame is None:
+        """One frame. False if none has come."""
+        got = self.newest.after(self.number)
+        if got is None:
             return False
-        self.number = number
-        task, mode, label = self.task, self.mode, getattr(self.source, "label", None)
+        frame, self.number, label = got
+        task, mode = self.setting
         t, cam, box = time.perf_counter(), self.cam, None
         cam.select(task, "fast" if mode == "auto" else mode)
         if self.grid:
@@ -158,17 +201,26 @@ class Loop:
         with self.ready:
             self.picture = frame
             self.state = dict(task=task, mode=mode, used=used, tasks=list(cam.modes), modes=self.modes(task), top=top, box=box, size=list(frame.shape[1::-1]), profile=cam.modes[task][used], label=label,
-                              logic_ms=round(logic, 3), frame_ms=round(1e3 * (now - t), 2), rate=round((len(self.times) - 1) / max(1e-9, now - self.times[0]), 1), frames=self.frames)
+                              logic_ms=round(logic, 3), frame_ms=round(1e3 * (now - t), 2), rate=round((len(self.times) - 1) / max(1e-9, now - self.times[0]), 1), frames=self.frames, repeated=cam.logic.errors)
             self.ready.notify_all()
         return True
 
-    def run(self, frames=0):
+    def run(self, frames=0, show=None):
+        """Until the source ends, `frames` frames are done or Ctrl-C comes. show: called after every frame. Returns why it is over."""
         try:
-            while self.step() and self.frames != frames:
-                pass
+            while frames == 0 or self.frames < frames:
+                if self.step():
+                    if show:
+                        show(self.state)
+                elif self.newest.ended:
+                    return f"the source has failed: {self.newest.trouble}" if self.newest.trouble else f"the source has ended after {self.number} frames"
+                else:
+                    print("waiting for the source ...", flush=True)
+            return f"{self.frames} frames"
         except KeyboardInterrupt:
-            pass
-        self.newest.ended = True
+            return "stopped"
+        finally:
+            self.newest.ended = True
 
 
 # ---------------------------------------------------------------------- web page
@@ -182,7 +234,7 @@ button.on{background:#257de0;border-color:#257de0}small{color:#98a3b5}</style><d
 const $=i=>document.getElementById(i),set=q=>fetch('/set?'+q,{method:'POST'});
 function buttons(e,list,on,key){if(e.dataset.s!=list+on){e.dataset.s=list+on;e.replaceChildren(...list.map(x=>{const b=document.createElement('button');b.textContent=x;b.className=x==on?'on':'';b.onclick=()=>set(key+'='+x);return b}))}}
 async function tick(){try{const s=await(await fetch('/state')).json();if(s.top){$('n').textContent=s.top[0][0]+'  '+Math.round(100*s.top[0][1])+' %';
-$('i').textContent=`${s.mode=='auto'?'auto: '+s.used:s.used} (${s.profile}) · ${s.logic_ms} ms in the logic · ${s.frame_ms} ms per frame · ${s.rate} frames/s`+(s.label?` · true class: ${s.label}`:'');
+$('i').textContent=`${s.mode=='auto'?'auto: '+s.used:s.used} (${s.profile}) · ${s.logic_ms} ms in the logic · ${s.frame_ms} ms per frame · ${s.rate} frames/s`+(s.repeated?` · ${s.repeated} transfers repeated`:'')+(s.label?` · true class: ${s.label}`:'');
 $('t').replaceChildren(...s.top.map(([n,p])=>{const r=document.createElement('div');r.className='r';const a=document.createElement('span');a.textContent=n;const m=document.createElement('div');m.className='m';m.style.width=(2+240*p)+'px';
 const v=document.createElement('span');v.textContent=(100*p).toFixed(1)+' %';r.append(a,m,v);return r}));buttons($('m'),s.modes,s.mode,'mode');buttons($('k'),s.tasks,s.task,'task');
 const b=$('b');b.style.display=s.box?'block':'none';if(s.box){const[x,y,d]=s.box,[w,h]=s.size;b.style.left=100*x/w+'%';b.style.top=100*y/h+'%';b.style.width=100*d/w+'%';b.style.height=100*d/h+'%'}}}catch(e){}setTimeout(tick,120)}tick()</script>"""
@@ -196,8 +248,10 @@ def jpeg(frame):
 
         return cv2.imencode(".jpg", frame[:, :, ::-1], [cv2.IMWRITE_JPEG_QUALITY, 80])[1].tobytes()
     except ImportError:
-        from PIL import Image
-
+        try:
+            from PIL import Image
+        except ImportError as e:
+            raise ImportError("the web page needs OpenCV or Pillow for its pictures: pip install pillow") from e
         b = io.BytesIO()
         Image.fromarray(np.ascontiguousarray(frame)).save(b, "JPEG", quality=80)
         return b.getvalue()
@@ -205,6 +259,7 @@ def jpeg(frame):
 
 def serve(loop, port, host=""):
     """The page, the pictures as multipart JPEG, the state as JSON, and the switch."""
+    jpeg(np.zeros((8, 8, 3), np.uint8))                                    # if that does not work, then now and not in the thread of a visitor
 
     class Handler(BaseHTTPRequestHandler):
         def reply(self, kind, body, code=200):
@@ -255,14 +310,29 @@ def serve(loop, port, host=""):
     return server
 
 
+def open_source(name, rate=None):
+    """A dataset, a demo film (demo:digits), or what OpenCV opens. Returns (source, its task or None)."""
+    from camnet.nets import TASKS
+
+    if name in TASKS:
+        return Dataset(name, rate or 5.0), name
+    if name.startswith("demo:"):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "demo"))
+        from scenes import Film, scene
+
+        film = Film(scene(name[5:]), rate or 10.0, forever=True)
+        return film, film.scene.task
+    return Webcam(name), None
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--source", default="0", help="number of the webcam, a film, or a dataset")
+    ap.add_argument("--source", default="0", help="number of the webcam, a film, demo:digits (belt, search, dusk, slides), or a dataset")
     ap.add_argument("--task", choices=["mnist", "fashion", "cifar10", "tinyimagenet"])
-    ap.add_argument("--mode", default="auto")
+    ap.add_argument("--mode", default="auto", choices=["eco", "fast", "balanced", "accurate", "auto"])
     ap.add_argument("--limit", type=float, default=0.8, help="confidence below which the mode auto asks the accurate network")
     ap.add_argument("--grid", help="columns x rows, such as 5x3")
-    ap.add_argument("--rate", type=float, default=5.0, help="frames per second of a dataset")
+    ap.add_argument("--rate", type=float, help="frames per second of a dataset (5) or a demo (10)")
     ap.add_argument("--frames", type=int, default=0, help="stop after so many frames")
     ap.add_argument("--port", type=int, default=8080, help="0: no page, the answers are printed")
     ap.add_argument("--host", default="", help="address to listen at; default: every network of the board, so anybody in them can watch")
@@ -270,27 +340,29 @@ def main():
     ap.add_argument("--simulate", action="store_true")
     a = ap.parse_args()
     if a.simulate:
-        os.environ["SMARTCAM_SIMULATE"] = "1"
+        os.environ["SMARTCAM_SIMULATE"] = os.environ.get("SMARTCAM_SIMULATE") or "1"
     from camnet.integers import WEIGHTS
-    from camnet.nets import TASKS
     from smartcam import SmartCamera, open_board
 
-    task = a.task or (a.source if a.source in TASKS else "cifar10")
+    try:
+        grid = as_grid(a.grid) if a.grid else None
+        source, known = open_source(a.source, a.rate)
+    except (ValueError, RuntimeError) as e:
+        ap.error(str(e))
+    task = a.task or known or "cifar10"
+    grid = grid or getattr(getattr(source, "scene", None), "grid", None)
     tasks = [task] if task == "tinyimagenet" else [t for t in ("mnist", "fashion", "cifar10") if (WEIGHTS / f"{t}.npz").exists()]
     cam = SmartCamera(None if a.processor else open_board(), tasks=tasks)
-    source = Dataset(a.source, a.rate) if a.source in TASKS else Webcam(a.source)
-    loop = Loop(cam, source, task, a.mode, a.limit, tuple(map(int, a.grid.split("x"))) if a.grid else None)
+    loop, show = Loop(cam, source, task, a.mode, a.limit, grid), None
     if a.port:
         serve(loop, a.port, a.host)
         print(f"open http://<address of the board>:{a.port}   (stop: Ctrl-C)")
-        loop.run(a.frames)
     else:
-        while loop.step():
-            s = loop.state
-            print(f"{s['frames']:5d}  {s['top'][0][0]:14s} {100 * s['top'][0][1]:3.0f} %  {s['used']:9s} {s['logic_ms']:.3f} ms in the logic" + (f"   true class: {s['label']}" if s["label"] else ""), flush=True)
-            if loop.frames == a.frames:
-                break
+        show = lambda s: print(f"{s['frames']:5d}  {s['top'][0][0]:14s} {100 * s['top'][0][1]:3.0f} %  {s['used']:9s} {s['logic_ms']:.3f} ms in the logic" + (f"   true class: {s['label']}" if s["label"] else ""), flush=True)
+    why = loop.run(a.frames, show)
+    print(why + (f"; {cam.logic.errors} transfers were repeated, the last one because: {cam.logic.trouble}" if cam.logic.errors else ""))
+    return "failed" in why
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
