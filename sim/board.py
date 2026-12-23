@@ -3,8 +3,11 @@
     board = Board()                          # compiles tb/tb_overlay.cpp with Verilator
     cam = SmartCamera(board)
 
-`allocate` and `mmio` behave like pynq.allocate and pynq.MMIO as far as pynq/smartcam.py uses them. Processor and logic share the
-DRAM: it is a file that this process and the simulator map into memory.
+`allocate` and `mmio` behave like pynq.allocate and pynq.MMIO as far as pynq/smartcam.py uses them. The DRAM is a file that this process and the
+simulator map into memory. Between it and the driver stands a data cache: what the driver writes reaches the logic only after flush(), and what the
+logic writes reaches the driver only after invalidate(). A real cache may let the data through earlier, by chance; this one never does.
+
+    board.set("bad_read", 100)               # faults on purpose, see SETTINGS: here the hundredth word from now on comes with an error
 """
 import mmap
 import os
@@ -16,6 +19,8 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE, REGISTERS = 0x10000000, 0x40400000
+# what tb/tb_overlay.cpp can change while it runs; `duty` in thousandths, `silence` in clocks
+SETTINGS = dict(width=1, bad_read=2, bad_write=3, sleep=4, latency=5, duty=6, silence=7)
 
 
 def compile_overlay(sources=None, name="overlay", defines=()):
@@ -36,11 +41,20 @@ def compile_overlay(sources=None, name="overlay", defines=()):
 
 
 class Buffer(np.ndarray):
-    """As pynq.buffer.PynqBuffer: an array that knows its physical address. The simulation has no caches."""
+    """As pynq.buffer.PynqBuffer: an array that knows its physical address, also as a slice. The array is what the processor sees, `dram` what the logic sees."""
 
-    def flush(self): pass
+    def __array_finalize__(self, whole):
+        dram = getattr(whole, "dram", None)
+        if dram is not None:
+            at = self.__array_interface__["data"][0] - whole.__array_interface__["data"][0]
+            if 0 <= at and at + self.nbytes <= whole.nbytes:
+                self.dram, self.physical_address = dram[at:at + self.nbytes], whole.physical_address + at
 
-    def invalidate(self): pass
+    def flush(self):
+        self.dram[:] = np.asarray(self).view(np.uint8).reshape(-1)
+
+    def invalidate(self):
+        np.asarray(self).view(np.uint8).reshape(-1)[:] = self.dram
 
 
 def model_of(bitfile):
@@ -73,7 +87,7 @@ class Board:
         os.truncate(file, megabytes << 20)
         with open(file, "r+b") as f:
             self.dram = np.frombuffer(mmap.mmap(f.fileno(), 0), np.uint8)
-        self.next = 0
+        self.next = self.buffers = 0
         args = [str(x) for k, v in options.items() for x in (f"--{k}", v)]
         self.p = subprocess.Popen([str(exe or model_of(bitfile)), str(file), hex(BASE), *args], stdin=subprocess.PIPE, stdout=subprocess.PIPE, cwd=ROOT / "rtl")
         self.mmio = self
@@ -103,11 +117,17 @@ class Board:
         dtype = np.dtype(dtype)
         n = int(np.prod(shape)) * dtype.itemsize
         if self.next + n > len(self.dram):
-            raise MemoryError("simulated DRAM is full")
-        b = self.dram[self.next:self.next + n].view(dtype).reshape(shape).view(Buffer)
-        b.physical_address = BASE + self.next
+            raise MemoryError("simulated DRAM is full; like PYNQ 2.7, it never takes a buffer back")
+        b = np.full(n, 0xA5, np.uint8).view(dtype).reshape(shape).view(Buffer)      # neither side finds zeros: nobody may count on them
+        b.dram, b.physical_address = self.dram[self.next:self.next + n], BASE + self.next
+        b.dram[:] = 0x5A
         self.next += (n + 4095) // 4096 * 4096
+        self.buffers += 1
         return b
+
+    def set(self, name, value):
+        """Change the memory system from now on: width of the port (64 or 32), errors, pauses."""
+        self._ask(0, 5, SETTINGS[name], int(value))
 
     def run(self, clocks):
         self._ask(0, 3, clocks)

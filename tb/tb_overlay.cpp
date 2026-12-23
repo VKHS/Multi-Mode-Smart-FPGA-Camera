@@ -12,6 +12,11 @@
 //                                               moved on the bus for 2^17 clocks.
 //                            3 n                let n clocks pass
 //                            4                  reply: clocks so far, words read, words written, protocol errors
+//                            5 key value        change the memory system from now on, to see what the driver makes of it:
+//                                                 1 width of the data port, 64 or 32 bits (a setting of the processing system that no bitstream changes)
+//                                                 2 the n-th word read from now on comes with an error        3 the n-th burst written is refused
+//                                                 4 the memory does not move for n clocks                      5 latency      6 duty in thousandths
+//                                                 7 clocks without traffic after which a status read gives up
 #include <fcntl.h>
 #include <sys/mman.h>
 #include <sys/stat.h>
@@ -36,30 +41,40 @@ double sc_time_stamp() { return 0; }
 static Vtop *top;
 static uint8_t *dram;
 static uint64_t base, size_, now = 0, moved = 0, rd_words = 0, wr_words = 0, errors = 0;
-static int latency = 40, poll = 500;
+static int latency = 40, poll = 500, width = 64;
+static uint64_t bad_read = 0, bad_write = 0, asleep = 0, silence = 1 << 17;
 static double duty = 1;
 static std::mt19937 rng(1);
 static std::uniform_real_distribution<double> uni(0, 1);
-static bool chance() { return duty >= 1 || uni(rng) < duty; }
+static bool chance() { return now >= asleep && (duty >= 1 || uni(rng) < duty); }
 
 static void fail(const char *what) {
     if (errors++ < 10) std::fprintf(stderr, "protocol, clock %llu: %s\n", (unsigned long long)now, what);
 }
 
-struct Burst { uint64_t address, ready; int beats; };
+struct Burst { uint64_t address, ready; int beats, answer; };        // answer: 0 good, 2 error of the memory, 3 no memory at this address
 static std::deque<Burst> reads, writes, answers;
 static bool ar_wait = false, aw_wait = false, w_wait = false;
 static uint64_t ar_held, aw_held, w_held;
 
-static uint64_t *word(uint64_t a) {
-    static uint64_t waste;
-    if (a < base || a + 8 > base + size_) { fail("address outside the buffers"); return &waste; }
-    return reinterpret_cast<uint64_t *>(dram + (a - base));
+static bool outside(uint64_t a) { return a < base || a + 8 > base + size_; }
+
+// One beat of the port. With 32 bits it moves only the lower half of a word, and the addresses advance by four bytes.
+static uint64_t beat_in(uint64_t a) {
+    if (outside(a)) return 0x5555555555555555ULL;
+    uint64_t v = 0;
+    std::memcpy(&v, dram + (a - base), size_t(width / 8));
+    return width == 64 ? v : v | 0x55555555ULL << 32;
+}
+
+static void beat_out(uint64_t a, uint64_t v) {
+    if (!outside(a)) std::memcpy(dram + (a - base), &v, size_t(width / 8));
 }
 
 static void check(uint64_t a, int beats) {
     if (a & 7) fail("address not a multiple of 8");
     if ((a >> 12) != ((a + 8 * beats - 1) >> 12)) fail("burst crosses a 4 KB boundary");
+    if (outside(a)) fail("address outside the buffers");
 }
 
 // One clock of the high-performance port, then the rising edge. The inputs of the logic change right after the edge.
@@ -76,22 +91,26 @@ static void tick() {
     aw_wait = PS(h_awvalid) && !aw; aw_held = awq;
     w_wait = PS(h_wvalid) && !w; w_held = wq;
     if ((PS(h_arvalid) || PS(h_awvalid)) && !PS(h_fixed)) fail("a constant of the port is wrong");
-    if (ar) { check(PS(h_araddr), PS(h_arlen) + 1); reads.push_back({PS(h_araddr), now + latency, int(PS(h_arlen)) + 1}); }
-    if (aw) { check(PS(h_awaddr), PS(h_awlen) + 1); writes.push_back({PS(h_awaddr), 0, int(PS(h_awlen)) + 1}); }
+    if (ar) { check(PS(h_araddr), PS(h_arlen) + 1); reads.push_back({PS(h_araddr), now + latency, int(PS(h_arlen)) + 1, outside(PS(h_araddr)) ? 3 : 0}); }
+    if (aw) { check(PS(h_awaddr), PS(h_awlen) + 1); writes.push_back({PS(h_awaddr), 0, int(PS(h_awlen)) + 1, outside(PS(h_awaddr)) ? 3 : 0}); }
     if (w) {
         if (writes.empty()) fail("write data without request");
         else {
             Burst &q = writes.front();
-            *word(q.address) = wq;
+            beat_out(q.address, wq);
             wr_words++;
-            q.address += 8;
+            q.address += uint64_t(width / 8);
             if (bool(PS(h_wlast)) != (q.beats == 1)) fail("WLAST at the wrong beat");
-            if (--q.beats == 0) { answers.push_back({0, now + latency / 2, 0}); writes.pop_front(); }
+            if (--q.beats == 0) {
+                if (bad_write && --bad_write == 0) q.answer = 2;
+                answers.push_back({0, now + latency / 2, 0, q.answer});
+                writes.pop_front();
+            }
         }
     }
     if (r) {
         rd_words++;
-        reads.front().address += 8;
+        reads.front().address += uint64_t(width / 8);
         if (--reads.front().beats == 0) reads.pop_front();
     }
     if (b) answers.pop_front();
@@ -103,9 +122,14 @@ static void tick() {
     if (!(PS(hp_rvalid) && !r)) {
         const bool v = !reads.empty() && reads.front().ready <= now && chance();
         PS(hp_rvalid) = v;
-        PS(hp_rdata) = v ? *word(reads.front().address) : 0x5555555555555555ULL;
+        PS(hp_rdata) = v ? beat_in(reads.front().address) : 0x5555555555555555ULL;
+        PS(hp_rresp) = v ? uint8_t(reads.front().answer) : 0;
+        if (v && bad_read && --bad_read == 0) { PS(hp_rresp) = 2; PS(hp_rdata) = ~PS(hp_rdata); }
     }
-    if (!(PS(hp_bvalid) && !b)) PS(hp_bvalid) = !answers.empty() && answers.front().ready <= now;
+    if (!(PS(hp_bvalid) && !b)) {
+        PS(hp_bvalid) = !answers.empty() && answers.front().ready <= now && now >= asleep;
+        PS(hp_bresp) = PS(hp_bvalid) ? uint8_t(answers.front().answer) : 0;
+    }
     PS(hp_arready) = reads.size() < 8 && chance();
     PS(hp_awready) = writes.size() < 8 && chance();
     PS(hp_wready) = !writes.empty() && chance();
@@ -182,7 +206,7 @@ int main(int argc, char **argv) {
             get(a);
             v = reg_read(uint32_t(a));
             if ((a & 0xFF) == 0x04 || (a & 0xFF) == 0x34)
-                for (const uint64_t start = now; !(v & 0x73) && now - std::max(start, moved) < (1 << 17);) {
+                for (const uint64_t start = now; !(v & 0x73) && now - std::max(start, moved) < silence;) {
                     for (int i = 0; i < poll; i++) tick();
                     v = reg_read(uint32_t(a));
                 }
@@ -193,6 +217,15 @@ int main(int argc, char **argv) {
         } else if (op == 4) {
             const uint64_t out[4] = {now, rd_words, wr_words, errors};
             std::fwrite(out, 8, 4, stdout);
+        } else if (op == 5) {
+            get(a), get(v);
+            if (a == 1) width = int(v);
+            else if (a == 2) bad_read = v;
+            else if (a == 3) bad_write = v;
+            else if (a == 4) asleep = now + v;
+            else if (a == 5) latency = int(v);
+            else if (a == 6) duty = double(v) / 1000;
+            else if (a == 7) silence = v;
         }
         std::fflush(stdout);
     }

@@ -37,13 +37,14 @@ module PS7 (
     reg         hp_arready /*verilator public_flat_rw*/ = 0, hp_rvalid /*verilator public_flat_rw*/ = 0, hp_awready /*verilator public_flat_rw*/ = 0;
     reg         hp_wready /*verilator public_flat_rw*/ = 0, hp_bvalid /*verilator public_flat_rw*/ = 0;
     reg  [63:0] hp_rdata /*verilator public_flat_rw*/ = 0;
+    reg  [1:0]  hp_rresp /*verilator public_flat_rw*/ = 0, hp_bresp /*verilator public_flat_rw*/ = 0;
     assign FCLKCLK = {3'b000, fclk};
     assign FCLKRESETN = {4{fresetn}};
     assign {MAXIGP0AWID, MAXIGP0ARID, MAXIGP0AWADDR, MAXIGP0ARADDR, MAXIGP0WDATA, MAXIGP0ARLEN} = {awid, arid, awaddr, araddr, wdata, arlen};
     assign {MAXIGP0AWVALID, MAXIGP0WLAST, MAXIGP0WVALID, MAXIGP0BREADY, MAXIGP0ARVALID, MAXIGP0RREADY} = {awvalid, wlast, wvalid, bready, arvalid, rready};
     assign {SAXIHP0ARREADY, SAXIHP0RVALID, SAXIHP0AWREADY, SAXIHP0WREADY, SAXIHP0BVALID} = {hp_arready, hp_rvalid, hp_awready, hp_wready, hp_bvalid};
     assign SAXIHP0RDATA = hp_rdata;
-    assign {SAXIHP0RRESP, SAXIHP0BRESP} = 4'b0000;
+    assign {SAXIHP0RRESP, SAXIHP0BRESP} = {hp_rresp, hp_bresp};
     // what the logic drives
     wire [2:0]  aclk /*verilator public_flat_rd*/ = {FPGAIDLEN, MAXIGP0ACLK, SAXIHP0ACLK};
     wire        o_awready /*verilator public_flat_rd*/ = MAXIGP0AWREADY, o_wready /*verilator public_flat_rd*/ = MAXIGP0WREADY;
