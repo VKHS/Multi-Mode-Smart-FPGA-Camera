@@ -20,4 +20,6 @@ print(cam.adaptive(picture))                   # asks the accurate network when 
 print(cam.find(frame))                         # what stands out in a large frame, and where
 ```
 
+Classes of your own come from a file: `SmartCamera(open_board(), nets={"mine": Network.load("mine.npz")})`, or `python3 pynq/camera.py --network mine.npz` ([chapter 17](../docs/17-your-classes.md)).
+
 Step by step: [chapter 14](../docs/14-board.md). Without a board, `SMARTCAM_SIMULATE=1` lets `open_board()` return the simulated overlay; everything else stays the same. With `SMARTCAM_SIMULATE=pynq` the class for the real board does its work through PYNQ's own Python code, down to the simulated chip.

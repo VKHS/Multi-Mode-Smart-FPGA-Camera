@@ -1,4 +1,4 @@
-"""The report of a smoke test, of the demonstrations or of the synthetic data as a table in Markdown, for the page of a run on GitHub.
+"""The report of a smoke test, of the demonstrations, of the synthetic data or of a lesson with own classes as a table in Markdown, for the page of a run on GitHub.
 
     python scripts/summary.py build/smoke.json >> "$GITHUB_STEP_SUMMARY"
 """
@@ -54,13 +54,36 @@ def observed(r):
         yield line(m, f"{100 * v['counted']:.1f} %", f"{100 * v['true']:.1f} %", f"{100 * v['confidence']:.1f} %", f"{c[m]['threshold']:.1f} dB", f"{c[m]['behind']:.1f} dB")
 
 
+def mine(r):
+    best = r["layers"] if r.get("kept") == "layers" else r["classifier"]
+    yield f"### Your network: {', '.join(r['names'])}. The accurate mode is right in {100 * best['accurate']:.0f} % of the pictures that were not in its lesson"
+    yield ""
+    yield "| class | photos |\n|---|---:|"
+    for n, c in zip(r["names"], r["pictures"]):
+        yield line(n, c)
+    yield ""
+    yield "| mode | right, the classifier has learned |" + (" right, all layers have learned |" if "layers" in r else "") + "\n|---|---:|" + ("---:|" if "layers" in r else "")
+    for m, v in r["classifier"].items():
+        yield line(m, f"{100 * v:.0f} %", *([f"{100 * r['layers'][m]:.0f} %"] if "layers" in r else []))
+    if r.get("kept") == "classifier":
+        yield ""
+        yield "The classifier alone is better here, so that is the network in the file. All layers need more pictures than these."
+    if "confusion" in r:
+        yield ""
+        yield "| what it is | " + " | ".join(f"taken for {n}" for n in r["names"]) + " |\n|---|" + "---:|" * len(r["names"])
+        for n, row in zip(r["names"], r["confusion"]):
+            yield line(n, *row)
+    yield ""
+    yield "The file `mine.npz` is an artifact of this run and lies in your fork as `weights/mine.npz`. On the board: `python3 pynq/camera.py --network weights/mine.npz`"
+
+
 def main():
     for file in sys.argv[1:]:
         if not Path(file).exists():
             print(f"no report {file}")
             continue
         r = json.loads(Path(file).read_text())
-        print("\n".join((smoke if "steps" in r else known if "planted" in r else observed if "standard" in r else demos)(r)) + "\n")
+        print("\n".join((mine if "classifier" in r else smoke if "steps" in r else known if "planted" in r else observed if "standard" in r else demos)(r)) + "\n")
 
 
 if __name__ == "__main__":

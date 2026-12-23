@@ -6,6 +6,7 @@
 | `fused.c`, `fused.py` | normalisation and activation in one pass over the data, forward and backward; makes training on a processor bearable |
 | `train.py` | sandwich rule, distillation, first floating point, then integers |
 | `export.py` | checkpoint → `weights/<name>.npz`, integers only |
+| `mine.py` | photos of your own things → `mine.npz`: turns an integer network back into floating point and trains on ([chapter 17](../docs/17-your-classes.md#176-all-layers-learn-on)) |
 
 ```bash
 pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu

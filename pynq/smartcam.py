@@ -380,7 +380,8 @@ class SmartCamera:
     """Tasks (datasets) and modes. All networks in `tasks` live in the chip at the same time, as far as they fit.
 
     board: what open_board() returns, or None for the version on the processor alone.
-    nets: other networks than weights/<task>.npz, {task: Network}. A network with a single profile has a single mode, "only".
+    nets: other networks than weights/<task>.npz, {task: Network}, for example one with classes of your own (camnet/teach.py). A network with a single
+    profile has a single mode, "only".
     """
 
     def __init__(self, board, tasks=("mnist", "fashion", "cifar10"), modes=None, nets=None):
@@ -388,7 +389,7 @@ class SmartCamera:
         self.nets = nets or {t: Network.load(t) for t in tasks}
         tasks = tuple(self.nets)
         self.modes = {t: {"only": next(iter(n.own))} if len(n.own) == 1 else dict((modes or MODES)[t]) for t, n in self.nets.items()}
-        self.names = {t: CLASSES.get(t) or (ROOT / "weights" / f"{t}_classes.txt").read_text().splitlines() for t in tasks}
+        self.names = {t: (n.about or {}).get("names") or CLASSES.get(t) or (ROOT / "weights" / f"{t}_classes.txt").read_text().splitlines() for t, n in self.nets.items()}
         self.task = self.mode = None
         self.logic = Accelerator(board, list(self.nets.values()), {t: list(dict.fromkeys(m.values())) for t, m in self.modes.items()}) if board else Processor(self.nets.values())
         self.select(tasks[-1], "balanced" if "balanced" in self.modes[tasks[-1]] else next(iter(self.modes[tasks[-1]])))

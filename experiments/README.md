@@ -12,5 +12,6 @@
 | `live.py` | what the camera can stand: small objects, darkness, a photo somewhere on a wall; with and without the steps that prepare a frame | [15](../docs/15-tests.md#153-what-the-demonstrations-have-found) |
 | `synthetic.py` | computed shapes: how far is every mode from the best that is possible, and how honest is its confidence? | [16](../docs/16-synthetic.md#164-a-dataset-with-a-known-limit) |
 | `disturbed.py` | real pictures with computed noise, blur, shadow, distance ...: what do the modes stand? | [16](../docs/16-synthetic.md#168-real-pictures-computed-disturbances) |
+| `own.py` | own classes: how many photos does a new classifier need, and how honest is its exam? | [17](../docs/17-your-classes.md#175-how-good-is-it) |
 
 Each writes a file in `results/`; `python scripts/tables.py` puts the numbers into the documents, `python figures/scripts/results.py` into the plots.

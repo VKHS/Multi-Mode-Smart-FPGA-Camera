@@ -10,6 +10,8 @@ Nothing is stored here: the first use of a dataset downloads it, checks its SHA-
 | `tinyimagenet` | 100,000 + 10,000 | 64 × 64, colour | 200 classes of ImageNet | [Stanford CS231n](http://cs231n.stanford.edu/tiny-imagenet-200.zip), 237 MB |
 | `shapes` | 60,000 + 10,000 | 32 × 32, grey | ten shapes in noise, **synthetic** | computed in three seconds by [`camnet/synthetic.py`](../camnet/synthetic.py) ([chapter 16](../docs/16-synthetic.md)) |
 
+One more is only for [`experiments/own.py`](../experiments/own.py): `trashnet.zip`, 2,527 photos of six kinds of waste by [Gary Thung and Mindy Yang](https://github.com/garythung/trashnet), MIT ([chapter 17](../docs/17-your-classes.md)).
+
 Every dataset has a tag in [`camnet/nets.py`](../camnet/nets.py): `real` or `synthetic`. Results that come from computed pictures say so in their files and figures.
 
 ```bash

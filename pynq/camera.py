@@ -5,6 +5,7 @@
     python3 pynq/camera.py --source cifar10              # the test pictures of a dataset, one after the other; shapes for the computed ones
     python3 pynq/camera.py --source film.mp4 --task cifar10 --mode auto
     python3 pynq/camera.py --grid 5x3                    # where is the object? the fast network searches 15 squares, the accurate one decides
+    python3 pynq/camera.py --network mine.npz            # your own classes: docs/17-your-classes.md
     python3 pynq/camera.py --source mnist --simulate     # without a board
 
 One thread reads the source and keeps the newest frame only, so the answer always belongs to the present. The main loop classifies it. The web server
@@ -25,6 +26,8 @@ import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
 from smartcam import Levelled, compiled, scale, squares  # noqa: F401 - squares for the notebooks
+
+from camnet.data import daylight
 
 
 # ---------------------------------------------------------------------- sources
@@ -120,14 +123,12 @@ class Every:
 
 # ---------------------------------------------------------------------- one frame
 def brighten(frame):
-    """A dark frame becomes a bright one: its lightest parts rise to 220. The datasets hold hardly any dark pictures. At a quarter of the brightness the
-    accurate network falls from 89 to 23 %, and with this step it stays at 87 % (experiments/live.py). Bright pictures stay as they are."""
-    step = max(1, min(frame.shape[:2]) // 48)
-    top = np.percentile(frame[::step, ::step].max(2), 98)
-    if top >= 160:
+    """A dark frame becomes a bright one: camnet.data.daylight says by how much. Bright pictures stay as they are."""
+    gain = daylight(frame)
+    if gain == 256:
         return frame
     dark = frame.view(Levelled)
-    dark.gain = int(256 * min(20.0, 220 / max(1.0, top)))
+    dark.gain = gain
     return dark
 
 
@@ -374,6 +375,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--source", default="0", help="number of the webcam, a film, demo:digits (belt, search, dusk, slides), or a dataset")
     ap.add_argument("--task", choices=["mnist", "fashion", "cifar10", "tinyimagenet", "shapes"])
+    ap.add_argument("--network", help="a file with classes of its own, from the page of the project, camnet/teach.py or train/mine.py")
     ap.add_argument("--mode", default="auto", choices=["eco", "fast", "balanced", "accurate", "auto"])
     ap.add_argument("--limit", type=float, default=0.8, help="confidence below which the mode auto asks the accurate network")
     ap.add_argument("--grid", help="columns x rows, such as 5x3")
@@ -386,18 +388,19 @@ def main():
     a = ap.parse_args()
     if a.simulate:
         os.environ["SMARTCAM_SIMULATE"] = os.environ.get("SMARTCAM_SIMULATE") or "1"
-    from camnet.integers import WEIGHTS
+    from camnet.integers import WEIGHTS, Network
     from smartcam import SmartCamera, open_board
 
     try:
         grid = as_grid(a.grid) if a.grid else None
+        own = Network.load(a.network) if a.network else None
         source, known = open_source(a.source, a.rate)
-    except (ValueError, RuntimeError) as e:
+    except (ValueError, RuntimeError, OSError) as e:
         ap.error(str(e))
-    task = a.task or known or "cifar10"
+    task = own.task if own else a.task or known or "cifar10"
     grid = grid or getattr(getattr(source, "scene", None), "grid", None)
     tasks = [task] if task in ("tinyimagenet", "shapes") else [t for t in ("mnist", "fashion", "cifar10") if (WEIGHTS / f"{t}.npz").exists()]
-    cam = SmartCamera(None if a.processor else open_board(), tasks=tasks)
+    cam = SmartCamera(None if a.processor else open_board(), tasks=tasks, nets={task: own} if own else None)
     loop, show = Loop(cam, source, task, a.mode, a.limit, grid), None
     if a.port:
         serve(loop, a.port, a.host)
