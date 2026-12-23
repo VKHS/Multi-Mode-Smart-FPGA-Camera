@@ -34,7 +34,7 @@ def noisy(f, rng, sigma=5):
 # ---------------------------------------------------------------------- size and place
 def grounds(task, n=4):
     """Sheets of paper or pieces of the belt with nothing on them."""
-    right, scenes.pool = scenes.pool, lambda t, k, seed: (np.zeros((k, 32, 32, 1), np.uint8), np.zeros(k, int))
+    right, scenes.pool = scenes.pool, lambda t, k, *more: (np.zeros((k, 32, 32, 1), np.uint8), np.zeros(k, int))
     try:
         out = []
         for seed in range(n):
@@ -77,7 +77,7 @@ def anywhere(cam, n=200):
             rng, hits = np.random.default_rng(size), {}
             for i in rng.permutation(len(d.x_test))[:n]:
                 f = put(task, places[i % len(places)], d.x_test[i], size, rng)
-                for step, x in (("whole frame", whole(f, task)), ("cut out", camera.cut_out(f, task))):
+                for step, x in (("whole frame", whole(f, task)), ("cut out", camera.like_the_dataset(f, task))):
                     for mode in MODES:
                         hits.setdefault((step, mode), []).append(cam.select(task, mode)(x).index == d.y_test[i])
             for (step, mode), h in hits.items():
@@ -97,7 +97,7 @@ def dark(n=500):
                 f = Image.new("RGB", (W, H), (26, 24, 22))
                 f.paste(Image.fromarray(d.x_test[i]).resize((H, H), bicubic), ((W - H) // 2, 0))
                 f = noisy(np.asarray(f, np.float32) * light, rng, 4)
-                for step, x in (("as it is", scale(f, 192, 3)), ("levelled", camera.like_the_dataset(f, task))):
+                for step, x in (("as it is", f), ("levelled", camera.like_the_dataset(f, task))):
                     for mode in MODES:
                         hits.setdefault((step, mode), []).append(cam.select(task, mode)(x).index == d.y_test[i])
             for (step, mode), h in hits.items():

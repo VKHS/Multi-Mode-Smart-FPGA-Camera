@@ -24,7 +24,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[1])]
-from smartcam import scale, squares  # noqa: F401 - squares for the notebooks
+from smartcam import Levelled, compiled, scale, squares  # noqa: F401 - squares for the notebooks
 
 
 # ---------------------------------------------------------------------- sources
@@ -120,72 +120,23 @@ class Every:
 
 # ---------------------------------------------------------------------- one frame
 def brighten(frame):
-    """A dark picture becomes a bright one: its lightest parts rise to 220. The datasets hold hardly any dark pictures. At a quarter of the brightness the
-    accurate network falls from 89 to 36 %, and with this step it stays at 87 % (docs/15-tests.md). Bright pictures stay as they are."""
+    """A dark frame becomes a bright one: its lightest parts rise to 220. The datasets hold hardly any dark pictures. At a quarter of the brightness the
+    accurate network falls from 89 to 23 %, and with this step it stays at 87 % (experiments/live.py). Bright pictures stay as they are."""
     step = max(1, min(frame.shape[:2]) // 48)
     top = np.percentile(frame[::step, ::step].max(2), 98)
     if top >= 160:
         return frame
-    return np.minimum(np.arange(256) * min(20.0, 220 / max(1.0, top)) + 0.5, 255).astype(np.uint8)[frame]
-
-
-N, BLOCK = 192, 24                                                         # the picture in which an object is looked for; 192 is a multiple of all input sizes
-BETWEEN = np.array([np.interp((np.arange(N) + 0.5) / BLOCK - 0.5, np.arange(N // BLOCK), e) for e in np.eye(N // BLOCK)], np.float32).T   # from blocks to pixels
-
-
-def nearest_run(line, gap):
-    """First and last position of the stretch of True that is closest to the middle; gaps up to `gap` belong to it. None if there is no True at all."""
-    at, middle = np.flatnonzero(line), len(line) / 2
-    if not len(at):
-        return None
-    runs = [(int(r[0]), int(r[-1])) for r in np.split(at, np.flatnonzero(np.diff(at) > gap) + 1)]
-    return min(runs, key=lambda r: (max(r[0] - middle, middle - r[1], 0), r[0] - r[1]))
-
-
-def cut_out(frame, task):
-    """A digit on paper or a garment on a dark ground -> a picture as the datasets have it, wherever the object lies in the middle square and however large it
-    is. The makers of the datasets have done the same: digits fill 20 of 28 pixels around their centre of mass, clothes 28 of 28. Without this step a digit
-    of a fifth of the frame's height is read right in 27 %, with it in 95 % (docs/15-tests.md)."""
-    digit, x = task == "mnist", scale(frame, N, 1)[..., 0].astype(np.float32)
-    edge = np.concatenate([x[0], x[-1], x[:, 0], x[:, -1]])
-    if np.median(edge) > 127:                                              # paper: dark on bright
-        x, edge = 255 - x, 255 - edge
-    if digit:                                                              # shadows on the paper: the ground is what most pixels of a block and of its neighbours have
-        n = N // BLOCK
-        g = np.partition(x.reshape(n, BLOCK, n, BLOCK).transpose(0, 2, 1, 3).reshape(n, n, -1), BLOCK * BLOCK // 3, 2)[..., BLOCK * BLOCK // 3]
-        g = np.pad(g, 1, mode="edge")
-        g = np.min([g[a:a + n, b:b + n] for a in range(3) for b in range(3)], 0)
-        x = x - BETWEEN @ g @ BETWEEN.T - 8
-    else:
-        x = x - np.median(edge) - 10
-    x = np.clip(x / max(20.0, np.partition(x.ravel(), -50)[-50]), 0, 1)
-    ink = x > (0.35 if digit else 0.1)
-    if digit:                                                              # what is left of the shadows would be ink for the network
-        x = np.clip((x - 0.25) / 0.55, 0, 1)
-    rows, columns = None, nearest_run(ink.sum(0) >= 2, N // 16)
-    if columns:
-        rows = nearest_run(ink[:, columns[0]:columns[1] + 1].sum(1) >= 2, N // 8)
-    if rows:
-        columns = nearest_run(ink[rows[0]:rows[1] + 1].sum(0) >= 2, N // 16) or columns
-    if not rows or max(rows[1] - rows[0], columns[1] - columns[0]) < N // 12:    # nothing there
-        return (255 * x).astype(np.uint8)
-    piece = x[rows[0]:rows[1] + 1, columns[0]:columns[1] + 1]
-    h, w = piece.shape
-    side, y, z = round(max(h, w) * 32 / (20.5 if digit else 28)), (h - 1) / 2, (w - 1) / 2
-    if digit:
-        y, z = (piece.sum(1) @ np.arange(h)) / piece.sum(), (piece.sum(0) @ np.arange(w)) / piece.sum()
-    out = np.zeros((side, side), np.uint8)
-    top, left = min(max(0, round((side - 1) / 2 - y)), side - h), min(max(0, round((side - 1) / 2 - z)), side - w)
-    out[top:top + h, left:left + w] = 255 * piece
-    return out
+    dark = frame.view(Levelled)
+    dark.gain = int(256 * min(20.0, 220 / max(1.0, top)))
+    return dark
 
 
 def like_the_dataset(frame, task):
-    """What the networks know from their datasets: digits and clothes cut out, bright on black; photos in daylight. Small pictures come from a dataset and
-    stay as they are."""
+    """What the networks know from their datasets: digits and clothes cut out, bright on black, photos in daylight. Without the cutting out a digit of a fifth
+    of the frame's height is read right in 10 to 21 %, with it in 98 to 100 % (experiments/live.py). Small pictures come from a dataset and stay as they are."""
     if min(frame.shape[:2]) <= 64:
         return frame
-    return cut_out(frame, task) if task in ("mnist", "fashion") else brighten(scale(frame, N, 3))
+    return compiled("cut_out", frame, task == "mnist") if task in ("mnist", "fashion") else brighten(frame)
 
 
 def as_grid(text):
@@ -254,7 +205,7 @@ class Loop:
         with self.ready:
             x, s = self.looked_at, self.state
         x = x[..., None] if x.ndim == 2 else x
-        return scale(x, s["input"], self.cam.nets[s["task"]].colours)
+        return scale(x, s["input"], self.cam.nets[s["task"]].colours, getattr(x, "gain", 256))
 
     def run(self, frames=0, show=None):
         """Until the source ends, `frames` frames are done or Ctrl-C comes. show: called after every frame. Returns why it is over."""

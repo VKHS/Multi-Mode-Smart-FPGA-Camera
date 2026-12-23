@@ -1,6 +1,9 @@
 """The integers: folding of scales, widths, resizing, the packing trick, the processor engine."""
+import shutil
+
 import numpy as np
 import pytest
+from camnet import engine
 from camnet.data import resize
 from camnet.engine import COMPILER, NEON, PLAIN, Engine
 from camnet.integers import MUL_BITS, SHIFT_MAX, SHIFT_MIN, WEIGHTS, Network, fold, requantise, run
@@ -84,5 +87,38 @@ def test_frame_to_picture():
             for size in (16, 24, 32, 64):
                 for colours in (1, 3):
                     assert (engine.prepare(v, size, colours) == data.prepare(v, size, colours)).all(), (h, w, c, size, colours)
+            assert (engine.prepare(v // 9, 24, c, 1999) == data.prepare(v // 9, 24, c, 1999)).all(), (h, w, c, "with a gain")
     white = np.full((720, 1280, 3), 255, np.uint8)
     assert (engine.prepare(white, 32, 1) == 255).all() and (engine.prepare(white, 32, 3) == 255).all()
+
+
+def test_objects_are_cut_out_alike():
+    """The C++ version of the cutting-out against its description in NumPy: noise, empty frames, objects at the edge, bright and dark ground, both orders of colours."""
+    from camnet import data, engine
+
+    rng = np.random.default_rng(6)
+    for h, w, c in ((480, 640, 3), (480, 640, 1), (161, 170, 3), (720, 1280, 3), (319, 400, 3), (100, 90, 3), (1080, 1920, 1), (66, 65, 1)):
+        ramp = np.broadcast_to(np.linspace(140, 250, w)[None, :, None], (h, w, c)).astype(np.uint8)
+        thing, corner = ramp.copy(), ramp.copy()
+        thing[h // 3:h // 2, w // 2 - w // 10:w // 2 + w // 20] = 20
+        corner[: h // 4, (w - min(h, w)) // 2:(w - min(h, w)) // 2 + h // 5] = 30
+        for f in (rng.integers(0, 256, (h, w, c), np.uint8), np.full((h, w, c), 200, np.uint8), np.zeros((h, w, c), np.uint8), thing, 255 - thing, corner, 255 - corner):
+            for v in (f, f[:, :, ::-1], f[::-1, ::-1]):
+                for digit in (True, False):
+                    want, got = data.cut_out(v, digit), engine.cut_out(v, digit)
+                    assert want.shape == got.shape and (want == got).all(), (h, w, c, digit)
+
+
+def test_a_library_from_another_system_is_compiled_again(monkeypatch):
+    """After a new image for the board, or in a copy of the repository from another PC, build/ps/ may hold a library that does not load here."""
+    folder = engine.ROOT / "build" / "ps" / "from_elsewhere"
+    monkeypatch.setattr(engine, "processor", lambda: folder.name)
+    monkeypatch.setattr(engine, "_library", None)
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        (folder / "libcamps.so").write_bytes(b"\x7fELF of a newer system")
+        frame = np.random.default_rng(0).integers(0, 256, (48, 64, 3), dtype=np.uint8)
+        assert engine.prepare(frame, 16, 3).shape == (16, 16, 3)
+        assert (folder / "libcamps.so").stat().st_size > 10000
+    finally:
+        shutil.rmtree(folder)

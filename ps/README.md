@@ -5,6 +5,7 @@
 | `engine.h`, `engine.cpp` | the engine: layers row by row, two threads, three versions of the inner loops |
 | `plain.inc` | the loops as in a textbook; compiled twice, once without and once with the compiler's vectorisation |
 | `kernels.h` | the inner loops in NEON intrinsics |
+| `frame.h` | from a frame of the camera to the picture of a network: cutting out a digit or a garment, levelling, scaling |
 | `capi.cpp` | the interface for Python (`camnet/engine.py` compiles and loads it) |
 | `main.cpp` | a program without Python, for QEMU and for `perf` |
 | `profile/a9model.py` | the model of the Cortex-A9 pipeline |

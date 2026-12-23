@@ -139,7 +139,7 @@ class Smoke:
             if not hasattr(pynq, "Overlay"):
                 raise Wrong("this Python has no pynq package", "on the board: source /etc/profile.d/pynq_venv.sh. On a PC: python3 pynq/smoke.py --simulate")
             info["pynq"] = pynq.__version__
-        if self.how == "simulated" and not shutil.which("verilator"):
+        if self.how == "simulated" and not shutil.which("verilator") and not (ROOT / "build" / "rtl" / "overlay_multi" / "tb_overlay").exists():
             raise Wrong("Verilator is not installed", "sudo apt-get install verilator, version 5; or python3 pynq/smoke.py --processor")
         t = temperature()
         info.update({"temperature": round(t, 1)} if t else {})

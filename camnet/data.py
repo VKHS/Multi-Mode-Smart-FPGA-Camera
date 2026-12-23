@@ -19,6 +19,7 @@ from __future__ import annotations
 import gzip
 import hashlib
 import io
+import math
 import pickle
 import shutil
 import struct
@@ -210,30 +211,112 @@ def load(name, split="both"):
     return Dataset(name, *x["train"], *x["test"], classes)
 
 
-def resize(x, size):
-    """Area average of square pictures [n, s, s, c] of bytes, in integers: the same result on every machine.
+def area_sums(x, size):
+    """Square pictures [n, s, s, c] of bytes -> weighted sums [n, size, size, c], s * s times the area average.
 
     Output pixel j covers the interval [j s, (j + 1) s) on a line where every input pixel is `size` long, so all weights are whole numbers.
     """
     s = x.shape[1]
-    if s == size:
-        return x
     j, i = np.arange(size)[:, None], np.arange(s)[None]
     w = np.clip(np.minimum((i + 1) * size, (j + 1) * s) - np.maximum(i * size, j * s), 0, None).astype(np.int32)      # rows sum to s
     t = np.tensordot(x.astype(np.int32), w, ([1], [1]))                        # [n, s, c, size]
-    t = np.tensordot(t, w, ([1], [1]))                                         # [n, c, size, size]
-    return ((t + s * s // 2) // (s * s)).astype(np.uint8).transpose(0, 2, 3, 1)
+    return np.tensordot(t, w, ([1], [1])).transpose(0, 2, 3, 1)               # [n, size, size, c]
 
 
-def prepare(frame, size, colours):
-    """A frame of the camera -> what the network reads: the middle square, grey or in colour, as an area average. ps/frame.h does the same faster."""
-    h, w, c = frame.shape
-    s = min(h, w)
-    x = frame[(h - s) // 2:(h - s) // 2 + s, (w - s) // 2:(w - s) // 2 + s]
-    if c > colours:
-        x = ((x.astype(np.uint16) * np.array([77, 150, 29], np.uint16)).sum(2, dtype=np.uint16) >> 8).astype(np.uint8)[..., None]
-    x = resize(x[None], size)[0]
+def resize(x, size):
+    """Area average of square pictures [n, s, s, c] of bytes, in integers: the same result on every machine."""
+    s = x.shape[1]
+    return x if s == size else ((area_sums(x, size) + s * s // 2) // (s * s)).astype(np.uint8)
+
+
+def middle(frame, s):
+    h, w = frame.shape[:2]
+    return frame[(h - s) // 2:(h - s) // 2 + s, (w - s) // 2:(w - s) // 2 + s]
+
+
+def grey(x):
+    """[..., 1 or 3] -> [..., 1]"""
+    return x if x.shape[-1] == 1 else ((x.astype(np.uint16) * np.array([77, 150, 29], np.uint16)).sum(-1, dtype=np.uint16) >> 8).astype(np.uint8)[..., None]
+
+
+def prepare(frame, size, colours, gain=256):
+    """A frame of the camera [h, w, 1 or 3] -> what the network reads: the middle square, grey or in colour, as an area average. ps/frame.h does the same faster.
+    gain: brightness in 1/256, for dark frames; it acts on the exact sums, so there is only one rounding."""
+    s, c = min(frame.shape[:2]), frame.shape[2]
+    x = middle(frame, s)
+    x = (grey(x) if c > colours else x)[None]
+    x = resize(x, size)[0] if gain == 256 else np.minimum(255, (area_sums(x, size)[0].astype(np.int64) * gain + 128 * s * s) // (256 * s * s)).astype(np.uint8)
     return np.repeat(x, 3, 2) if c < colours else x
+
+
+# ---------------------------------------------------------------------- an object, cut out
+def nearest_run(line, gap):
+    """First and last position of the stretch of True that is closest to the middle; gaps up to `gap` belong to it. None if there is no True at all."""
+    at, half = np.flatnonzero(line), len(line) / 2
+    if not len(at):
+        return None
+    runs = [(int(r[0]), int(r[-1])) for r in np.split(at, np.flatnonzero(np.diff(at) > gap) + 1)]
+    return min(runs, key=lambda r: (max(r[0] - half, half - r[1], 0), r[0] - r[1]))
+
+
+def cut_out(frame, digit, trace=None):
+    """A digit on paper (digit=True) or a garment on a dark ground -> a square grey picture [side, side] as the datasets have it, wherever the object lies in the
+    middle square of the frame and however large it is. The makers of the datasets have done the same: digits fill 20 of 28 pixels around their centre of
+    mass, clothes 28 of 28. ps/frame.h does it faster, with the same whole numbers.
+
+    1. The square in grey, reduced by a whole factor to 160 pixels or a little more. If its edge is bright, it is paper and becomes its negative.
+    2. The ground goes away. On paper it is uneven because of shadows: for each of 8 x 8 blocks the brightness that a third of its pixels stay below, the
+       smallest one among the neighbours, and straight lines between the blocks. For clothes it is the middle brightness of the edge.
+    3. What is left is stretched so that the brightest pixels reach the top; for digits the lowest quarter, the rest of the shadows, becomes black.
+    4. The object is the stretch of columns with ink that is closest to the middle, then the same for the rows.
+
+    trace: a list for the pictures in between, for figures/scripts/tests.py.
+    """
+    s = min(frame.shape[:2])
+    f = max(1, s // 160)
+    n = s // f
+    x = (grey(middle(frame, n * f)).reshape(n, f, n, f).sum((1, 3), dtype=np.int32) + f * f // 2) // (f * f)
+    edge = np.partition(np.concatenate([x[0], x[-1], x[:, 0], x[:, -1]]), 2 * n)[2 * n]
+    if edge > 127:
+        x, edge = 255 - x, 255 - edge
+    if digit:
+        b = n // 8
+        g = np.partition(x[:8 * b, :8 * b].reshape(8, b, 8, b).transpose(0, 2, 1, 3).reshape(8, 8, -1), b * b // 3, 2)[..., b * b // 3]
+        g = np.pad(g, 1, mode="edge")
+        g = np.min([g[i:i + 8, j:j + 8] for i in range(3) for j in range(3)], 0)
+        t = np.clip(2 * np.arange(n) + 1 - b, 0, 14 * b)
+        k = np.minimum(t // (2 * b), 6)
+        w = (t - 2 * b * k) * 256 // (2 * b)
+        across = g[:, k] * (256 - w) + g[:, k + 1] * w
+        y = x - (across[k] * (256 - w)[:, None] + across[k + 1] * w[:, None] >> 16) - 8
+    else:
+        y = x - edge - 10
+    last = n * n - max(1, n * n // 737)
+    z = np.clip(y * 256 // max(20, int(np.partition(y.ravel(), last)[last])), 0, 256)
+    ink = z > (90 if digit else 26)
+    if digit:
+        z = np.clip((z - 64) * 256 // 141, 0, 256)
+    z8 = (z * 255 >> 8).astype(np.uint8)
+    if trace is not None:
+        trace += [x, x - y, z8]
+    rows, columns = None, nearest_run(ink.sum(0) >= 2, n // 16)
+    if columns:
+        rows = nearest_run(ink[:, columns[0]:columns[1] + 1].sum(1) >= 2, n // 8)
+    if rows:
+        columns = nearest_run(ink[rows[0]:rows[1] + 1].sum(0) >= 2, n // 16) or columns
+    if not rows or max(rows[1] - rows[0], columns[1] - columns[0]) < n // 12:                    # nothing there
+        return z8
+    part = slice(rows[0], rows[1] + 1), slice(columns[0], columns[1] + 1)
+    h, w = z[part].shape
+    side, my, mx, all_ = math.floor(max(h, w) * 32 / (20.5 if digit else 28.0) + 0.5), (h - 1) / 2, (w - 1) / 2, int(z[part].sum())
+    if digit and all_:
+        my, mx = int(z[part].sum(1) @ np.arange(h)) / all_, int(z[part].sum(0) @ np.arange(w)) / all_
+    top, left = (min(max(0, math.floor((side - 1) / 2 - m + 0.5)), side - q) for m, q in ((my, h), (mx, w)))
+    if trace is not None:
+        trace += [(columns, rows)]
+    out = np.zeros((side, side), np.uint8)
+    out[top:top + h, left:left + w] = z8[part]
+    return out
 
 
 if __name__ == "__main__":

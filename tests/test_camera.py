@@ -178,8 +178,8 @@ def test_a_dark_frame_is_levelled_and_a_bright_one_is_not(cam, known):
     for k, f in enumerate(big):
         assert cam(camera.like_the_dataset(f, "cifar10")).index == k
         assert cam(camera.like_the_dataset((f * 0.2).astype(np.uint8), "cifar10")).index == k
-    bright = big[0]
-    assert camera.brighten(bright) is bright
+    bright, dark = big[0], camera.brighten((big[0] * 0.2).astype(np.uint8))
+    assert camera.brighten(bright) is bright and dark.gain > 256 and dark[3:9, 5:].gain == dark.gain
 
 
 def test_find(cam, known):

@@ -17,7 +17,7 @@ static int prepare(char **a, int repeat) {
     FILE *f = std::fopen(a[0], "rb");
     if (!f || std::fread(frame.data(), 1, frame.size(), f) != frame.size()) { std::puts("cannot read the frame"); return 2; }
     std::fclose(f);
-    for (int r = 0; r < repeat; r++) cam::prepare_frame(frame.data(), h, w, c, long(w) * c, c, 1, size, colours, out.data());
+    for (int r = 0; r < repeat; r++) cam::prepare_frame({frame.data(), h, w, c, long(w) * c, c, 1}, size, colours, out.data());
     f = std::fopen(a[6], "wb");
     std::fwrite(out.data(), 1, out.size(), f);
     std::fclose(f);

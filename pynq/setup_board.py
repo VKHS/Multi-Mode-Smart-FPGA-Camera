@@ -15,7 +15,7 @@ def main():
     from camnet import data
     from camnet.engine import library
 
-    steps = [("processor engine, C++", library)]
+    steps = [("processor engine, C++", lambda: Path(library()._name))]
     for name in ["mnist", "fashion", *sys.argv[1:]]:
         steps.append((f"test pictures of {data.TITLES[name]}", lambda name=name: data.fetch(name, test_only=True)))
     for text, work in steps:
@@ -23,6 +23,7 @@ def main():
         print(f"{text} ...", flush=True)
         path = work()
         print(f"    {path.relative_to(ROOT)}, {path.stat().st_size / 1e6:.1f} MB, {time.time() - t:.0f} s")
+    print("Does everything work? python3 pynq/smoke.py")
 
 
 if __name__ == "__main__":

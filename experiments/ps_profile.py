@@ -64,11 +64,17 @@ def instructions(path):
     return sum(int(f[2]) * int(f[3]) for f in map(str.split, open(path)) if f[0] == "T")
 
 
-def python_version(*args):
+def arm_python(*args):
+    """Options for QEMU, command."""
     root = Path(os.environ["ARM_ROOT"])
     lib = root / "usr/lib/arm-linux-gnueabihf"
     extra = ["-L", str(root), "-E", f"LD_LIBRARY_PATH={lib}:{lib}/blas:{lib}/lapack", "-E", f"PYTHONHOME={root}/usr", "-E", "PYTHONPATH=", "-E", "OPENBLAS_NUM_THREADS=1"]
-    return instructions(emulate([root / "usr/bin/python3.12", ROOT / "ps/profile/python_versions.py", *args], 0, extra))
+    return extra, [root / "usr/bin/python3.12", ROOT / "ps/profile/python_versions.py", *args]
+
+
+def python_version(*args):
+    extra, command = arm_python(*args)
+    return instructions(emulate(command, 0, extra))
 
 
 def frame(size, colours, h=480, w=640):
@@ -96,6 +102,23 @@ def prepare():
     return out
 
 
+def live():
+    """The steps of pynq/camera.py in front of that: a digit or a garment is cut out, a photo is levelled (a dark one costs more), and the whole frame for the search."""
+    extra, command = arm_python("processor")
+    name = subprocess.run([QEMU, "-cpu", "cortex-a9", *extra, *map(str, command)], check=True, capture_output=True, text=True).stdout.strip()
+    lib = B / name / "libcamps.so"                                         # the C++ part of these steps, where the ARM system looks for it
+    lib.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["arm-linux-gnueabihf-g++", "-O3", "-mcpu=cortex-a9", "-mfpu=neon", "-mfloat-abi=hard", "-std=c++17", "-Wno-psabi", "-shared", "-fPIC", "-pthread",
+                    str(ROOT / "ps" / "engine.cpp"), str(ROOT / "ps" / "capi.cpp"), "-o", str(lib)], check=True)
+    out = {}
+    python_version("live", "digit", "1")                                 # leaves the compiled modules behind
+    for kind in ("digit", "garment", "photo", "dark", "wall"):
+        a, b = (python_version("live", kind, str(n)) for n in (1, 5))
+        out[f"live {kind}"] = dict(instructions=(b - a) // 4, ms=[1e3 * (b - a) / 4 / CLK / ipc for ipc in (1.0, 0.5)])
+        print("live", kind, out[f"live {kind}"], flush=True)
+    return out
+
+
 def inner_loop(code, names):
     """The instructions of the innermost pointwise loop, for the schedule in figures/scripts/diagrams_ps.py."""
     pcs = [a for a in sorted(code) if "kernel_pointwise" in names.get(a, "")]
@@ -109,6 +132,12 @@ def rounded(o):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:2] == ["live"]:                                          # only the steps of the live camera
+        path = ROOT / "results" / "ps_profile.json"
+        res = json.loads(path.read_text())
+        res["python"].update(rounded(live()))
+        path.write_text(json.dumps(res, indent=1) + "\n")
+        sys.exit()
     if sys.argv[1:2] == ["prepare"]:                                       # only this part, into the existing file
         path = ROOT / "results" / "ps_profile.json"
         res = json.loads(path.read_text())
@@ -146,4 +175,5 @@ if __name__ == "__main__":
             print("numpy", name, res["python"][f"numpy {name}"], flush=True)
         print("loops", res["python"]["loops"])
         res["python"].update(prepare())
+        res["python"].update(live())
     (ROOT / "results" / "ps_profile.json").write_text(json.dumps(rounded(res), indent=1) + "\n")

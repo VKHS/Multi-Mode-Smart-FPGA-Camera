@@ -758,57 +758,92 @@
     176.15,
     352.3
    ]
+  },
+  "live digit": {
+   "instructions": 2177943,
+   "ms": [
+    3.35068,
+    6.70136
+   ]
+  },
+  "live garment": {
+   "instructions": 2102403,
+   "ms": [
+    3.23447,
+    6.46893
+   ]
+  },
+  "live photo": {
+   "instructions": 1699384,
+   "ms": [
+    2.61444,
+    5.22888
+   ]
+  },
+  "live dark": {
+   "instructions": 1583176,
+   "ms": [
+    2.43566,
+    4.87131
+   ]
+  },
+  "live wall": {
+   "instructions": 1496623,
+   "ms": [
+    2.3025,
+    4.60499
+   ]
   }
  },
  "frame": {
   "32 3": {
-   "pipeline": 1785190.0,
-   "stall_low": 490789.0,
-   "stall_high": 1978970.0,
-   "instructions": 2071909,
+   "pipeline": 1784510.0,
+   "stall_low": 490919.0,
+   "stall_high": 1979520.0,
+   "instructions": 2074481,
    "ms": [
-    3.50151,
-    5.79102
+    3.50066,
+    5.79083
    ]
   },
   "64 3": {
-   "pipeline": 2786250.0,
-   "stall_low": 496509.0,
-   "stall_high": 2001870.0,
-   "instructions": 3863589,
+   "pipeline": 2791040.0,
+   "stall_low": 496508.0,
+   "stall_high": 2001860.0,
+   "instructions": 3884145,
    "ms": [
-    5.05039,
-    7.36633
+    5.05777,
+    7.37369
    ]
   },
   "32 1": {
-   "pipeline": 943068.0,
-   "stall_low": 487864.0,
-   "stall_high": 1967030.0,
-   "instructions": 1087137,
+   "pipeline": 1031590.0,
+   "stall_low": 487866.0,
+   "stall_high": 1967050.0,
+   "instructions": 1113933,
    "ms": [
-    2.20143,
-    4.47707
+    2.33763,
+    4.6133
    ]
   },
   "16 1": {
-   "pipeline": 825532.0,
-   "stall_low": 487822.0,
-   "stall_high": 1967000.0,
-   "instructions": 866513,
+   "pipeline": 913660.0,
+   "stall_low": 488023.0,
+   "stall_high": 1967880.0,
+   "instructions": 891885,
    "ms": [
-    2.02054,
-    4.2962
+    2.15644,
+    4.43314
    ]
   },
   "square 240, 32 3": {
-   "pipeline": 703073.0,
-   "stall_low": 42663.7,
-   "stall_high": 183360.0,
-   "instructions": 978298,
+   "pipeline": 703566.0,
+   "stall_low": 42671.4,
+   "stall_high": 183393.0,
+   "instructions": 982438,
    "ms": [
-    1.14729,
-    1.36374
+    1.14806,
+    1.36455
    ]
   }
  }

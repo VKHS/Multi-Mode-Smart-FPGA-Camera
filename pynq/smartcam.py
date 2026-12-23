@@ -347,14 +347,25 @@ def as_picture(x):
     return x
 
 
-def scale(frame, size, colours):
-    """The middle square of a frame [h, w, 1 or 3] -> [size, size, colours]. In C++ (ps/frame.h), because a frame of the webcam has a million bytes."""
-    step = -(-min(frame.shape[:2]) // 4096)                                # its sums have 32 bits, enough for 4,096 x 4,096 pixels
-    frame = frame[::step, ::step]
+def compiled(name, *arguments):
+    """A function of ps/frame.h, because a frame of the webcam has a million bytes. Without a compiler the same numbers come from NumPy, much slower."""
     try:
-        return engine.prepare(frame, size, colours)
-    except (OSError, subprocess.CalledProcessError):                        # no compiler: the same numbers from NumPy, a hundred times slower
-        return data.prepare(frame, size, colours)
+        return getattr(engine, name)(*arguments)
+    except (OSError, subprocess.CalledProcessError):
+        return getattr(data, name)(*arguments)
+
+
+def scale(frame, size, colours, gain=256):
+    """The middle square of a frame [h, w, 1 or 3] -> [size, size, colours]. gain: brightness in 1/256."""
+    step = -(-min(frame.shape[:2]) // 4096)                                # its sums have 32 bits, enough for 4,096 x 4,096 pixels
+    return compiled("prepare", frame[::step, ::step], size, colours, gain)
+
+
+class Levelled(np.ndarray):
+    """A dark frame with the gain that makes it bright. It is applied while the frame is scaled, so not one pixel of the large frame has to be touched for it."""
+
+    def __array_finalize__(self, whole):
+        self.gain = getattr(whole, "gain", 256)
 
 
 def squares(frame, columns, rows):
@@ -396,10 +407,9 @@ class SmartCamera:
         return self
 
     def prepare(self, picture):
-        """Middle square, area average down to the input size of the mode, grey or colour as the task wants it."""
-        x = as_picture(picture)
-        colours = self.nets[self.task].colours
-        return x if x.shape == (self.size, self.size, colours) else scale(x, self.size, colours)
+        """Middle square, area average down to the input size of the mode, grey or colour as the task wants it, brighter if the frame is a `Levelled` one."""
+        x, gain, colours = as_picture(picture), getattr(picture, "gain", 256), self.nets[self.task].colours
+        return x if x.shape == (self.size, self.size, colours) and gain == 256 else scale(x, self.size, colours, gain)
 
     def __call__(self, picture):
         t = [time.perf_counter()]
@@ -434,8 +444,8 @@ class SmartCamera:
 
         This presumes that the object is smaller than about half of the frame. One that fills the frame needs no search.
         """
-        frame, chosen, t = as_picture(frame), self.mode, [time.perf_counter()]
-        h, w = frame.shape[:2]
+        chosen, t = self.mode, [time.perf_counter()]
+        h, w = as_picture(frame).shape[:2]
         places, place, clocks, spent = squares(frame, *grid), None, 0, 0.0
         try:
             for mode in dict.fromkeys((modes[0], modes[-1])):

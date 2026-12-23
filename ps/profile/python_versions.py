@@ -3,6 +3,7 @@
     python3 ps/profile/python_versions.py loops N          # N pointwise results of 32 inputs and N depthwise results, in nested loops
     python3 ps/profile/python_versions.py numpy model.npz profile N
     python3 ps/profile/python_versions.py prepare SIZE COLOURS N              # N frames of 640 x 480 pixels -> squares of SIZE, as the camera does it
+    python3 ps/profile/python_versions.py live digit N                        # what pynq/camera.py does to a frame before that: digit, garment, photo, dark, wall
 """
 import sys
 from pathlib import Path
@@ -25,6 +26,11 @@ def loops(n):
 
 
 def main():
+    if sys.argv[1] == "processor":                                          # the folder of the compiled library, see camnet/engine.py
+        from camnet.engine import processor
+
+        print(processor())
+        return
     if sys.argv[1] == "loops":
         loops(int(sys.argv[2]))
         return
@@ -41,6 +47,18 @@ def main():
         cam = SimpleNamespace(nets={"x": SimpleNamespace(colours=colours)}, task="x", size=size)
         for _ in range(n):
             SmartCamera.prepare(cam, frame)
+        return
+
+    if sys.argv[1] == "live":
+        for folder in ("pynq", "demo"):
+            sys.path.insert(0, str(Path(__file__).resolve().parents[2] / folder))
+        import camera
+        from scenes import scene
+
+        film, k, task = dict(digit=("digits", 2, "mnist"), garment=("belt", 6, "fashion"), photo=("dusk", 0, "cifar10"), dark=("dusk", 9, "cifar10"), wall=("dusk", 9, "cifar10"))[sys.argv[2]]
+        frame = scene(film, 4).picture(k)
+        for _ in range(int(sys.argv[3])):
+            camera.brighten(frame) if sys.argv[2] == "wall" else camera.like_the_dataset(frame, task)
         return
 
     from camnet.integers import Network, run
