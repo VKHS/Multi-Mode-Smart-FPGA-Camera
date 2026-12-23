@@ -68,6 +68,10 @@ jobs:
           pip install --no-build-isolation pynq==${{ matrix.pynq }} "pycparser<3" pillow
       - name: PYNQ's own Python code on the simulated chip, all four overlays
         run: python pynq/smoke.py --simulate pynq --all
+      - name: The driver's class for the real board, tested through PYNQ
+        run: |
+          pip install pytest
+          python -m pytest -q tests/test_pynq.py tests/test_driver.py
       - name: The report on the page of this run
         if: always()
         run: python scripts/summary.py build/smoke.json >> "$GITHUB_STEP_SUMMARY"
