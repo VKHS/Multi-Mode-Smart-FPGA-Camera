@@ -1,0 +1,33 @@
+# A tag like v1.0.0 makes a release: everything that a board needs in one file, unpacked and tried before it is published. The text comes from CHANGELOG.md.
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: pack, unpack, try, publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"                     # as on a board with PYNQ 3
+      - run: pip install -r requirements.txt
+      - name: Pack
+        run: python scripts/pack.py "$GITHUB_REF_NAME"
+      - name: Does it work in an empty folder?
+        run: |
+          mkdir /tmp/board && unzip -q build/smartcam-*.zip -d /tmp/board && cd /tmp/board/smartcam
+          (cd overlay && sha256sum -c SHA256SUMS)
+          python pynq/smoke.py --processor
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > /tmp/notes.md
+          test -s /tmp/notes.md
+          gh release create "$GITHUB_REF_NAME" build/smartcam-*.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md

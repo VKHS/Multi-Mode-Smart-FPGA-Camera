@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this project in your work, please cite it.
+type: software
+title: "Multi-Mode Smart FPGA Camera: Configurable Quantized CNN for Real-Time Vision"
+abstract: >-
+  Image classification on the PYNQ-Z2, first entirely on the processor, then in programmable logic with three strategies. One engine runs a family of quantized
+  networks of different width and input size and changes between fast and accurate from one picture to the next. Verilog, HLS C++ and Python, with bitstreams
+  built by open-source tools, seventeen chapters, and a version that computes the same integers in a browser.
+authors:
+  - family-names: Khalili Sadaghiani
+    given-names: Abdolvahab
+    affiliation: Department of Electrical Engineering, Linköping University
+    orcid: https://orcid.org/0000-0003-4870-2768
+repository-code: https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera
+license: MIT
+version: 1.0.0
+date-released: 2026-12-23
+keywords: [FPGA, PYNQ-Z2, Zynq-7020, convolutional neural network, quantization, hardware accelerator, HLS, Verilog, edge AI, open-source FPGA toolchain]

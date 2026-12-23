@@ -1,0 +1,9 @@
+name: A question or an idea
+description: Something that the chapters leave open, or something that you would like to build with it.
+labels: [question]
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: What would you like to know, or to do?
+    validations: {required: true}

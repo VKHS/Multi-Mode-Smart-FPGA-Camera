@@ -118,3 +118,14 @@ jobs:
       - name: The report on the page of this run
         if: always()
         run: python scripts/summary.py build/smoke.json build/demo/demo.json >> "$GITHUB_STEP_SUMMARY"
+
+  codespace:
+    name: the ready container of GitHub Codespaces
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: devcontainers/ci@v0.3
+        with:
+          push: never
+          runCmd: python pynq/smoke.py --simulate
