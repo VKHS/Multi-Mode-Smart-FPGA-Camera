@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Everything behind the documents except training and place and route: tests, simulations, experiments, tables, figures. About an hour and a half on two cores.
+# Everything behind the documents except training and place and route: tests, simulations, experiments, tables, figures. About three hours on two cores.
 # Needs: Python with requirements.txt, g++, verilator, yosys; for the processor part g++-arm-linux-gnueabihf and qemu-user;
 # for its profile a QEMU with plugins (ps/README.md); for the bitstreams the Project X-Ray database (overlay/README.md).
 #
 #   scripts/run_all.sh            # all
-#   scripts/run_all.sh --simple   # the simple datasets only, 15 minutes
+#   scripts/run_all.sh --simple   # the simple datasets only, half an hour
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY=${PYTHON:-python3}
@@ -19,6 +19,7 @@ step() {                                  # run, show and keep the output: build
 }
 rm -f build/logs/*.log
 
+step $PY pynq/smoke.py --simulate
 $PY -m camnet.data --test $simple $medium
 step $PY experiments/accuracy.py $simple mnist_stream fashion_stream ${medium:+$medium cifar10_w4 cifar10_w25_r32}
 step $PY experiments/cascade.py $simple $medium
@@ -35,6 +36,15 @@ step $PY sim/test_hls.py --tasks $simple $medium
 step $PY sim/test_negative.py
 step $PY sim/test_ps.py
 step $PY sim/test_overlay.py
+step $PY sim/test_faults.py
+step $PY sim/test_shapes.py
+if [[ -n "$medium" ]]; then
+    step $PY demo/play.py --simulate --films --save
+    step $PY experiments/live.py
+    step $PY sim/test_mutants.py --count 120
+else
+    step $PY demo/play.py --simulate --films digits belt
+fi
 step $PY syn/synth.py
 [[ -n "${QEMU_ARM:-}" ]] && step $PY experiments/ps_profile.py
 if [[ -n "${PRJXRAY_DB:-}" ]]; then
@@ -42,6 +52,6 @@ if [[ -n "${PRJXRAY_DB:-}" ]]; then
 fi
 step $PY experiments/reconfiguration.py
 
-for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results; do step $PY figures/scripts/$f.py; done
+for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results ${medium:+tests}; do step $PY figures/scripts/$f.py; done
 step $PY scripts/tables.py                # rewrites the generated tables of the documents
 step $PY -m pytest -q tests

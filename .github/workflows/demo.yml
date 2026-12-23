@@ -1,0 +1,56 @@
+name: demonstrations
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      names:
+        description: "which ones: digits belt search dusk slides cameras"
+        default: ""
+      witness:
+        description: "every n-th transfer also goes through the Verilog; 1 = all of them, an hour"
+        default: "8"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  films:
+    name: six films from simple to medium datasets, on the simulated chip
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - name: Install Verilator, ffmpeg and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator ffmpeg
+          pip install -r requirements.txt
+      - name: Test pictures of the four datasets
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python -m camnet.data --test mnist fashion cifar10
+          timeout 900 python -m camnet.data --test tinyimagenet || (git clone -q --depth 1 https://github.com/seshuad/IMagenet /tmp/tiny && python -m camnet.data --test --tiny /tmp/tiny/tiny-imagenet-200 tinyimagenet)
+      - name: The demonstrations, each with its marks to meet
+        env:
+          NAMES: ${{ inputs.names }}
+          WITNESS: ${{ inputs.witness || '8' }}
+        run: python demo/play.py $NAMES --simulate --films --witness "$WITNESS"
+      - name: The report on the page of this run
+        if: always()
+        run: python scripts/summary.py build/demo/demo.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: demonstrations
+          path: build/demo

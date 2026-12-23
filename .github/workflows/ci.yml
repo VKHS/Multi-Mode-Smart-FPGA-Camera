@@ -303,11 +303,40 @@ jobs:
       - name: Draw everything from the results
         run: |
           python -m camnet.data --test mnist fashion cifar10 tinyimagenet
-          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results; do python figures/scripts/$f.py; done
+          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results tests; do python figures/scripts/$f.py; done
       - uses: actions/upload-artifact@v6
         with:
           name: figures
-          path: figures/*/*.png
+          path: |
+            figures/*/*.png
+            figures/*/*.jpg
+
+  harder:
+    name: 10 · accidents, networks drawn by lot, changed circuits
+    runs-on: ubuntu-24.04
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install Verilator and the Python packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator
+          pip install -r requirements.txt
+      - name: Damaged words, a memory that sleeps, resets at any time, on three accelerators
+        run: python sim/test_faults.py
+      - name: 400 networks that nobody has designed, every word and every clock
+        run: python sim/test_shapes.py
+      - name: Twelve small changes of the Verilog that the tests have to notice
+        run: python sim/test_mutants.py --check 12 --seed ${{ github.run_number }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-harder
+          path: |
+            results/faults.json
+            results/rtl_shapes.json
 
   train:
     name: training on the runner
