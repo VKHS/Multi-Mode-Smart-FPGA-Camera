@@ -171,6 +171,13 @@ def test_camera_and_page(cam):
             time.sleep(0.05)
         assert b"Smart camera" in ask("/")
         assert json.loads(ask("/state"))["mode"] == "auto"
+        with urllib.request.urlopen(address + "/frame?after=0", timeout=10) as r:      # picture, small picture and answer, all of the same frame
+            body, first, state = r.read(), int(r.headers["X-First"]), json.loads(r.headers["X-State"])
+        assert body[:2] == body[first:first + 2] == b"\xff\xd8" and state["frames"] > 0
+        with urllib.request.urlopen(f"{address}/frame?after={state['frames']}", timeout=10) as r:
+            assert json.loads(r.headers["X-State"])["frames"] > state["frames"]
+        with urllib.request.urlopen(address + "/stream", timeout=10) as r:
+            assert r.readline() == b"--frame\r\n" and r.readline() == b"Content-Type: image/jpeg\r\n"
         ask("/set?task=fashion&mode=eco", method="POST")
         ask("/set?task=nonsense&mode=nonsense", method="POST")            # changes nothing
         time.sleep(0.5)

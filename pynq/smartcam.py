@@ -7,6 +7,7 @@
     answer = cam(picture)                                # any array of bytes [h, w, 3] or [h, w]
     print(answer.name, answer.confidence, answer.ms)
     answer = cam.adaptive(picture, limit=0.8)            # the fast mode, and the accurate one where the fast one is not sure
+    answer, (x, y, side) = cam.find(frame)               # what stands out in a large frame, and where: the fast mode searches, the accurate one decides
 
     cam = SmartCamera(None)                              # the same camera without the logic: everything on the two processor cores
 
@@ -356,6 +357,14 @@ def scale(frame, size, colours):
         return data.prepare(frame, size, colours)
 
 
+def squares(frame, columns, rows):
+    """Overlapping squares that cover the frame: [(x, y, side)]."""
+    h, w = frame.shape[:2]
+    s = int(min(h / (1 + (rows - 1) / 2), w / (1 + (columns - 1) / 2)))
+    at = lambda n, full: [round(i * (full - s) / max(1, n - 1)) for i in range(n)] if n > 1 else [(full - s) // 2]
+    return [(x, y, s) for y in at(rows, h) for x in at(columns, w)]
+
+
 class SmartCamera:
     """Tasks (datasets) and modes. All networks in `tasks` live in the chip at the same time, as far as they fit.
 
@@ -364,6 +373,7 @@ class SmartCamera:
     """
 
     def __init__(self, board, tasks=("mnist", "fashion", "cifar10"), modes=None, nets=None):
+        self.simulated = bool(board) and board.simulated                  # then only the clocks mean anything, not the times of the processor
         self.nets = nets or {t: Network.load(t) for t in tasks}
         tasks = tuple(self.nets)
         self.modes = {t: {"only": next(iter(n.own))} if len(n.own) == 1 else dict((modes or MODES)[t]) for t, n in self.nets.items()}
@@ -413,6 +423,44 @@ class SmartCamera:
             self.select(mode=chosen)
         a.ms, a.clocks = ms, clocks
         return a
+
+    def find(self, frame, grid=(5, 3), modes=("fast", "accurate")):
+        """What stands out in a frame, and where? Returns (Answer, (x, y, side)).
+
+        The first mode looks at overlapping squares that cover the frame. A network knows its classes and nothing else, so an empty wall gets an answer
+        too, often a confident one, and the most confident square is seldom the right one. What counts is the difference to the frame as a whole: from
+        the answers of every square their median is taken away, class by class. The wall is in most squares and cancels. The last mode then looks at
+        five squares around the find, and at the four farthest ones for the median.
+
+        This presumes that the object is smaller than about half of the frame. One that fills the frame needs no search.
+        """
+        frame, chosen, t = as_picture(frame), self.mode, [time.perf_counter()]
+        h, w = frame.shape[:2]
+        places, place, clocks, spent = squares(frame, *grid), None, 0, 0.0
+        try:
+            for mode in dict.fromkeys((modes[0], modes[-1])):
+                self.select(mode=mode)
+                look, others = places, places
+                if place:                                                  # the second look
+                    x, y, s = place
+                    d, far = s // 6, sorted(places, key=lambda p: -np.hypot(p[0] - x, p[1] - y))[:4]
+                    near = [(min(max(0, x + i * d), w - s), min(max(0, y + j * d), h - s), s) for i, j in ((0, 0), (-1, -1), (1, -1), (-1, 1), (1, 1))]
+                    look, others = near + far, far
+                pictures = np.stack(list(CORES.map(lambda p: self.prepare(frame[p[1]:p[1] + p[2], p[0]:p[0] + p[2]]), look)))
+                t.append(time.perf_counter())
+                z = self.logic.run_batch(self.task, self.profile, pictures) * self.nets[self.task].logit[self.profile]
+                t.append(time.perf_counter())
+                clocks, spent = clocks + self.logic.clocks, spent + t[-1] - t[-2]
+                if len(places) >= 5:
+                    z = z - np.median(z[-len(others):], 0)
+                    k = int(z[: len(look) - len(others) or None].max(1).argmax())
+                else:                                                      # too few squares to know what they have in common
+                    k = int((z.max(1) - np.log(np.exp(z - z.max()).sum(1))).argmax())
+                place = look[k]
+        finally:
+            self.select(mode=chosen)
+        ms = dict(prepare=1e3 * (t[-1] - t[0] - spent), answer=1e3 * spent, logic=clocks / self.logic.mhz / 1e3 if self.logic.mhz else 0.0)
+        return Answer(z[k], self.names[self.task], 1.0, mode, ms, clocks), place
 
     def mixed(self, jobs):
         """Pictures for different tasks and modes, one transfer: [(task, mode, picture)] -> [Answer]. The times and clocks in the answers are averages."""

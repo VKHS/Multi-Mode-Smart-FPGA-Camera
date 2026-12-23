@@ -289,9 +289,8 @@ class Smoke:
         ask = lambda path, **k: urllib.request.urlopen(urllib.request.Request(address + path, **k), timeout=20)
         try:
             page = ask("/").read()
-            with ask("/stream") as stream:
-                lines = [stream.readline() for _ in range(4)]             # boundary, type, length, empty line, then the picture
-                picture = stream.read(2) if lines[2].startswith(b"Content-Length") else b""
+            with ask("/frame?after=0") as r:
+                body, shown = r.read(), json.loads(r.headers["X-State"])
             ask("/set?task=mnist&mode=eco", method="POST").read()
             end = time.time() + 20
             while (state := json.loads(ask("/state").read())).get("mode") != "eco" and time.time() < end:
@@ -300,7 +299,7 @@ class Smoke:
             loop.newest.ended = True
             thread.join(20)
             server.shutdown()
-        if b"Smart camera" not in page or picture != b"\xff\xd8" or state.get("task") != "mnist":
+        if b"Smart camera" not in page or body[:2] != b"\xff\xd8" or not shown["top"] or state.get("task") != "mnist":
             raise Wrong("the page, a picture or a button does not answer as it should")
         return f"page, pictures and buttons answer; {loop.frames} frames"
 
