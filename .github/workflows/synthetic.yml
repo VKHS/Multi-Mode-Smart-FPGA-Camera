@@ -1,0 +1,104 @@
+name: synthetic data
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      pictures:
+        description: "real test pictures per disturbance and level; the documents have 2000"
+        default: "2000"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  known:
+    name: networks with known answers, in every version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt pytest
+      - name: The group "synthetic" of the tests
+        run: python -m pytest -q -m synthetic tests
+      - name: Counting, lines, moving bytes, extremes, shuffled channels, planted errors
+        run: python sim/test_known.py
+      - name: The report on the page of this run
+        if: always()
+        run: python scripts/summary.py results/synthetic_known.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: known-answers
+          path: results/synthetic_known.json
+
+  shapes:
+    name: computed shapes against the best possible observer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        with:
+          install: fonts-liberation
+      - run: pip install -r requirements.txt
+      - name: Every mode against the truth, one factor at a time; the same answers as in the documents?
+        run: python experiments/synthetic.py --check
+      - name: Figures
+        run: python figures/scripts/synthetic.py shapes limit truth factors
+      - name: The report on the page of this run
+        if: always()
+        run: python scripts/summary.py results/synthetic_shapes.json >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: shapes
+          path: |
+            results/synthetic_shapes.json
+            results/synthetic_conditions.csv
+            results/synthetic_pictures.csv
+            figures/results/synthetic_*.png
+
+  disturbed:
+    name: real pictures, computed disturbances
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - run: pip install -r requirements.txt
+      - name: Test pictures of the four datasets
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          python -m camnet.data --test mnist fashion cifar10
+          timeout 900 python -m camnet.data --test tinyimagenet || (git clone -q --depth 1 https://github.com/seshuad/IMagenet /tmp/tiny && python -m camnet.data --test --tiny /tmp/tiny/tiny-imagenet-200 tinyimagenet)
+      - name: Nine disturbances in eight steps, all modes
+        env:
+          PICTURES: ${{ inputs.pictures || '500' }}
+        run: python experiments/disturbed.py --pictures "$PICTURES"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: disturbed
+          path: |
+            build/synthetic_disturbed.*
+            results/synthetic_disturbed.*

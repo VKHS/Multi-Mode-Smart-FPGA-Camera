@@ -21,6 +21,8 @@ jobs:
             settings: cifar10 --only w25_r32 --epochs 36 --quantised 5 --check 10 --tag w25_r32
           - name: tinyimagenet
             settings: tinyimagenet --epochs 18 --quantised 3 --others 1 --check 3
+          - name: shapes
+            settings: shapes --epochs 20 --quantised 4 --check 4
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -35,6 +37,8 @@ jobs:
         run: |
           if [ "${{ matrix.name }}" = tinyimagenet ]; then
             timeout 900 python -m camnet.data tinyimagenet || (git clone -q --depth 1 https://github.com/seshuad/IMagenet /tmp/tiny && python -m camnet.data --tiny /tmp/tiny/tiny-imagenet-200 tinyimagenet)
+          elif [ "${{ matrix.name }}" = shapes ]; then
+            python -m camnet.data shapes
           else
             python -m camnet.data cifar10
           fi

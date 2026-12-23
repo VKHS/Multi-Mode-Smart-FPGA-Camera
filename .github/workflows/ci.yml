@@ -210,7 +210,7 @@ jobs:
         run: python sim/test_overlay.py
       - name: The command line of the board
         run: python pynq/run.py mnist fashion cifar10 --images 50 --processor --simulate
-      - name: The four notebooks
+      - name: The five notebooks
         env:
           SMARTCAM_SIMULATE: "1"
         run: jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=3000 --output-dir build/notebooks pynq/notebooks/*.ipynb
@@ -306,7 +306,7 @@ jobs:
       - name: Draw everything from the results
         run: |
           python -m camnet.data --test mnist fashion cifar10 tinyimagenet
-          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results tests; do python figures/scripts/$f.py; done
+          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results tests synthetic; do python figures/scripts/$f.py; done
       - uses: actions/upload-artifact@v6
         with:
           name: figures
