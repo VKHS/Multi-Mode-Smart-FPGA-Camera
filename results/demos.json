@@ -19,7 +19,7 @@
    "objects": 1.0,
    "asked": 0.05714285714285714
   },
-  "seconds": 3.3
+  "seconds": 5.1
  },
  "belt": {
   "result": "ok",
@@ -68,7 +68,7 @@
     "ms": 0.094875
    }
   },
-  "seconds": 29.6
+  "seconds": 35.9
  },
  "search": {
   "result": "ok",
@@ -90,7 +90,7 @@
    "both": 0.6666666666666666,
    "ms": 9.964
   },
-  "seconds": 64.3
+  "seconds": 145.0
  },
  "dusk": {
   "result": "ok",
@@ -112,7 +112,7 @@
    "dark": 0.8974358974358975,
    "dark_without": 0.0641025641025641
   },
-  "seconds": 40.4
+  "seconds": 87.4
  },
  "slides": {
   "result": "ok",
@@ -133,7 +133,7 @@
    "first": 0.425,
    "five": 0.725
   },
-  "seconds": 16.3
+  "seconds": 53.2
  },
  "cameras": {
   "result": "ok",
@@ -160,10 +160,10 @@
    "clocks": 1624929,
    "alone": 1624929
   },
-  "seconds": 4.3
+  "seconds": 6.9
  },
  "how": {
   "how": "simulate",
-  "witness": 8
+  "witness": 1
  }
 }

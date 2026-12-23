@@ -367,7 +367,6 @@ class Netlist:
                 par[int(f[6:8], 16)] |= 1 << int(f[9:-1])
         whole, pars = sum(v << 256 * i for i, v in enumerate(data)), sum(v << 256 * i for i, v in enumerate(par))
         u = f"{tile.split('_')[-1]}_Y{half}"
-        me = lambda pin: self.wire_name((tile, f"X0Y{half}", kind, pin))
         for n, hi in (("DOADO", 15), ("DOPADOP", 1), ("DOBDO", 15), ("DOPBDOP", 1)):
             self.lines.append(f"wire [{hi}:0] m_{u}_{n};")
         self.lines.append(f"cam_rb_ram #(.RA({36 if sdp_r else ra}), .RB({rb}), .WA({wa}), .WB({36 if sdp_w else wb}), .SDP_R({int(sdp_r)}), .SDP_W({int(sdp_w)}), .UPPER({half}), "

@@ -3,7 +3,6 @@ import shutil
 import subprocess
 from pathlib import Path
 
-import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 nearest = getattr(Image, "Resampling", Image).NEAREST

@@ -8,7 +8,6 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parents[2])]
 from style import *
 
-from camnet.clocks import frame_clocks, serial_clocks
 from camnet.integers import WEIGHTS, Network
 from camnet.nets import Profile
 from camnet.program import Program
@@ -309,14 +308,13 @@ def stream():
         c.frame(x, 1.75, W, 3.1, f"Layer {i + 1}", kind="pl", fill="#f7fcfa", size=NOTE, dx=0.1, dy=0.1)
         c.text(x + W / 2, 4.42, f"{l.inputs} → {l.outputs}, {l.out_size} × {l.out_size}", color=SOFT)
         c.block(x + 0.1, 3.72, W - 0.2, 0.52, "Window", f"2 lines of {l.size}", kind="mem", size=TICK, gap=0.165)
-        c.block(x + 0.1, 2.98, W - 0.2, 0.52, f"{9 * dw} products", f"depthwise", kind="dw", size=TICK, gap=0.165)
+        c.block(x + 0.1, 2.98, W - 0.2, 0.52, f"{9 * dw} products", "depthwise", kind="dw", size=TICK, gap=0.165)
         c.block(x + 0.1, 2.24, W - 0.2, 0.52, f"{pe * si} products", f"pointwise {pe} × {si}", kind="pw", size=TICK, gap=0.165)
         for a, b in ((3.72, 3.5), (2.98, 2.76)):
             c.arrow([(x + W / 2, a), (x + W / 2, b)], color=SOFT, lw=1.2)
         c.text(x + W / 2, 2.0, f"{l.out_size ** 2 * (l.outputs // pe) * (l.inputs // si):,} clocks", color=INK)
         if i + 1 < n:
             c.arrow([(x + W, 3.3), (x + W + gap, 3.3)], color=PL, lw=2.4)
-    xe = x0 + n * (W + gap)
     c.text(0.3, 1.38, "Folding", bold=True, ha="left")
     c.text(1.15, 1.38, "Layer 1 has 1,024 output pixels and gets a whole pixel per clock. Layer 6 has 64 pixels, so each may take 16 clocks: one sixteenth of its 1,024 products is enough.", ha="left")
     total = sum(9 * d + a * b for d, a, b in f)

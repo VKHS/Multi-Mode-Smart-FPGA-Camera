@@ -23,7 +23,8 @@ def smoke(r):
 
 
 def demos(r):
-    yield f"### Demonstrations, {r['how']['how']}" + (f", every {r['how']['witness']}th transfer also through the Verilog" if r["how"]["witness"] else "")
+    n = r["how"]["witness"]
+    yield f"### Demonstrations, {r['how']['how']}" + (", every transfer through the Verilog" if n == 1 else f", every {n}th transfer also through the Verilog" if n else "")
     yield ""
     yield "| | demonstration | result | marks |\n|---|---|---|---|"
     for name, d in r.items():

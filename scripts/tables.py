@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from camnet.clocks import frame_clocks, serial_clocks
-from camnet.nets import MODES, TASKS, Profile, profiles as all_profiles
+from camnet.nets import MODES, TASKS, Profile
 
 R = ROOT / "results"
 NAMES = {"mnist": "MNIST", "fashion": "Fashion-MNIST", "cifar10": "CIFAR-10", "tinyimagenet": "Tiny ImageNet"}

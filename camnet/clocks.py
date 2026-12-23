@@ -9,7 +9,7 @@ sim/test_shapes.py for hundreds of random ones: it has to be right to the last c
 """
 from dataclasses import dataclass
 
-from .nets import TASKS, Profile, profiles
+from .nets import TASKS, profiles
 
 
 @dataclass(frozen=True)

@@ -9,8 +9,8 @@ on:
         description: "which ones: digits belt search dusk slides cameras"
         default: ""
       witness:
-        description: "every n-th transfer also goes through the Verilog; 1 = all of them, an hour"
-        default: "8"
+        description: "every n-th transfer also goes through the Verilog; 1 = all of them"
+        default: "1"
 permissions:
   contents: read
 concurrency:
@@ -44,7 +44,7 @@ jobs:
       - name: The demonstrations, each with its marks to meet
         env:
           NAMES: ${{ inputs.names }}
-          WITNESS: ${{ inputs.witness || '8' }}
+          WITNESS: ${{ inputs.witness || '1' }}
         run: python demo/play.py $NAMES --simulate --films --witness "$WITNESS"
       - name: The report on the page of this run
         if: always()

@@ -213,7 +213,7 @@ def utilisation():
     grid = np.array([[q["macs"] / q["clocks"] for q in r[f"cifar10 w{w}_r32"]["rows"][1:]] for w in widths])
     from matplotlib.colors import LinearSegmentedColormap
 
-    im = ax.imshow(grid, cmap=LinearSegmentedColormap.from_list("g", ["#eafaf6", "#00b894", "#00493b"]), vmin=0, vmax=304, aspect="auto")
+    ax.imshow(grid, cmap=LinearSegmentedColormap.from_list("g", ["#eafaf6", "#00b894", "#00493b"]), vmin=0, vmax=304, aspect="auto")
     for i in range(4):
         for j in range(n):
             q = r[f"cifar10 w{widths[i]}_r32"]["rows"][1 + j]

@@ -1,7 +1,7 @@
 """Demonstrations that are tests: films from simple to medium datasets go through the complete camera program, and every one has to meet its marks.
 
     python3 demo/play.py                                 # on the PYNQ-Z2
-    python3 demo/play.py --simulate                      # on a PC, with the simulated chip; five minutes
+    python3 demo/play.py --simulate                      # on a PC, with the simulated chip; a minute and a half
     python3 demo/play.py --processor digits belt         # only these two, without the logic; ten seconds
     python3 demo/play.py --simulate --films              # and a film of each into build/demo/
 
@@ -13,7 +13,7 @@
     cameras    three datasets   three cameras, one chip, another mode with every frame           not one clock more than the pictures need alone
 
 In the simulation the processor engine computes every picture, and every eighth transfer (--witness) also goes through the Verilog of the overlay: sums and
-clocks have to be the same. --witness 1 sends everything through the Verilog.
+clocks have to be the same. --witness 1 sends everything through the Verilog, which takes six minutes.
 """
 import argparse
 import json
@@ -205,7 +205,7 @@ def cameras(stage, items, films):
     n = items or 8
     rng, cam = np.random.default_rng(3), stage.camera("mnist")
     three = [scene("digits", n), scene("belt", n), Photos(n)]
-    pages, hits, spent, alone, changes, last, history = [], [[], [], []], 0, 0, 0, (None,) * 3, []
+    pages, hits, spent, alone, changes, last = [], [[], [], []], 0, 0, 0, (None,) * 3
     for k in range(min(s.frames for s in three)):
         frames, modes = [s.picture(k) for s in three], [str(rng.choice(list(MODES[s.task]))) for s in three]
         answers = cam.mixed([(s.task, m, camera.like_the_dataset(f, s.task)) for s, m, f in zip(three, modes, frames)])

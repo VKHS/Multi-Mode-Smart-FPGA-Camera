@@ -56,7 +56,9 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y verilator
-          pip install -r requirements.txt
+          pip install -r requirements.txt ruff
+      - name: Names that do not exist, names that nobody uses
+        run: ruff check .
       - name: Lint the Verilog
         run: |
           for top in cam_core cam_serial cam_stream; do

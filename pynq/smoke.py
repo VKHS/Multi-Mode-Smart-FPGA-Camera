@@ -1,4 +1,4 @@
-"""Smoke test: does everything work, from the files to the web page? One command, nothing to download, half a minute.
+"""Smoke test: does everything work, from the files to the web page? One command, nothing to download.
 
     python3 pynq/smoke.py                      # on the PYNQ-Z2, in a terminal of its Jupyter page, or as root with PYNQ's environment
     python3 pynq/smoke.py --simulate           # on a PC: the same steps on the simulated chip
@@ -20,6 +20,7 @@ import platform
 import shutil
 import struct
 import sys
+import textwrap
 import threading
 import time
 import urllib.request
@@ -174,7 +175,7 @@ class Smoke:
         return f"{self.bare.kind}, {self.board.mhz:g} MHz" + ("" if self.simulated else f", loaded in {took:.1f} s")
 
     def clock(self):
-        "the clock of the logic, against the clock of the processor"
+        "the clock of the logic"
         if self.simulated:
             a = self.board.mmio.read(0x64)
             if self.board.mmio.read(0x64) == a:
@@ -245,7 +246,7 @@ class Smoke:
         return f"30 of 30 right; the accurate network was asked {sum(out)} times"
 
     def accidents(self):
-        "a transfer that goes wrong, and the reset"
+        "an accident, and the reset"
         from smartcam import TransferError
 
         logic, task = self.cam.logic, "mnist"
@@ -434,7 +435,7 @@ class Smoke:
             work = getattr(self, name)
             title, t = work.__doc__ or name, time.time()
             before = [n for n in needs if state.get(n) == "failed" or state.get(n) == "not tried"]
-            self.say(f"{number:3d}  {title:60s}", end="", flush=True)
+            self.say(f"{number:3d}  {title:38s}", end="", flush=True)
             hint = ""
             if before:
                 result, text = "not tried", f"needs: {getattr(self, before[0]).__doc__}"
@@ -453,7 +454,7 @@ class Smoke:
             took = time.time() - t
             self.say({"ok": "ok", "failed": "FAILED"}.get(result, result) + f"  {text}" + (f" ({took:.0f} s)" if took >= 2 else ""))
             if hint:
-                self.say(f"{'':5}-> {hint}")
+                self.say(textwrap.fill(hint, 112, initial_indent="     -> ", subsequent_indent="        "))
         count = {r: sum(v == r for v in state.values()) for r in ("ok", "skipped", "failed", "not tried")}
         self.report.update(seconds=round(time.time() - begin, 1), **{k.replace(" ", "_"): v for k, v in count.items()})
         return count["failed"]

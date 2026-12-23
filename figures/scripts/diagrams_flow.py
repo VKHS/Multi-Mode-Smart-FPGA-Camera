@@ -10,7 +10,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve
 from style import *
 
 from camnet.clocks import frame_clocks, serial_clocks
-from camnet.nets import MODES, Profile
+from camnet.nets import Profile
 
 SHADE = ["#0f4a96", "#2f77cf", "#74abe9", "#c3dbf7"]                           # width 0.25 to 1
 

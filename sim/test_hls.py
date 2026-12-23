@@ -17,7 +17,7 @@ from test_rtl import compare
 from vectors import ROOT, random_network, random_pictures
 
 from camnet.nets import TASKS
-from camnet.program import END, Program
+from camnet.program import Program
 
 
 def compile_hls(checked=False):

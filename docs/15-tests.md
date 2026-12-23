@@ -20,20 +20,20 @@ python3 pynq/smoke.py --simulate           # on a PC, with the simulated chip
 ```
 
 ```
-  1  files                                                       ok  weights of 6 networks, 4 overlays for the xc7z020clg400
-  2  Python and its packages                                     ok  Python 3.13.18, NumPy 2.5.3, Machine x86_64
-  3  the engine of the processor, in C++                         ok  120 pictures in all modes, the right sums
-  4  the overlay                                                 ok  multi-mode engine, 100 MHz
-  5  the clock of the logic, against the clock of the processor  ok  runs (its speed means nothing in the simulation)
-  6  DMA, data port and feature memory                           ok  0.5 MB there and back, every bit once as 1 and once as 0, 114,694 clocks
-  7  the tables of three networks                                ok  306 KB in 38,231 clocks
-  8  every mode of every network                                 ok  120 pictures, the right sums in the expected clocks
-  9  changing the mode with every picture                        ok  48 pictures: 756,157 clocks sorted by mode, 756,157 with 43 changes
- 10  the adaptive mode                                           ok  30 of 30 right; the accurate network was asked 9 times
- 11  a transfer that goes wrong, and the reset                   ok  noticed; after the reset the sums are right again
- 12  the camera program and its web page                         ok  page, pictures and buttons answer; 12 frames
+  1  files                                 ok  weights of 6 networks, 4 overlays for the xc7z020clg400
+  2  Python and its packages               ok  Python 3.13.18, NumPy 2.5.3, Machine x86_64
+  3  the engine of the processor, in C++   ok  120 pictures in all modes, the right sums
+  4  the overlay                           ok  multi-mode engine, 100 MHz
+  5  the clock of the logic                ok  runs (its speed means nothing in the simulation)
+  6  DMA, data port and feature memory     ok  0.5 MB there and back, every bit once as 1 and once as 0, 114,694 clocks
+  7  the tables of three networks          ok  306 KB in 38,231 clocks
+  8  every mode of every network           ok  120 pictures, the right sums in the expected clocks
+  9  changing the mode with every picture  ok  48 pictures: 756,157 clocks sorted by mode, 756,157 with 43 changes
+ 10  the adaptive mode                     ok  30 of 30 right; the accurate network was asked 9 times
+ 11  an accident, and the reset            ok  noticed; after the reset the sums are right again
+ 12  the camera program and its web page   ok  page, pictures and buttons answer; 5 frames
  ...
-12 ok, 4 skipped, 0 failed, 0 not tried, 12 s. Report: build/smoke.json
+12 ok, 4 skipped, 0 failed, 0 not tried, 13 s. Report: build/smoke.json
 ```
 
 Nothing has to be downloaded: [`pynq/smoke.npz`](../pynq/smoke.npz) holds thirty test pictures, one per class of MNIST, Fashion-MNIST and CIFAR-10, with the right sums of every mode. Three pictures of each set are hard ones, so that the adaptive mode has something to do. `--all` adds Tiny ImageNet and the three other overlays, `--soak 10` ten minutes of mixed
@@ -49,8 +49,9 @@ own board: the same 48 pictures of three datasets in four modes need the same nu
 The name of a step is printed before it begins. If the board stands still, the last line tells where. A step that fails says what it has seen and what that usually means:
 
 ```
-  6  DMA, data port and feature memory                           FAILED  port HP0 of the processing system moves 32 bits per clock instead of 64
-     -> bit 0 of the registers 0xF8008000 and 0xF8008014 says so; Board in pynq/smartcam.py clears both, another program must have set them again
+  6  DMA, data port and feature memory     FAILED  port HP0 of the processing system moves 32 bits per clock instead of 64
+     -> bit 0 of the registers 0xF8008000 and 0xF8008014 says so; Board in pynq/smartcam.py clears both, another
+        program must have set them again
 ```
 
 A smoke test that always says *ok* is worth nothing, so it has [tests of its own](../tests/test_smoke.py). They break one thing at a time: a bitstream that lost its last bytes or was copied as text, a port with 32 bits, a driver that forgets the cache, one wrong weight, another design in the chip. Each time the right step has to fail.
@@ -85,7 +86,8 @@ truth. Every demonstration has marks to meet, a certain share of right answers f
 
 <p align="center"><img src="../figures/results/demos_medium.jpg" width="100%"></p>
 
-The simulated chip needs seconds for a frame of the search. So the processor engine computes every picture, the clocks come from the [clock model](08-engine.md), and every eighth transfer also goes through the Verilog of the overlay, which has to agree in every sum and in the number of clocks. `--witness 1` sends everything through the Verilog.
+The simulated chip needs seconds for a frame of the search. So on a PC the processor engine computes every picture, the clocks come from the [clock model](08-engine.md), and every eighth transfer also goes through the Verilog of the overlay, which has to agree in every sum and in the number of clocks. `--witness 1` sends all of them through the Verilog. That takes six minutes; the table
+above comes from such a run, and GitHub repeats it with every push.
 
 ## 15.3 What the demonstrations have found
 
@@ -204,7 +206,7 @@ What is still missing is the board itself: a real memory controller, a real webc
 | workflow | when | what |
 |---|---|---|
 | [`smoke.yml`](../.github/workflows/smoke.yml) | every push | the smoke test with Python 3.8 to 3.15, through three versions of PYNQ, and as ARM code in two versions of Ubuntu |
-| [`demo.yml`](../.github/workflows/demo.yml) | every push | all demonstrations on the simulated chip; films, sheets and the report are kept as artifacts |
+| [`demo.yml`](../.github/workflows/demo.yml) | every push | all demonstrations, every transfer through the Verilog; films, sheets and the report are kept as artifacts |
 | [`ci.yml`](../.github/workflows/ci.yml) | every push | the checks of [Chapter 12](12-verification.md), all accidents, all random networks, and twelve changed circuits |
 
 ---
