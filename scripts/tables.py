@@ -284,7 +284,14 @@ def glance():
     return table(["dataset", "mode", "accuracy", "two ARM cores, NEON", "logic, 100 MHz", "pictures per second"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
 
 
-TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
+def glance_zh():
+    """The same for README.zh-CN.md."""
+    head, line, *rows = glance().split("\n")
+    words = {" classes": " 类", " to ": "–", " ms": " 毫秒"}
+    return "\n".join(["| 数据集 | 模式 | 准确率 | 两个 ARM 核心，NEON | 逻辑，100 MHz | 每秒图片数 |", line, *(re.sub("|".join(words), lambda m: words[m[0]], r) for r in rows)])
+
+
+TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance, glance_zh]
 
 
 # ------------------------------------------------------------------ chapter 15
@@ -380,6 +387,28 @@ def sturdy():
 TABLES += [known, planted, observed, sturdy]
 
 
+# ---------------------------------------------------------------------- docs/17-your-classes.md
+def lessons(each, key, mode, together=True):
+    """Mean over the lessons with `each` photos per class; None: all photos. together: the photos of the exam follow one another."""
+    r = [r[key][mode] if mode else r[key] for r in load("own_classes")["rows"] if r["each"] == each and r["together"] == together]
+    return sum(r) / len(r)
+
+
+def own():
+    d, rows = load("own_classes"), []
+    for each in dict.fromkeys(r["each"] for r in d["rows"]):
+        rows.append((each or "all", *(pc(lessons(each, "right", m), 0) for m in ("eco", "fast", "balanced", "accurate", "auto")), pc(lessons(each, "asked", None), 0), pc(lessons(each, "own_exam", "accurate"), 0)))
+    return table(["photos of each class", "`eco`", "`fast`", "`balanced`", "`accurate`", "`auto`", "second look in `auto`", "what `accurate` expects of itself"], rows, ["---:"] * 8)
+
+
+def layers():
+    rows = [(each if i == 0 else "", what, *(pc(r[key][m], 0) for m in MODES["tinyimagenet"])) for each, r in load("own_layers").items() for i, (what, key) in enumerate((("the classifier", "classifier"), ("**all layers**", "layers")))]
+    return table(["photos of each class", "what learns", *(f"`{m}`" for m in MODES["tinyimagenet"])], rows, ["---:", "---"] + ["---:"] * 4)
+
+
+TABLES += [own, layers]
+
+
 # ------------------------------------------------------------------ single numbers
 def value(name):
     """v:accuracy cifar10 accurate, v:clocks mnist fast, v:ms ..., v:fps ..., v:build multi mhz, v:words rtl_random, v:sweep 8 16 2 3 all ..."""
@@ -435,6 +464,12 @@ def value(name):
         k = " ".join(f[2:])
         share = 100 * d[k] / (d["asked"] if f[1] == "of" else 1)
         return f"{share:.0f}" if share >= 1 else f"{share:.1f}"
+    if f[0] == "own":                                                      # photos per class, all, or lot (all, with an exam drawn by lot); mode: right answers in percent
+        if f[1] == "expects":                                              # what the mode expects of itself, with all photos
+            return pc(lessons(None, "own_exam", f[2]), 0)
+        return pc(lessons(int(f[1]) if f[1].isdigit() else None, "right", f[2], together=f[1] != "lot"), 0)
+    if f[0] == "layers":                                                   # photos per class, classifier or layers, mode: right answers in percent
+        return pc(load("own_layers")[f[1]][f[2]][f[3]], 0)
     if f[0] == "words":
         return f"{sum(r['words'] for r in load(f[1])):,}"
     raise KeyError(name)

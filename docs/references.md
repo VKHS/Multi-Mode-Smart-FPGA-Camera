@@ -43,12 +43,14 @@
 26. **CIFAR-10**: A. Krizhevsky, [*Learning Multiple Layers of Features from Tiny Images*](https://www.cs.toronto.edu/~kriz/learning-features-2009-TR.pdf), technical report, University of Toronto, 2009.
 27. **Tiny ImageNet**: course CS231n, Stanford University; 200 classes of J. Deng et al., "ImageNet: A large-scale hierarchical image database", CVPR 2009. [doi:10.1109/CVPR.2009.5206848](https://doi.org/10.1109/cvpr.2009.5206848).
 
-The figures show a few pictures of these datasets for illustration; they belong to their owners.
+28. **TrashNet**: G. Thung, M. Yang, [*Classification of Trash for Recyclability Status*](https://github.com/garythung/trashnet), CS 229, Stanford University, 2016. MIT licence. *Photos of waste, for the lessons of Chapter 17.*
+
+The figures show a few pictures of these datasets for illustration; they belong to their owners. The cup of coffee is a photo by Rachel Michetti, CC0, from [scikit-image](https://scikit-image.org).
 
 ## Tools
 
 [PyTorch](https://pytorch.org) 2.9 · [Verilator](https://www.veripool.org/verilator/) 5.020 · [Yosys](https://yosyshq.net/yosys/) 0.33 and [nextpnr](https://github.com/YosysHQ/nextpnr) (D. Shah et al., "Yosys+nextpnr: an Open Source Framework from Verilog to Bitstream for
-Commercial FPGAs", FCCM 2019, [doi:10.1109/FCCM.2019.00010](https://doi.org/10.1109/fccm.2019.00010)) with the device data of [Project X-Ray](https://github.com/openXC7/prjxray-db) · [QEMU](https://www.qemu.org) 8.2 · GCC 13 for the host and the Cortex-A9.
+Commercial FPGAs", FCCM 2019, [doi:10.1109/FCCM.2019.00010](https://doi.org/10.1109/fccm.2019.00010)) with the device data of [Project X-Ray](https://github.com/openXC7/prjxray-db) · [QEMU](https://www.qemu.org) 8.2 · GCC 13 for the host and the Cortex-A9 · Clang 18 for WebAssembly, with the C++ library of LLVM and [wasi-libc](https://github.com/WebAssembly/wasi-libc) · the typeface [B612](https://github.com/polarsys/b612).
 
 ---
 [Contents](README.md)

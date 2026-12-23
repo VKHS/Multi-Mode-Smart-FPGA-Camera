@@ -1,6 +1,6 @@
 # Documentation
 
-Sixteen chapters, in the order in which the system was built. Each begins with the question that it answers.
+Seventeen chapters, in the order in which the system was built. Each begins with the question that it answers.
 
 | | chapter | question |
 |---|---|---|
@@ -20,4 +20,5 @@ Sixteen chapters, in the order in which the system was built. Each begins with t
 | 14 | [On the board](14-board.md) | how do I run it? |
 | 15 | [Smoke test, demonstrations, and a harder look](15-tests.md) | does it work here and now, what can it do, and would the tests notice if it did not? |
 | 16 | [Synthetic data](16-synthetic.md) | who checks the reference, how good could the answers be, and what do the modes stand? |
+| 17 | [Your own classes](17-your-classes.md) | how does the same circuit learn to see other things? |
 | | [References](references.md) | papers, manuals, datasets, tools |

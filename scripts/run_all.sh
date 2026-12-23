@@ -42,6 +42,8 @@ step $PY sim/test_overlay.py
 step $PY sim/test_faults.py
 step $PY sim/test_shapes.py
 step $PY sim/test_known.py
+command -v node > /dev/null && step $PY sim/test_web.py
+step $PY experiments/own.py               # downloads 43 MB of photos
 if [[ -n "$medium" ]]; then
     step $PY demo/play.py --simulate --films --save
     step $PY experiments/live.py
@@ -57,6 +59,6 @@ if [[ -n "${PRJXRAY_DB:-}" ]]; then
 fi
 step $PY experiments/reconfiguration.py
 
-for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results ${medium:+tests synthetic}; do step $PY figures/scripts/$f.py; done
+for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results own ${medium:+tests synthetic}; do step $PY figures/scripts/$f.py; done
 step $PY scripts/tables.py                # rewrites the generated tables of the documents
 step $PY -m pytest -q tests

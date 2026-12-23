@@ -89,6 +89,7 @@ python sim/test_stream.py && python sim/test_hls.py && python sim/test_ps.py
 python sim/test_overlay.py                             # the board program on the three simulated overlays
 python sim/test_bitstream.py overlay/smartcam.bit --database prjxray-db
 python sim/test_faults.py && python sim/test_shapes.py # accidents, and 400 networks drawn by lot (chapter 15)
+python sim/test_web.py                                 # the version for browsers: the same sums, maps and clocks (chapter 17)
 ```
 
 GitHub runs all of them on every push and keeps the result files as artifacts.

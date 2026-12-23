@@ -306,7 +306,7 @@ jobs:
       - name: Draw everything from the results
         run: |
           python -m camnet.data --test mnist fashion cifar10 tinyimagenet
-          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results tests synthetic; do python figures/scripts/$f.py; done
+          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results tests synthetic own; do python figures/scripts/$f.py; done
       - uses: actions/upload-artifact@v6
         with:
           name: figures

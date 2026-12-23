@@ -214,4 +214,4 @@ Now the accurate mode is the best one again in all four, and undisturbed digits 
 | [`.github/workflows/synthetic.yml`](../.github/workflows/synthetic.yml) | all of it on GitHub's processors, with every push |
 
 ---
-[Contents](README.md) · previous: [15 · Smoke test, demonstrations, and a harder look](15-tests.md) · [References](references.md)
+[Contents](README.md) · previous: [15 · Smoke test, demonstrations, and a harder look](15-tests.md) · next: [17 · Your own classes](17-your-classes.md)

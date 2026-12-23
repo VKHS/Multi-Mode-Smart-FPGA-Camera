@@ -97,7 +97,11 @@ python3 pynq/camera.py --grid 5x3                     # where is the object?
 
 The page at `http://<address of the board>:8080` shows the picture, the probabilities, and the times, and has a button for every mode. The LEDs of the board show the class in binary.
 
-The networks know ten classes and nothing else. A CIFAR-10 network that sees a coffee cup calls it a ship or a truck, with a low confidence if all goes well. For a use of your own, train on your own pictures: a dataset is a pair of arrays in [`camnet/data.py`](../camnet/data.py), and `train/train.py` does the rest.
+The networks know ten classes and nothing else. A CIFAR-10 network that sees a coffee cup calls it a ship or a truck, with a low confidence if all goes well. For a use of your own, teach it your own classes, which takes seconds and leaves the bitstream as it is ([Chapter 17](17-your-classes.md)):
+
+```bash
+python3 pynq/camera.py --network mine.npz
+```
 
 ## 14.6 The three designs
 
