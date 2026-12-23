@@ -36,11 +36,13 @@ struct Pool;                                          // the second core
 
 class Engine {
 public:
-    Engine(const char *file, int threads);
+    Engine(std::vector<uint8_t> file, int threads);   // the bytes of a model file: camnet/export_ps.py
+    Engine(const char *path, int threads);
     ~Engine();
     int find(const std::string &name) const;          // -1: no such profile
-    // picture: size x size x colours bytes; sums: one number per class. Returns the best class.
-    int run(int profile, const uint8_t *picture, int32_t *sums, Version v = NEON);
+    // picture: size x size x colours bytes; sums: one number per class. Returns the best class. maps: room for the map of every layer, if somebody wants to
+    // see them (NEON only)
+    int run(int profile, const uint8_t *picture, int32_t *sums, Version v = NEON, uint8_t *maps = nullptr);
     std::vector<Profile> profiles;
     int colours = 0, classes = 0;
 
@@ -53,7 +55,7 @@ private:
     Pool *pool_ = nullptr;
     void prepare(Layer &l);
     int classify(const Profile &p, const uint32_t *total, int32_t *sums) const;
-    int run_neon(const Profile &p, const uint8_t *picture, int32_t *sums);
+    int run_neon(const Profile &p, const uint8_t *picture, int32_t *sums, uint8_t *maps);
 };
 
 }  // namespace cam

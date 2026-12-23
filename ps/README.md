@@ -12,7 +12,7 @@
 | `profile/tbcount.c` | plugin for QEMU: how often does every block of instructions run, and what do the two data caches miss? |
 | `profile/python_versions.py` | the loop nest in Python and in NumPy, for counting instructions |
 
-On a PC the same source compiles without NEON: portable loops take the place of the kernels and give the same numbers. How the engine works: [chapter 6](../docs/06-processor.md).
+On a PC the same source compiles without NEON: portable loops take the place of the kernels and give the same numbers. For browsers it becomes WebAssembly, with inner loops of its own ([`web/`](../web/README.md)). How the engine works: [chapter 6](../docs/06-processor.md).
 
 ```bash
 python sim/test_ps.py                  # all versions, PC and ARM

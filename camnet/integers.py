@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .nets import TASKS, Profile
+from .nets import MODES, NETS, TASKS, Profile
 
 ROOT = Path(__file__).resolve().parents[1]
 WEIGHTS = ROOT / "weights"
@@ -50,11 +50,15 @@ class Network:
     dw[l] [inputs, 9], pw[l] [outputs, inputs], fc [classes, channels]; bits[l] of the pointwise weights
     top: largest activation, 255; 15 for the network of the design with one circuit per layer
     own[profile][l] = (b, m, s of the depthwise step, b, m, s of the pointwise step); bias[profile] [classes]; logit[profile]: value of one unit
+    about: for a network with classes of its own (camnet/teach.py): its row in TASKS, its modes and the names of its classes. Otherwise None
     """
 
-    def __init__(self, task, dw, pw, fc, bits, own, bias, logit, accuracy=None, top=255):
+    def __init__(self, task, dw, pw, fc, bits, own, bias, logit, accuracy=None, top=255, about=None):
         self.task, self.dw, self.pw, self.fc, self.bits, self.own, self.bias, self.logit = task, dw, pw, fc, bits, own, bias, logit
-        self.accuracy, self.top = accuracy or {}, top
+        self.accuracy, self.top, self.about = accuracy or {}, top, about
+        if about:
+            TASKS[task] = dict(net=about["net"], colours=about["colours"], classes=len(about["names"]), sizes=tuple(about["sizes"]))
+            MODES[task] = dict(about["modes"])
         self.profiles = {n: Profile(task, *self._parse(n)) for n in own}
 
     @staticmethod
@@ -73,7 +77,8 @@ class Network:
 
     # ------------------------------------------------------------------ file
     def save(self, path):
-        z = {"meta": np.frombuffer(json.dumps(dict(task=self.task, bits=list(map(int, self.bits)), profiles=list(self.own), logit=self.logit, accuracy=self.accuracy, top=self.top)).encode(), np.uint8)}
+        meta = dict(task=self.task, bits=list(map(int, self.bits)), profiles=list(self.own), logit=self.logit, accuracy=self.accuracy, top=self.top)
+        z = {"meta": np.frombuffer(json.dumps(dict(meta, about=self.about) if self.about else meta).encode(), np.uint8)}
         for i, (d, p) in enumerate(zip(self.dw, self.pw)):
             z[f"dw{i}"], z[f"pw{i}"] = d.astype(np.int8), p.astype(np.int8)
         z["fc"] = self.fc.astype(np.int8)
@@ -92,13 +97,25 @@ class Network:
         z = np.load(path)
         m = json.loads(bytes(z["meta"]))
         n = len(m["bits"])
-        own, bias = {}, {}
+        own, bias, about = {}, {}, m.get("about")
+        if about:                                                       # a file from a stranger may say anything
+            cls._sound(m, about, z["fc"])
+            TASKS[m["task"]] = dict(net=about["net"], colours=about["colours"], classes=len(about["names"]), sizes=tuple(about["sizes"]))
         for p in m["profiles"]:
             ls = Profile(m["task"], *cls._parse(p)).layers()
             ci, co = np.cumsum([0] + [l.inputs for l in ls]), np.cumsum([0] + [l.outputs for l in ls])
             own[p] = [tuple(z[f"{p}.{k}"][ci[i]:ci[i + 1]] for k in ("dwb", "dwm", "dws")) + tuple(z[f"{p}.{k}"][co[i]:co[i + 1]] for k in ("pwb", "pwm", "pws")) for i in range(n)]
             bias[p] = z[f"{p}.fcb"]
-        return cls(m["task"], [z[f"dw{i}"] for i in range(n)], [z[f"pw{i}"] for i in range(n)], z["fc"], m["bits"], own, bias, m["logit"], m["accuracy"], m.get("top", 255))
+        return cls(m["task"], [z[f"dw{i}"] for i in range(n)], [z[f"pw{i}"] for i in range(n)], z["fc"], m["bits"], own, bias, m["logit"], m["accuracy"], m.get("top", 255), about)
+
+    @staticmethod
+    def _sound(m, about, fc):
+        """An error with a reason in the place of a riddle later on."""
+        names, modes = about.get("names", []), about.get("modes", {})
+        if m["task"] in TASKS and "tag" in TASKS[m["task"]]:
+            raise ValueError(f"a network with classes of its own cannot be called {m['task']!r}, like one of the datasets")
+        if about.get("net") not in NETS or about.get("colours") not in (1, 3) or len(names) != fc.shape[0] or not set(modes.values()) <= set(m["profiles"]) or not modes:
+            raise ValueError("the description of the network does not fit its numbers")
 
     def check(self):
         """Every sum and every offset fits the widths of the arithmetic, for any picture."""

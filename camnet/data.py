@@ -259,6 +259,14 @@ def prepare(frame, size, colours, gain=256):
     return np.repeat(x, 3, 2) if c < colours else x
 
 
+def daylight(frame):
+    """The gain, in 1/256, that makes a dark frame bright: its lightest parts rise to 220. The datasets hold hardly any dark pictures. At a quarter of the
+    brightness the accurate network falls from 89 to 23 %, and with this step it stays at 87 % (experiments/live.py). Bright pictures stay as they are."""
+    step = max(1, min(frame.shape[:2]) // 48)
+    top = np.percentile(frame[::step, ::step].max(2), 98)
+    return 256 if top >= 160 else int(256 * min(20.0, 220 / max(1.0, top)))
+
+
 # ---------------------------------------------------------------------- an object, cut out
 def nearest_run(line, gap):
     """First and last position of the stretch of True that is closest to the middle; gaps up to `gap` belong to it. None if there is no True at all."""

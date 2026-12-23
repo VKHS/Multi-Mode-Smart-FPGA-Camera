@@ -6,10 +6,13 @@
 //   - the shift of every channel is part of its multiplier, and one instruction (vqdmulh) does multiplication, shift and rounding.
 #include "engine.h"
 
-#include <atomic>
 #include <cstdio>
+#include <cstdlib>
+#ifndef __wasm__                                      // in a browser (web/) there is one thread, and nobody catches an exception
+#include <atomic>
 #include <stdexcept>
 #include <thread>
+#endif
 
 #include "kernels.h"
 
@@ -25,6 +28,14 @@ namespace cam {
 #include "plain.inc"
 #undef NAME
 #undef HOW
+
+#ifdef __wasm__
+struct Pool {
+    void both(void (*f)(void *, int), void *a) { f(a, 0), f(a, 1); }
+};
+[[noreturn]] static void fail(const char *) { std::abort(); }
+#else
+[[noreturn]] static void fail(const char *why) { throw std::runtime_error(why); }
 
 // ------------------------------------------------------------------ the second core: a thread that waits for work
 struct Pool {
@@ -53,17 +64,25 @@ struct Pool {
     }
 };
 
+static std::vector<uint8_t> whole(const char *path) {
+    FILE *f = std::fopen(path, "rb");
+    if (!f) fail("cannot open the model file");
+    std::fseek(f, 0, SEEK_END);
+    std::vector<uint8_t> bytes(size_t(std::ftell(f)));
+    std::fseek(f, 0, SEEK_SET);
+    const size_t got = std::fread(bytes.data(), 1, bytes.size(), f);
+    std::fclose(f);
+    if (got != bytes.size()) fail("cannot read the model file");
+    return bytes;
+}
+
+Engine::Engine(const char *path, int threads) : Engine(whole(path), threads) {}
+#endif
+
 static const int8_t *align(const std::vector<int8_t> &v) { return reinterpret_cast<const int8_t *>((reinterpret_cast<uintptr_t>(v.data()) + 15) & ~uintptr_t(15)); }
 
-Engine::Engine(const char *path, int threads) {
-    FILE *f = std::fopen(path, "rb");
-    if (!f) throw std::runtime_error("cannot open the model file");
-    std::fseek(f, 0, SEEK_END);
-    file_.resize(size_t(std::ftell(f)));
-    std::fseek(f, 0, SEEK_SET);
-    const size_t got = std::fread(file_.data(), 1, file_.size(), f);
-    std::fclose(f);
-    if (got != file_.size() || std::memcmp(file_.data(), "CAMN", 4)) throw std::runtime_error("not a model file");
+Engine::Engine(std::vector<uint8_t> file, int threads) : file_(std::move(file)) {
+    if (file_.size() < 24 || std::memcmp(file_.data(), "CAMN", 4)) fail("not a model file");
     const uint8_t *p = file_.data() + 4;
     auto u = [&] { uint32_t v; std::memcpy(&v, p, 4); p += 4; return int(v); };
     auto many = [&](int n) { std::vector<int32_t> v(n); std::memcpy(v.data(), p, 4 * size_t(n)); p += 4 * size_t(n); return v; };
@@ -203,7 +222,7 @@ static void border(int8_t *map, int n, int c) {
     }
 }
 
-int Engine::run_neon(const Profile &p, const uint8_t *picture, int32_t *sums) {
+int Engine::run_neon(const Profile &p, const uint8_t *picture, int32_t *sums, uint8_t *maps) {
     int8_t *x = const_cast<int8_t *>(align(a_)), *y = const_cast<int8_t *>(align(b_));
     int n = p.size, pitch = 8, step = 0;
     border(x, n, 8);
@@ -222,6 +241,9 @@ int Engine::run_neon(const Profile &p, const uint8_t *picture, int32_t *sums) {
         n = l.out;
         pitch = l.co;
         step = 8;
+        if (maps)                                     // without the border, as whole bytes from 0 to 255
+            for (int v = 1; v <= n; v++)
+                for (const int8_t *a = x + (v * (n + 2) + 1) * pitch, *end = a + n * pitch; a < end; a++) *maps++ = uint8_t(*a + 128);
     }
     uint32_t total[1024] = {0};
     for (int v = 1; v <= n; v++) {
@@ -232,9 +254,9 @@ int Engine::run_neon(const Profile &p, const uint8_t *picture, int32_t *sums) {
     return classify(p, total, sums);
 }
 
-int Engine::run(int profile, const uint8_t *picture, int32_t *sums, Version v) {
+int Engine::run(int profile, const uint8_t *picture, int32_t *sums, Version v, uint8_t *maps) {
     const Profile &p = profiles.at(size_t(profile));
-    if (v == NEON) return run_neon(p, picture, sums);
+    if (v == NEON) return run_neon(p, picture, sums, maps);
     std::vector<uint8_t> x(size_t(p.size) * p.size * 8), y, t(1024);
     for (size_t i = 0; i < x.size(); i++) x[i] = picture[i / 8 * colours + i % 8 % colours];
     int groups = 1;
