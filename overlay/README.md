@@ -21,6 +21,7 @@ Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next
 
 | file | content |
 |---|---|
+| `SHA256SUMS` | check sums of the files, for the [smoke test](../docs/15-tests.md#151-the-smoke-test): a `.bit` that was copied as text is damaged |
 | `rtl/` | the overlay around the accelerator: `cam_overlay.v` (processing system, clock, reset), `cam_pl.v` (everything between the ports), `cam_regs.v` (register port), `cam_dma.v` (two DMA channels) |
 | `pynq_z2.xdc` | the LEDs, the only pins |
 | `build.sh`, `floorplan*.txt`, `nextpnr.patch` | Verilog to bitstream with open-source tools |

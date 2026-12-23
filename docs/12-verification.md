@@ -68,8 +68,10 @@ The files hold more look-up tables than the netlists in [Section 13.3](13-result
 
 ## 12.5 What remains open
 
-No board was at hand. Simulation cannot show the voltage, the temperature, the DDR3 controller, or the caches of the processor. The timing analysis says that all paths are faster than 100 MHz with the delays that the open-source tools know; those delays are measured by the community, not guaranteed by AMD. The [first notebook](../pynq/notebooks/1_first_steps.ipynb)
-repeats the comparison on the board, word by word, in a few seconds. It is the first thing to run.
+No board was at hand. Simulation cannot show the voltage, the temperature, or the DDR3 controller. The timing analysis says that all paths are faster than 100 MHz with the delays that the open-source tools know; those delays are measured by the community, not guaranteed by AMD. The [smoke test](15-tests.md#151-the-smoke-test) repeats the comparison on the board, part by part, and the
+[first notebook](../pynq/notebooks/1_first_steps.ipynb) explains it word by word. They are the first things to run.
+
+[Chapter 15](15-tests.md) asks harder questions: what happens when a word is damaged on its way, what the engine does with networks that nobody has designed, whether the tests would notice a wrong circuit, and what PYNQ's own software makes of all this.
 
 ## 12.6 Run it
 
@@ -81,6 +83,7 @@ python sim/test_rtl.py --trained --images 2
 python sim/test_stream.py && python sim/test_hls.py && python sim/test_ps.py
 python sim/test_overlay.py                             # the board program on the three simulated overlays
 python sim/test_bitstream.py overlay/smartcam.bit --database prjxray-db
+python sim/test_faults.py && python sim/test_shapes.py # accidents, and 400 networks drawn by lot (chapter 15)
 ```
 
 GitHub runs all of them on every push and keeps the result files as artifacts.

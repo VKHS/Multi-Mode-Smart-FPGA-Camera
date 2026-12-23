@@ -1,4 +1,5 @@
-"""Every link, heading and picture that the documents mention exists, and the generated tables are those of the files in results/."""
+"""Every link, heading and picture that the documents and the notebooks mention exists, and the generated tables are those of the files in results/."""
+import json
 import re
 import subprocess
 import sys
@@ -6,12 +7,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = sorted([*ROOT.glob("*.md"), *ROOT.glob("[!b]*/*.md")])
+NOTEBOOKS = sorted(ROOT.glob("pynq/notebooks/*.ipynb"))
+
+
+def prose(path):
+    """The text of a document or of the text cells of a notebook, without code."""
+    text = path.read_text()
+    if path.suffix == ".ipynb":
+        text = "\n\n".join("".join(c["source"]) for c in json.loads(text)["cells"] if c["cell_type"] == "markdown")
+    return re.sub(r"```.*?```", "", text, flags=re.S)
 
 
 def anchors(path):
     """The names that GitHub gives to headings."""
     out = set()
-    for h in re.findall(r"^#+ +(.+)$", re.sub(r"```.*?```", "", path.read_text(), flags=re.S), re.M):
+    for h in re.findall(r"^#+ +(.+)$", prose(path), re.M):
         h = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", h).strip().lower()
         out.add(re.sub(r"[^\w\- ]", "", h).replace(" ", "-"))
     return out
@@ -19,8 +29,8 @@ def anchors(path):
 
 def test_links():
     bad = []
-    for p in DOCS:
-        text = re.sub(r"```.*?```", "", p.read_text(), flags=re.S)
+    for p in [*DOCS, *NOTEBOOKS]:
+        text = prose(p)
         for link in re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:src|href)="([^"]+)"', text):
             if re.match(r"https?:|mailto:", link):
                 continue
@@ -35,7 +45,7 @@ def test_links():
 
 def test_every_figure_is_used():
     text = "".join(p.read_text() for p in DOCS)
-    assert not [f.name for f in (ROOT / "figures").glob("*/*.png") if f.name not in text]
+    assert not [f.name for f in (ROOT / "figures").glob("*/*.*") if f.suffix in (".png", ".jpg", ".gif") and f.name not in text]
 
 
 def test_references():

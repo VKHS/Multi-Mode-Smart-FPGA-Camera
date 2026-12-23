@@ -29,14 +29,16 @@ All three designs carry the same shell. `Accelerator.kind` in Python says which 
 The life of a picture:
 
 1. The square of the frame is averaged down to the size of the mode and copied into the buffer of the mode, between the header and the commands.
-2. `flush()` writes the data cache back, because the DMA reads the memory directly.
+2. `flush()` makes sure that the bytes are in the memory and not only in the processor's cache, because the DMA reads the memory directly. PYNQ hands out memory without cache unless it is asked for the other kind; the driver works with both.
 3. Two register writes start the channel for the answer, two more the channel for the picture.
 4. The pixels arrive with eight bytes per clock and are unpacked into pairs. Then the DMA keeps the next commands ready in its FIFO, and the engine takes one whenever a layer is finished.
 5. The sums of the classes and a status word with the number of clocks come back. The driver waits for the *idle* bit, invalidates the cache, and reads them.
 
-The answer of ten classes has 72 bytes. The whole protocol, with both cache operations, is twenty lines in [`pynq/smartcam.py`](../pynq/smartcam.py).
+The answer of ten classes has 72 bytes. The whole protocol is thirty lines in [`pynq/smartcam.py`](../pynq/smartcam.py).
 
-`run_batch` sends many pictures in one transfer. Then nothing has to be done between two pictures, and the pictures per second are those of the engine.
+`run_many` sends up to 64 pictures in one transfer, for any network and in any mode. Then nothing has to be done between two pictures, and the pictures per second are those of the engine. `run_batch` is the same for pictures of a single mode.
+
+And when something goes wrong? Both channels report errors of the memory, an answer that does not fit into its buffer, and an address without memory; a transfer in which no word moves any more is given up. The driver then resets the chip, loads the tables again and repeats the transfer once. [Section 15.4](15-tests.md#154-accidents-on-purpose) tells what happens to <!-- v:accidents -->2,202<!-- /v --> accidents.
 
 ## 11.3 The live camera
 
@@ -46,9 +48,11 @@ python3 pynq/camera.py                         # then open http://<address of th
 
 [`pynq/camera.py`](../pynq/camera.py) has three threads of work:
 
-* **Reading.** A thread takes frames from the webcam as fast as they come and keeps only the newest. A slow network then means fewer answers per second, not old ones.
-* **Classifying.** The main loop waits for a new frame, cuts and scales it, sends it through the selected mode, and publishes the result.
-* **Showing.** A small web server delivers a page with the picture, the probabilities, the times, and a button for every mode and every network. Pressing one changes the next frame.
+* **Reading.** A thread takes frames from the webcam as fast as they come and keeps only the newest. A slow network then means fewer answers per second, not old ones. When the webcam falls silent, because somebody has touched its plug, the thread opens it again.
+* **Classifying.** The main loop waits for a new frame, prepares it, sends it through the selected mode, and publishes the result.
+* **Showing.** A small web server delivers a page with the picture, the small picture that the network sees, the probabilities, the times, the last hundred answers, and a button for every mode and every network. Pressing one changes the next frame.
+
+<p align="center"><img src="../figures/results/camera.gif" width="90%"></p>
 
 The frame rate of the system is the rate of the webcam, 30 frames per second. Where does the time of a frame go?
 
@@ -59,11 +63,13 @@ For a single look per frame the network is not the problem, with or without the 
 
 The engine needs 0.02 to 1 ms of the 33 ms that a frame lasts. What is the rest good for?
 
-* **Several looks per frame.** `--grid 5x3` cuts 15 overlapping squares out of a frame and classifies all of them in one transfer. The page marks the square with the most certain answer, so the classifier also says *where*. In the accurate CIFAR-10 mode the network needs 12 ms for all of them, and the frame just fits the period of the webcam; on the processor alone it would take four to six periods.
+* **Several looks per frame.** `--grid 5x3` cuts 15 overlapping squares out of a frame and classifies all of them in one transfer, so the classifier also says *where*. In the accurate CIFAR-10 mode the network needs 12 ms for all of them, and the frame just fits the period of the webcam; on the processor alone it would take four to six periods. Even better is a mixture: the fast network
+  searches, the accurate one decides, together in 10 ms ([Section 15.3](15-tests.md#153-what-the-demonstrations-have-found)).
 * **A second opinion.** `auto` asks the accurate network when the fast one is not sure ([Section 9.4](09-modes.md#94-the-adaptive-mode)).
 * **Nothing.** The processor is idle and can do other work, or sleep.
 
-Digits and clothes need a step of preparation, because the datasets show them bright on black. A digit on a sheet of paper is inverted, and its contrast is stretched before it goes to the network.
+A camera does not deliver test pictures. The datasets show digits and clothes bright on black, cut out and in the middle, and hardly any photo in the dark. So the program does to a frame what the makers of the datasets have done to theirs: ink on paper becomes bright on dark, shadows are taken away, the object is cut out and scaled, a dark picture gets brighter. In C++ this takes a few
+milliseconds; what it is worth, and what the camera did without it, is told in [Section 15.3](15-tests.md#153-what-the-demonstrations-have-found).
 
 ## 11.4 Why not stream the pixels directly?
 

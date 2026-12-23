@@ -47,8 +47,8 @@ Is 8 inputs × 16 outputs × 2 pixels the right shape? The clock model of this r
 Three things can be read off:
 
 * **Pixels are the best direction.** At the same number of slices, more pixels beat more channels: they speed up the depthwise step too, and they bring the packing.
-* **The depthwise step is the weak point** of this engine in narrow networks. Three kernel rows per clock instead of one would raise the mean speed over all modes by 23 %, that of the narrowest by 48 %, but the engine would need 224 slices, four more than the chip has.
-* Within 220 slices, 8 × 8 with four pixels would be 17 % faster than this design, and 16 × 8 with three kernel rows 26 %. The first needs a feature memory of 256 bits and windows of four pixels, the second a line buffer, because three rows have to arrive at once.
+* **The depthwise step is the weak point** of this engine in narrow networks. Three kernel rows per clock instead of one would raise the mean speed over all modes by <!-- v:sweep 8 16 2 3 all -->23<!-- /v --> %, that of the narrowest by <!-- v:sweep 8 16 2 3 narrowest -->48<!-- /v --> %, but the engine would need 224 slices, four more than the chip has.
+* Within 220 slices, 8 × 8 with four pixels would be <!-- v:sweep 8 8 4 1 all -->17<!-- /v --> % faster than this design, and 16 × 8 with three kernel rows <!-- v:sweep 16 8 2 3 all -->29<!-- /v --> %. The first needs a feature memory of 256 bits and windows of four pixels, the second a line buffer, because three rows have to arrive at once.
 
 The design in this repository takes the simplest memory system, one read port of 128 bits and no line buffer, and leaves 44 slices unused. The figure says what the next version should try first.
 

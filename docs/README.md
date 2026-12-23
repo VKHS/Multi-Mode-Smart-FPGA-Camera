@@ -1,6 +1,6 @@
 # Documentation
 
-Fourteen chapters, in the order in which the system was built. Each begins with the question that it answers.
+Fifteen chapters, in the order in which the system was built. Each begins with the question that it answers.
 
 | | chapter | question |
 |---|---|---|
@@ -18,4 +18,5 @@ Fourteen chapters, in the order in which the system was built. Each begins with 
 | 12 | [Verification](12-verification.md) | how do we know that the bits in the file compute the network? |
 | 13 | [Results](13-results.md) | accuracy, speed, resources, from MNIST to Tiny ImageNet |
 | 14 | [On the board](14-board.md) | how do I run it? |
+| 15 | [Smoke test, demonstrations, and a harder look](15-tests.md) | does it work here and now, what can it do, and would the tests notice if it did not? |
 | | [References](references.md) | papers, manuals, datasets, tools |

@@ -515,6 +515,47 @@ def frame():
     return save_plot(fig, "frame")
 
 
+def live():
+    """What the live camera can stand, with and without the steps that prepare a frame: size of the object, darkness, clutter."""
+    if not have("live"):
+        return False
+    r = load("live")
+    fig, axes = plt.subplots(1, 3, figsize=(11, 3.35), gridspec_kw=dict(width_ratios=(1, 1, 1.45)))
+    fig.subplots_adjust(left=0.055, right=0.985, bottom=0.185, top=0.8, wspace=0.24)
+    fig.text(0.02, 0.955, "What the camera can stand, with (solid) and without (dashed) the steps that prepare a frame", fontsize=BASE + 1, va="center")
+    for ax, key, before, after, x, tasks in ((axes[0], "anywhere", "whole frame", "cut out", [100 * v / 480 for v in r["sizes"]], ("mnist", "fashion")),
+                                             (axes[1], "dark", "as it is", "levelled", [100 * v for v in r["lights"]], ("cifar10", "tinyimagenet"))):
+        for t, c, m in zip(tasks, (PW, DW), "os"):
+            for step, style in ((before, (0, (3, 2))), (after, "-")):
+                y = [100 * v for v in r[key][t][step]["accurate"]]
+                ax.plot(x, y, color=c, ls=style, lw=2)
+                ring(ax, x, y, c, m)
+            ax.text(*dict(mnist=(52, 103), fashion=(52, 81), cifar10=(13, 91), tinyimagenet=(13, 48))[t], TITLES[t], color={PW: "#1757ac", DW: "#b8460f"}[c], fontsize=NOTE, ha="center")
+        ax.set_ylim(0, 108)
+        ax.set_ylabel("right, % (accurate mode)")
+    letter(axes[0], "a"), title(axes[0], "Small objects beside the middle")
+    axes[0].set_xlabel("height of the object, % of the frame")
+    letter(axes[1], "b"), title(axes[1], "The light goes out")
+    axes[1].set_xscale("log")
+    axes[1].set_xlim(110, 4.4)
+    axes[1].set_xticks([100, 50, 25, 10, 5], ["100", "50", "25", "10", "5"])
+    axes[1].xaxis.set_minor_formatter(NullFormatter())
+    axes[1].set_xlabel("brightness, % of daylight")
+    ax, rules = axes[2], r["search"]["rules"]
+    names = ["most confident square, accurate", "what stands out, accurate", "fast searches, accurate decides"]
+    walls = list(rules[names[0]]["walls"])
+    for k, (n, c, text) in enumerate(zip(names, ("#c9c9c9", MODE["fast"], MODE["accurate"]), ("most confident of 15 squares", "minus what all squares have in common", "fast searches, accurate decides"))):
+        clocks = rules[n]["clocks"]
+        ax.bar([i + 0.27 * (k - 1) for i in range(len(walls))], [100 * rules[n]["walls"][w][2] for w in walls], 0.25, color=c, label=f"{text}: {clocks / 1e5:.0f} ms")
+    ax.set_xticks(range(len(walls)), [w.replace(" ", "\n") for w in walls])
+    ax.grid(axis="x", visible=False)
+    ax.set_ylim(0, 108)
+    ax.set_ylabel("place and class right, %")
+    ax.legend(loc="upper left", ncols=1, handlelength=1, borderaxespad=0.1, labelspacing=0.25)
+    letter(ax, "c"), title(ax, "A photo on seven walls")
+    return save_plot(fig, "live")
+
+
 def resources():
     """How much of the chip each design takes."""
     b = load("overlay_build")
@@ -539,7 +580,7 @@ def resources():
     return save_plot(fig, "resources")
 
 
-FIGURES = [samples, maps, pareto, learning, bits, pruning, ps_ladder, pl_ladder, utilisation, sweep, cascade, calibration, switching, frame, resources]
+FIGURES = [samples, maps, pareto, learning, bits, pruning, ps_ladder, pl_ladder, utilisation, sweep, cascade, calibration, switching, frame, live, resources]
 
 if __name__ == "__main__":
     names = sys.argv[1:]

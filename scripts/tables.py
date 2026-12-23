@@ -282,9 +282,51 @@ def glance():
 TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
 
 
+# ------------------------------------------------------------------ chapter 15
+def demos():
+    d, rows = load("demos"), []
+    what = dict(digits=("MNIST", "digits on paper, large and small, high and low"), belt=("Fashion-MNIST", "clothes on a moving belt, the same film in all modes"),
+                cameras=("all three", "three cameras on one chip, another mode in every frame"), search=("CIFAR-10", "a photo somewhere on a wall: what is it, and where?"),
+                dusk=("CIFAR-10", "the light goes out and comes back"), slides=("Tiny ImageNet", "200 classes, the first five answers"))
+    for k, (name, text) in what.items():
+        r = d[k]
+        assert r["result"] == "ok"
+        rows.append([f"`{k}`", name, text, r["text"].replace(" of the network in", " of the network, in")])
+    return table(["demonstration", "dataset", "what it shows", "result on the simulated chip"], rows)
+
+
+def accidents():
+    d, rows = load("faults"), []
+    for same in zip(*(c["rows"] for c in d.values())):
+        t = lambda k: f"{sum(r[k] for r in same):,}"
+        rows.append([same[0]["accident"], t("cases"), t("repeated"), t("refused"), t("silent"), t("next_wrong")])
+    return table(["accident", "cases", "transfers repeated", "given up with a message", "wrong sums without a word", "next picture wrong"], rows, ["---"] + ["---:"] * 5)
+
+
+def changes():
+    rows = [r for r in load("mutants")["rows"] if r["result"] != "does not compile"]
+    files = dict.fromkeys(r["file"] for r in sorted(rows, key=lambda r: r["file"]))
+    out = [[f"`{f}`", len(g := [r for r in rows if r["file"] == f]), sum(r["result"] == "noticed" for r in g), sum(r["result"] == "survived" for r in g)] for f in files]
+    return table(["file", "changed designs", "noticed", "survived"], out + [["**all**", *(f"**{sum(o[k] for o in out)}**" for k in (1, 2, 3))]], ["---"] + ["---:"] * 3)
+
+
+def live_cost():
+    p, rows = load("ps_profile"), []
+    ms_ = lambda v: f"{v[0]:.0f} to {v[1]:.0f} ms" if v[1] >= 10 else f"{v[0]:.1f} to {v[1]:.1f} ms"
+    for name, first, second in (("digit on paper: cut out, scale", "live digit", "32 1"), ("garment: cut out, scale", "live garment", "32 1"), ("photo, bright or dark: measure, scale", "live dark", "32 3")):
+        a, b = p["python"][first]["ms"], p["frame"][second]["ms"]
+        if first != "live dark":
+            b = [v * (200 / 480) ** 2 for v in b]                          # the object that has been cut out is a small picture, about 200 x 200
+        rows.append([name, f"{p['python'][first]['instructions'] / 1e6:.1f} million", ms_([a[0] + b[0], a[1] + b[1]])])
+    return table(["a frame of 640 × 480 pixels", "instructions before the scaling", "one Cortex-A9 core, with the scaling"], rows, ["---", "---:", "---:"])
+
+
+TABLES += [demos, accidents, changes, live_cost]
+
+
 # ------------------------------------------------------------------ single numbers
 def value(name):
-    """v:accuracy cifar10 accurate, v:clocks mnist fast, v:ms ..., v:fps ..., v:build multi mhz, v:words rtl_random ..."""
+    """v:accuracy cifar10 accurate, v:clocks mnist fast, v:ms ..., v:fps ..., v:build multi mhz, v:words rtl_random, v:sweep 8 16 2 3 all ..."""
     f = name.split()
     if f[0] in ("accuracy", "accuracy1"):
         n = MODES[f[1]].get(f[2], f[2])
@@ -295,6 +337,24 @@ def value(name):
     if f[0] == "build":
         v = load("overlay_build")[f[1]][f[2]]
         return f"{v:,.0f}" if f[2] != "seconds" else f"{v / 60:.0f}"
+    if f[0] == "sweep":                                                    # inputs, outputs, pixels, kernel rows, all modes or the narrowest one: percent faster than the design
+        q = {(q["pi"], q["po"], q["px"], q["dr"]): q for q in load("design_space")["sweep"]}
+        new, own = q[tuple(map(int, f[1:5]))], q[8, 16, 2, 1]
+        return f"{100 * (new['speed'] if f[5] == 'all' else own['clocks']['mnist w25_r16'] / new['clocks']['mnist w25_r16']) - 100:.0f}"
+    if f[0] == "live":                                                     # section, dataset, step, mode, position
+        return f"{100 * load('live')[f[1]][f[2]][f[3].replace('_', ' ')][f[4]][int(f[5])]:.0f}"
+    if f[0] == "search":                                                   # number of the rule; place, class or both; mean of all walls
+        walls = list(load("live")["search"]["rules"].values())[int(f[1])]["walls"].values()
+        return f"{100 * sum(w[('place', 'class', 'both').index(f[2])] for w in walls) / len(walls):.0f}"
+    if f[0] == "accidents":
+        return f"{sum(r['cases'] for c in load('faults').values() for r in c['rows']):,}"
+    if f[0] == "shapes":
+        n = load("rtl_shapes")["networks"]
+        assert not any(r["different"] or r["clocks"] != r["predicted"] for r in n)
+        return f"{len(n):,}" if f[1] == "networks" else f"{sum(r['words'] for r in n):,}"
+    if f[0] == "changes":
+        r = [r["result"] for r in load("mutants")["rows"] if r["result"] != "does not compile"]
+        return str(len(r) if f[1] == "all" else r.count(f[1]))
     if f[0] == "words":
         return f"{sum(r['words'] for r in load(f[1])):,}"
     raise KeyError(name)

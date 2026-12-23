@@ -4,23 +4,27 @@ The repository contains everything that the PYNQ-Z2 needs: bitstreams, their har
 
 | step | input | what it shows | where |
 |---|---|---|---|
+| 0 | thirty stored pictures | does everything work, from the files to the web page? | [`smoke.py`](../pynq/smoke.py) |
 | 1 | one digit, one layer | registers, DMA, caches, arithmetic, clocks | [`1_first_steps.ipynb`](../pynq/notebooks/1_first_steps.ipynb) |
 | 2 | **MNIST**, **Fashion-MNIST** | all modes, with and without the logic; three designs | [`2_simple_datasets.ipynb`](../pynq/notebooks/2_simple_datasets.ipynb) |
 | 3 | **CIFAR-10**, **Tiny ImageNet** | medium datasets, trade-offs, the adaptive mode | [`3_medium_datasets.ipynb`](../pynq/notebooks/3_medium_datasets.ipynb) |
-| 4 | a webcam | the smart camera | [`4_live_camera.ipynb`](../pynq/notebooks/4_live_camera.ipynb), [`camera.py`](../pynq/camera.py) |
+| 4 | films, a webcam | the smart camera | [`4_live_camera.ipynb`](../pynq/notebooks/4_live_camera.ipynb), [`camera.py`](../pynq/camera.py), [`play.py`](../demo/play.py) |
 
-**What has been tried.** No board was available. The bitstreams have been read back into gates and simulated with the driver ([Section 12.4](12-verification.md#124-the-bits-themselves)). The notebooks have been executed on the simulated overlay, which gives the same words in the same clocks; the outputs that you see in them come from there. The processor
-engine ran as ARM code in QEMU. The programs of the board also ran with Python 3.8 and NumPy 1.19, so an older image is fine.
+**What has been tried.** No board was available. The bitstreams have been read back into gates and simulated with the driver ([Section 12.4](12-verification.md#124-the-bits-themselves)). The notebooks have been executed on the simulated overlay, which gives the same words in the same clocks; the outputs that you see in them come from there. The programs
+of the board also ran as 32-bit ARM code in the Ubuntu versions behind PYNQ 2.7 and 3.0, and through PYNQ's own Python code ([Section 15.7](15-tests.md#157-the-boards-own-software)).
 
 ## 14.1 Prepare the board, once
 
-A PYNQ image from 2.7 on and a network connection are enough. Open a terminal in the board's Jupyter page (*New → Terminal*); it is root and has PYNQ's Python environment, and the overlay needs both.
+An image of PYNQ 2.7, 3.0 or 3.1 and a network connection are enough. (PYNQ 4 has [removed this board](https://pynq.readthedocs.io/en/latest/changelog.html).) Open a terminal in the board's Jupyter page (*New → Terminal*); it is root and has PYNQ's Python environment, and the overlay needs both.
 
 ```bash
 cd /home/xilinx/jupyter_notebooks
 git clone https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera smartcam && cd smartcam
 python3 pynq/setup_board.py              # compiles the processor engine, downloads the test pictures of MNIST and Fashion-MNIST (5 MB)
+python3 pynq/smoke.py                    # does everything work? The first step that fails names the part, and says what it usually means
 ```
+
+The [smoke test](15-tests.md#151-the-smoke-test) needs no download and no webcam. When it ends with *Everything works*, the rest of this chapter is pleasure. Run it again after a `git pull`, or after a new image for the SD card.
 
 Over ssh do two things first; a plain `sudo python3` would not find the `pynq` package:
 
@@ -73,13 +77,21 @@ python3 pynq/run.py tinyimagenet --images 10000
 
 ## 14.5 Step 4: the camera
 
-Connect a USB webcam to the board.
+Without a webcam, the camera has films to look at. They are drawn from test pictures, so the page also says whether an answer is right:
+
+```bash
+python3 pynq/camera.py --source demo:digits           # also demo:belt, demo:search, demo:dusk, demo:slides
+python3 demo/play.py                                  # the same films without the page, each with marks to meet
+```
+
+As long as a dataset has not been downloaded, its film shows the pictures of the smoke test again and again. Only the slides need `python3 pynq/setup_board.py tinyimagenet`.
+
+Then connect a USB webcam to the board.
 
 ```bash
 python3 pynq/camera.py                                # CIFAR-10 classes, mode auto
-python3 pynq/camera.py --task mnist                   # show it digits on paper, written with a thick pen
+python3 pynq/camera.py --task mnist                   # show it digits on paper
 python3 pynq/camera.py --grid 5x3                     # where is the object?
-python3 pynq/camera.py --source cifar10               # no webcam: the test pictures play the camera
 ```
 
 The page at `http://<address of the board>:8080` shows the picture, the probabilities, and the times, and has a button for every mode. The LEDs of the board show the class in binary.
@@ -130,14 +142,17 @@ SMARTCAM_SIMULATE=1 jupyter lab pynq/notebooks
 
 | symptom | look at |
 |---|---|
+| anything | `python3 pynq/smoke.py`: the first step that fails names the part ([Section 15.1](15-tests.md#151-the-smoke-test)) |
 | `No module named 'pynq'` | the Python environment of PYNQ is not active (Section 14.1) |
 | LD5 does not blink green | the clock, `Clocks.fclk0_mhz`; or the bitstream was not loaded |
 | the board hangs at the first register access | no overlay in the chip, or another one |
-| `TimeoutError` | `cam.logic.status()` names the phase in which the engine waits and the words in both FIFOs; `cam.logic.reset()` clears everything |
-| LD4 is red | a transfer failed: a buffer that does not come from `pynq.allocate`, or one from before the overlay was loaded |
+| `TransferError` | its text names the direction and the reason, and if nothing moves any more, the phase in which the engine waits and the words in both FIFOs; `cam.logic.reset()` clears everything |
+| `cam.logic.errors` counts, the page shows *transfers repeated* | words get damaged on their way; the answers are right all the same, but look at the power supply |
+| LD4 is red | the last transfer failed: a buffer that does not come from `pynq.allocate`, or one from before the overlay was loaded |
 | wrong words in step 1 | the width of port HP0. `open_board` sets it to 64 bits after loading; another program may have changed it |
+| a digit is not found | one digit at a time, in the middle square of the frame, higher than a tenth of it, written with a thick pen |
 | right at 100 MHz, wrong at a higher clock | timing; 100 MHz is the clock of the file |
 | the webcam does not open | `ls /dev/video*`; another program may be using it |
 
 ---
-[Contents](README.md) · previous: [13 · Results](13-results.md) · [References](references.md)
+[Contents](README.md) · previous: [13 · Results](13-results.md) · next: [15 · Tests and demonstrations](15-tests.md)

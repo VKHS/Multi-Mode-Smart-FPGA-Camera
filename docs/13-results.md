@@ -117,7 +117,7 @@ The engine is limited by memory, not by logic. A wide weight memory is the price
 
 ## 13.6 Possible next steps
 
-* Three kernel rows per clock with a line buffer, or four pixels per clock: 17 to 26 % more speed from the 44 unused DSP slices ([Section 7.3](07-strategies.md#73-other-sizes)).
+* Three kernel rows per clock with a line buffer, or four pixels per clock: <!-- v:sweep 8 8 4 1 all -->17<!-- /v --> to <!-- v:sweep 16 8 2 3 all -->29<!-- /v --> % more speed from the 44 unused DSP slices ([Section 7.3](07-strategies.md#73-other-sizes)).
 * Skipping zeros: a quarter of the weights can be removed for 0.3 points ([Section 3.5](03-networks.md#35-pruning-zeros-do-not-make-a-layer-shorter)), but the engine spends a clock on each of them.
 * Sums per channel before the classifier: saves most of the 14 % that 200 classes cost.
 * Weights from the external memory, layer by layer, for networks beyond 256 KB.

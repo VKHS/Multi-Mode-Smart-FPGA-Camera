@@ -101,7 +101,11 @@ cam.select(mode="accurate")              # no transfer, no waiting
 a = cam(frame)
 a = cam.adaptive(frame, limit=0.8)       # fast first; a.mode says who answered
 p = cam.many(tiles)                      # several views of one frame in one transfer
+a, place = cam.find(frame)               # what stands out in the frame, and where: the fast network searches, the accurate one decides
+three = cam.mixed([("mnist", "eco", one), ("fashion", "accurate", two), ("cifar10", "fast", three)])      # three networks, one transfer
 ```
+
+`find` is explained in [Section 15.3](15-tests.md#153-what-the-demonstrations-have-found), `mixed` drives the three cameras of [Section 15.2](15-tests.md#152-demonstrations-that-are-tests).
 
 New modes are entries in a table (`MODES` in [`camnet/nets.py`](../camnet/nets.py)), or an argument of `SmartCamera`. Each of the 8 to 12 trained profiles of a task can be one.
 

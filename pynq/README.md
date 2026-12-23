@@ -3,7 +3,8 @@
 | file | content |
 |---|---|
 | `smartcam.py` | the driver: `Board`, `Channel` (one direction of the DMA), `Accelerator`, `Processor` (the same interface without the logic), `SmartCamera` (tasks, modes, preparation, answers) |
-| `camera.py` | the live camera: webcam, film or dataset in, a web page with buttons for modes and networks out |
+| `smoke.py` | does everything work, from the files to the web page? One command, and the first step that fails names the part |
+| `camera.py` | the live camera: webcam, film, dataset or demonstration in, a web page with buttons for modes and networks out |
 | `run.py` | datasets from the command line: accuracy, times, comparison with the processor |
 | `measure.py` | the measurement behind `run.py` and the notebooks |
 | `setup_board.py` | once per board: compiles the processor engine, downloads the datasets |
@@ -16,6 +17,7 @@ cam = SmartCamera(open_board())                # loads overlay/smartcam.bit, thr
 cam.select("cifar10", "fast")
 print(cam(picture))                            # truck (91 %), mode fast, 0.17 ms in the logic
 print(cam.adaptive(picture))                   # asks the accurate network when the fast one is not sure
+print(cam.find(frame))                         # what stands out in a large frame, and where
 ```
 
-Step by step: [chapter 14](../docs/14-board.md). Without a board, `SMARTCAM_SIMULATE=1` lets `open_board()` return the simulated overlay; everything else stays the same.
+Step by step: [chapter 14](../docs/14-board.md). Without a board, `SMARTCAM_SIMULATE=1` lets `open_board()` return the simulated overlay; everything else stays the same. With `SMARTCAM_SIMULATE=pynq` the class for the real board does its work through PYNQ's own Python code, down to the simulated chip.

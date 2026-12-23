@@ -1,6 +1,8 @@
 # Multi-Mode Smart FPGA Camera: Configurable Quantized CNN for Real-Time Vision
 
 [![verification](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml)
+[![smoke test](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml)
+[![demonstrations](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml/badge.svg)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml)
 [![ORCID](https://img.shields.io/badge/ORCID-0000--0003--4870--2768-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0000-0003-4870-2768)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -15,8 +17,13 @@ Image classification on the PYNQ-Z2, explained and built twice: first **entirely
 * **Three strategies on the same chip with the same driver**: one multiplier, the multi-mode engine, and one circuit per layer with 92,000 pictures per second.
 * **Finished overlays**: [`.bit` and `.hwh` files](overlay/README.md), the [Python program of the processor side](pynq/README.md) with a live web page, and four notebooks.
 * **A chain of checks** from the training to the bits in the file: every version computes the same integers, and every integer is compared.
+* **A smoke test and six demonstrations**: one command says whether a board works, and which part does not; films from simple to medium datasets show what the camera can do, with marks to meet.
 
 <p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
+
+The page of the camera, here with four of the demonstrations on the simulated chip: digits on paper, clothes on a belt, a photo somewhere on a wall, and a room that gets dark. The bars show who had the last word, the fast network (blue) or the accurate one (orange):
+
+<p align="center"><a href="docs/15-tests.md"><img src="figures/results/camera.gif" width="90%"></a></p>
 
 ## Results at a glance
 
@@ -42,10 +49,11 @@ not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doi
 
 | step | input | question | run it |
 |---|---|---|---|
+| 0 | thirty stored pictures | does everything work, from the files to the web page? | [`pynq/smoke.py`](docs/15-tests.md#151-the-smoke-test) |
 | 1 | one digit, one layer | do registers, DMA and arithmetic work? | [`1_first_steps.ipynb`](pynq/notebooks/1_first_steps.ipynb) |
 | 2 | **MNIST**, **Fashion-MNIST** (simple) | does the logic give the same answers as the processor, and how much faster? | [`2_simple_datasets.ipynb`](pynq/notebooks/2_simple_datasets.ipynb), `pynq/run.py mnist fashion --processor` |
 | 3 | **CIFAR-10**, **Tiny ImageNet** (medium) | what does each mode cost and gain; does the adaptive mode pay? | [`3_medium_datasets.ipynb`](pynq/notebooks/3_medium_datasets.ipynb), `pynq/run.py cifar10 tinyimagenet` |
-| 4 | a webcam | the smart camera | [`4_live_camera.ipynb`](pynq/notebooks/4_live_camera.ipynb), `pynq/camera.py` |
+| 4 | films with known content, a webcam | the smart camera | [`4_live_camera.ipynb`](pynq/notebooks/4_live_camera.ipynb), `demo/play.py`, `pynq/camera.py` |
 
 <p align="center"><a href="docs/01-task.md#13-from-simple-to-medium"><img src="figures/results/samples.png" width="100%"></a></p>
 
@@ -55,6 +63,7 @@ On a PYNQ-Z2, in a terminal of its Jupyter page ([over ssh](docs/14-board.md#141
 cd /home/xilinx/jupyter_notebooks
 git clone https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera smartcam && cd smartcam
 python3 pynq/setup_board.py                     # once: compiles the processor engine, downloads the test pictures
+python3 pynq/smoke.py                           # does everything work? The first step that fails names the part
 python3 pynq/run.py mnist fashion --processor   # loads overlay/smartcam.bit; all modes, with and without the logic
 python3 pynq/camera.py                          # live: open http://<address of the board>:8080
 ```
@@ -63,8 +72,11 @@ On a PC the same programs run on the simulated overlay:
 
 ```bash
 pip install -r requirements.txt && sudo apt-get install -y g++ verilator
+python pynq/smoke.py --simulate                            # does everything work? Needs no download
+python demo/play.py digits cameras --simulate --films      # two demonstrations, with a film of each in build/demo/
+python pynq/camera.py --source demo:digits --simulate      # live: open http://localhost:8080
+python pynq/setup_board.py                                 # the test pictures of the simple datasets
 python pynq/run.py mnist --images 100 --processor --simulate
-python pynq/camera.py --source fashion --simulate
 ```
 
 ## Contents
@@ -85,6 +97,7 @@ python pynq/camera.py --source fashion --simulate
 | 12 | [Verification](docs/12-verification.md) | how do we know that the bits in the file compute the network? |
 | 13 | [Results](docs/13-results.md) | accuracy, speed, resources, from MNIST to Tiny ImageNet |
 | 14 | [On the board](docs/14-board.md) | how do I run it? |
+| 15 | [Smoke test, demonstrations, and a harder look](docs/15-tests.md) | does it work here and now, what can it do, and would the tests notice if it did not? |
 | | [References](docs/references.md) | papers, manuals, datasets, tools |
 
 ## A short tour
@@ -127,18 +140,25 @@ So the camera can decide within a frame: the fast network answers, and the accur
 
 <p align="center"><a href="docs/08-engine.md#88-to-100-mhz"><img src="figures/diagrams/floorplan.png" width="100%"></a></p>
 
+### What a camera meets
+
+Test pictures are cut out, bright and in the middle. The world is not. [Chapter 15](docs/15-tests.md) lets the camera look at films, finds three weak points, and repairs them:
+
+<p align="center"><a href="docs/15-tests.md#153-what-the-demonstrations-have-found"><img src="figures/results/live.png" width="100%"></a></p>
+
 ## The repository
 
 | folder | content |
 |---|---|
-| [`docs/`](docs/README.md) | the fourteen chapters |
+| [`docs/`](docs/README.md) | the fifteen chapters |
 | `camnet/` | the networks, their integers, the compiler from a network to commands, the clock model, the generator of the streaming circuit |
 | [`train/`](train/README.md) | training of the supernets, with rounding in the loop |
 | [`ps/`](ps/README.md) | the processor-only engine in C++ and NEON |
 | [`rtl/`](rtl/README.md), [`hls/`](hls/README.md) | the accelerators in Verilog, the engine in HLS C++ |
 | [`overlay/`](overlay/README.md), [`vivado/`](vivado/README.md) | bitstreams, the circuit around the accelerators, two ways to build them |
-| [`pynq/`](pynq/README.md) | the program on the board: driver, live camera, notebooks |
-| [`sim/`](sim/README.md), `tb/`, `tests/` | every version against the reference |
+| [`pynq/`](pynq/README.md) | the program on the board: smoke test, driver, live camera, notebooks |
+| [`demo/`](demo/README.md) | films with known content for the camera, each with marks to meet |
+| [`sim/`](sim/README.md), `tb/`, `tests/` | every version against the reference; accidents, networks drawn by lot, changed circuits |
 | [`experiments/`](experiments/README.md), `results/` | the scripts behind the numbers, and the numbers |
 | [`figures/`](figures/scripts) | the scripts that draw every figure |
 | [`data/`](data/README.md), `weights/` | datasets (downloaded), trained integer networks |
@@ -146,10 +166,11 @@ So the camera can decide within a frame: the fast network answers, and the accur
 ## Run everything
 
 ```bash
-scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about an hour on two cores
+scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about three hours on two cores
 ```
 
-[GitHub Actions](.github/workflows/ci.yml) repeats the checks on every push, from the arithmetic through the simple and the medium datasets to the gates in the bitstreams, and keeps the results as artifacts.
+GitHub repeats the checks on every push and keeps the results as artifacts: the [smoke test](.github/workflows/smoke.yml) with Python 3.8 to 3.15, through three versions of PYNQ and as 32-bit ARM code; the [demonstrations](.github/workflows/demo.yml) with their films; and the [verification](.github/workflows/ci.yml), from the arithmetic through the simple and the medium datasets to
+the gates in the bitstreams.
 
 ## License
 
