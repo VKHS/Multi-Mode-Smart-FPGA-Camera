@@ -65,22 +65,84 @@ def test_adaptive(cam):
     assert unsure.clocks > sure.clocks and unsure.ms["logic"] > sure.ms["logic"]
 
 
-def test_errors_and_reset(cam):
-    logic = cam.logic
-    with pytest.raises(TimeoutError):                                     # an answer is expected, but nothing was sent
-        logic.receive.start(logic.answer, len(logic.answer))
-        logic.receive.wait(0.2)
-    logic.reset()
-    cam.select("mnist", "eco")
+def test_errors_and_reset(cam, monkeypatch):
+    from smartcam import TransferError
+
+    logic, task = cam.logic, "mnist"
+    monkeypatch.setattr(logic.board, "patience", 0.05)
+    cam.select(task, "eco")
     x = cam.prepare(pictures(1, 3)[0])
-    small = logic._buffer(2)                                             # an answer that does not fit its buffer
-    buffer, pixels = logic.frames["mnist", cam.profile]
+    buffer, pixels, answer = logic.frames[task, cam.profile]
     pixels[:] = x.reshape(-1)
-    with pytest.raises(RuntimeError):
-        logic._transfer(buffer, 1, small)
+    buffer.flush()
+    with pytest.raises(TransferError, match="no word has moved"):         # the command at the end, which asks for the answer, stays away
+        logic._once(buffer[:-1], answer)
+    assert logic.status()["receiving"]
+    logic.reset()
+    with pytest.raises(TransferError, match="longer than its buffer"):    # an answer that does not fit
+        logic._once(buffer, answer[:2])
     logic.reset()                                                         # the tables survive a reset
-    assert (logic.run("mnist", cam.profile, x)[0] == run(cam.nets["mnist"], cam.profile, x[None])[0]).all()
-    assert cam.logic.board.counters()["errors"] == 0                      # no violation of the bus protocol in all of these tests
+    assert (logic.run(task, cam.profile, x)[0] == run(cam.nets[task], cam.profile, x[None])[0]).all()
+    assert logic.errors == 0 and logic.board.counters()["errors"] == 0    # no violation of the bus protocol in all of these tests
+
+
+def test_a_damaged_transfer_is_repeated(cam):
+    x = cam.select("fashion", "fast").prepare(pictures(1, 6)[0])
+    want = run(cam.nets["fashion"], cam.profile, x[None])[0]
+    before = cam.logic.errors
+    cam.logic.board.set("bad_read", 5)                                    # a pixel arrives with an error of the memory: the sums would be wrong
+    assert (cam.logic.run("fashion", cam.profile, x)[0] == want).all()
+    assert cam.logic.errors == before + 1 and "sending" in cam.logic.trouble
+
+
+def test_modes_and_tasks_mixed_in_one_transfer(cam):
+    """The change of the mode costs no clock: sorted by mode or shuffled, the same pictures need the same number of clocks, to the last one."""
+    every = [(t, m) for t in cam.nets for m in cam.modes[t]]
+    jobs = [(t, m, p) for p, (t, m) in zip(pictures(48, 7), every * 6)]
+    answers, shuffled = cam.mixed(jobs), cam.logic.clocks
+    for (task, mode, p), a in zip(jobs, answers):
+        x = cam.select(task, mode).prepare(p)
+        assert a.mode == mode and a.index == run(cam.nets[task], cam.profile, x[None])[0].argmax()
+    cam.mixed(sorted(jobs, key=lambda j: every.index(j[:2])))
+    assert cam.logic.clocks == shuffled
+
+
+def test_more_pictures_than_one_transfer_takes(cam):
+    x = np.stack([cam.select("mnist", "eco").prepare(p) for p in pictures(150, 10)])
+    assert (cam.logic.run_batch("mnist", cam.profile, x) == run(cam.nets["mnist"], cam.profile, x)).all()
+    assert cam.logic.run_batch("mnist", cam.profile, x[:0]).shape[0] == 0
+
+
+def test_memory_is_used_again(cam):
+    """PYNQ 2.7 never takes contiguous memory back, so a camera that runs for hours must not ask for any."""
+    cam.select("mnist", "eco").many(pictures(15, 8))
+    before = cam.logic.board.buffers
+    for _ in range(20):
+        cam.many(pictures(15, 8)), cam(pictures(1, 8)[0])
+    assert cam.logic.board.buffers == before
+
+
+@pytest.mark.parametrize("wrong", [lambda x: x / 255.0, lambda x: x.astype(int) * 2, lambda x: x[None], lambda x: x[:0], lambda x: np.repeat(x, 5, 2), lambda x: "cat.jpg", lambda x: None])
+def test_things_that_are_no_pictures(cam, wrong):
+    with pytest.raises((TypeError, ValueError), match="a picture"):
+        cam(wrong(pictures(1)[0]))
+
+
+def test_other_forms_of_the_same_picture(cam):
+    x = cam.select("mnist", "fast") and pictures(1, 9)[0]
+    want = cam(x).probabilities
+    rgba = np.concatenate([np.repeat(x, 3, 2), np.zeros_like(x)], 2)      # grey as R = G = B, and a transparency that does not count
+    for same in (x[..., 0], x.astype(int), x[..., 0].tolist(), rgba):
+        assert np.abs(cam(same).probabilities - want).max() < 0.05
+    big = np.zeros((4200, 8400, 1), np.uint8) + 200                       # beyond 4,096 lines the 32-bit sums of ps/frame.h would overflow
+    assert (cam.prepare(big) == 200).all()
+
+
+def test_unknown_names(cam):
+    for wrong in (dict(task="svhn"), dict(mode="turbo")):
+        with pytest.raises(ValueError, match="only"):
+            cam.select(**wrong)
+    assert cam.task in cam.modes and cam.mode in cam.modes[cam.task]
 
 
 class Film:
