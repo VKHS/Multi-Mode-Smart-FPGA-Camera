@@ -17,7 +17,7 @@
 # with longer and warmer moves (tiles:temperature), which shortens the wires of the largest chain by 38 %.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-design=${1:?which design: multi, serial, stream, stream_fashion or stream_cifar10}; freq=${2:-}; seed=${3:-1}
+design=${1:?which design: multi, serial, stream, stream_fashion or stream_cifar10}; freq=${2:-}; seed=${3:-}
 out=build/overlay/$design
 mkdir -p "$out"
 export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798200000}         # the date in the files, 25 December 2026: the same sources give the same files on any day
@@ -27,7 +27,7 @@ case $design in
            files="cam_back cam_chain cam_control cam_core cam_front cam_lane cam_mem" ;;
   serial)  define=-DSERIAL; core=cam_serial; name=smartcam_serial; freq=${freq:-115}; options="--vopt spread=1.6"
            files="cam_control cam_lane cam_mem cam_serial" ;;
-  stream_cifar10) define=-DSTREAM; core=cam_stream; name=smartcam_$design; freq=${freq:-105}; options="--vopt spread=1.6 --vopt anneal=12:4e-6"; net=nets/cifar10.v ;;
+  stream_cifar10) define=-DSTREAM; core=cam_stream; name=smartcam_$design; freq=${freq:-105}; options="--vopt spread=1.6 --vopt anneal=12:4e-6"; net=nets/cifar10.v; seed=${seed:-6} ;;
   stream*) define=-DSTREAM; core=cam_stream; name=smartcam_$design; freq=${freq:-105}; options="--vopt spread=1.6 --vopt floorplan=overlay/floorplan_right.txt --vopt anneal=12:4e-6"
            data=${design#stream_}; [ "$data" = stream ] || net=nets/$data.v ;;       # the circuit of another network, in the place of the one for MNIST
   *) echo "unknown design $design"; exit 1 ;;
@@ -44,7 +44,7 @@ blocks="*cam_control* *cam_front* *cam_back* *cam_feature* *cam_dma* *cam_serial
     synth_xilinx -family xc7 -top cam_overlay -flatten; $merge tee -o ../$out/stat.txt stat; write_json ../$out/top.json" > "../$out/yosys_messages.log" 2>&1)
 begin=$SECONDS
 # shellcheck disable=SC2086
-"${NEXTPNR:-nextpnr-himbaechel}" --device xc7z020clg400-1 -o xdc=overlay/pynq_z2.xdc --json "$out/top.json" --router router2 --freq "$freq" --seed "$seed" \
+"${NEXTPNR:-nextpnr-himbaechel}" --device xc7z020clg400-1 -o xdc=overlay/pynq_z2.xdc --json "$out/top.json" --router router2 --freq "$freq" --seed "${seed:-1}" \
     --timing-allow-fail --report "$out/report.json" --write "$out/placed.json" -o fasm="$out/top.fasm" $options ${EXTRA:-} > "$out/pnr.log" 2>&1 || { tail -5 "$out/pnr.log"; exit 1; }
 echo "place and route: $((SECONDS - begin)) s" >> "$out/pnr.log"
 grep -E "Max frequency" "$out/pnr.log" | tail -1

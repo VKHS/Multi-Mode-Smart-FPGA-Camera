@@ -55,24 +55,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {design: serial, file: smartcam_serial, n: 1, extra: '', mhz: '', k: 0}
-          - {design: serial, file: smartcam_serial, n: 2, extra: '', mhz: '', k: 1}
-          - {design: serial, file: smartcam_serial, n: 3, extra: '', mhz: '', k: 2}
-          - {design: serial, file: smartcam_serial, n: 4, extra: '', mhz: '', k: 3}
-          - {design: serial, file: smartcam_serial, n: 5, extra: '', mhz: '', k: 4}
-          - {design: serial, file: smartcam_serial, n: 1, extra: '--vopt anneal=12:4e-6', mhz: '', k: 5}
-          - {design: serial, file: smartcam_serial, n: 2, extra: '--vopt anneal=12:4e-6', mhz: '', k: 6}
-          - {design: serial, file: smartcam_serial, n: 3, extra: '--vopt anneal=12:4e-6', mhz: '', k: 7}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1, extra: '', mhz: '', k: 8}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1, extra: '', mhz: '', k: 9}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 2, extra: '', mhz: '', k: 10}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 3, extra: '', mhz: '', k: 11}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 4, extra: '', mhz: '', k: 12}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 5, extra: '', mhz: '', k: 13}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 6, extra: '', mhz: '', k: 14}
-          - {design: multi, file: smartcam, n: 1, extra: '', mhz: '', k: 15}
-          - {design: stream, file: smartcam_stream, n: 1, extra: '', mhz: '', k: 16}
-          - {design: stream_fashion, file: smartcam_stream_fashion, n: 1, extra: '', mhz: '', k: 17}
+          - {design: serial, file: smartcam_serial, n: 6, extra: '', mhz: '', k: 0}
+          - {design: serial, file: smartcam_serial, n: 7, extra: '', mhz: '', k: 1}
+          - {design: serial, file: smartcam_serial, n: 8, extra: '', mhz: '', k: 2}
+          - {design: serial, file: smartcam_serial, n: 9, extra: '', mhz: '', k: 3}
+          - {design: serial, file: smartcam_serial, n: 10, extra: '', mhz: '', k: 4}
+          - {design: serial, file: smartcam_serial, n: 11, extra: '', mhz: '', k: 5}
+          - {design: serial, file: smartcam_serial, n: 12, extra: '', mhz: '', k: 6}
+          - {design: serial, file: smartcam_serial, n: 13, extra: '', mhz: '', k: 7}
+          - {design: serial, file: smartcam_serial, n: 14, extra: '', mhz: '', k: 8}
+          - {design: serial, file: smartcam_serial, n: 15, extra: '', mhz: '', k: 9}
+          - {design: serial, file: smartcam_serial, n: 16, extra: '', mhz: '', k: 10}
+          - {design: serial, file: smartcam_serial, n: 17, extra: '', mhz: '', k: 11}
+          - {design: multi, file: smartcam, n: 2, extra: '', mhz: '', k: 12}
+          - {design: multi, file: smartcam, n: 3, extra: '', mhz: '', k: 13}
+          - {design: multi, file: smartcam, n: 4, extra: '', mhz: '', k: 14}
+          - {design: multi, file: smartcam, n: 5, extra: '', mhz: '', k: 15}
+          - {design: multi, file: smartcam, n: 6, extra: '', mhz: '', k: 16}
+          - {design: multi, file: smartcam, n: 7, extra: '', mhz: '', k: 17}
+          - {design: multi, file: smartcam, n: 8, extra: '', mhz: '', k: 18}
     env:
       DESIGN: ${{ matrix.design }}
       FILE: ${{ matrix.file }}
