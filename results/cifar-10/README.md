@@ -27,7 +27,7 @@ python reproduce.py cifar-10        # runs all of this again and compares, byte 
 ## The same integers everywhere
 
 The tables say how many test pictures an implementation has worked on. For every one of them the sums of all 10 classes are equal to the reference, so the answers are, too:
-**22 implementations, 4,460,800 sums compared, 0 differ.**
+**22 implementations, 4,852,800 sums compared, 0 differ.**
 
 ### On the processor (PS)
 
@@ -46,7 +46,7 @@ The tables say how many test pictures an implementation has worked on. For every
 | implementation | code | `eco` | `fast` | `balanced` | `accurate` | `stream` |
 |---|---|---:|---:|---:|---:|---:|
 | Verilog, multi-mode engine | [`rtl/cam_core.v`](../../rtl/cam_core.v) | 10,000 | 10,000 | 10,000 | 10,000 |  |
-| Verilog, one multiplier | [`rtl/cam_serial.v`](../../rtl/cam_serial.v) | 200 | 200 | 200 | 200 |  |
+| Verilog, one multiplier | [`rtl/cam_serial.v`](../../rtl/cam_serial.v) | 10,000 | 10,000 | 10,000 | 10,000 |  |
 | Verilog, one circuit per layer | [`rtl/cam_stream.v`](../../rtl/cam_stream.v) |  |  |  |  | 10,000 |
 | HLS C++ with AMD's ap_int, multi-mode engine | [`hls/smart_cam.cpp`](../../hls/smart_cam.cpp) | 200 | 200 | 200 | 200 |  |
 | HLS C++ with AMD's ap_int, one multiplier | [`hls/serial_cam.cpp`](../../hls/serial_cam.cpp) | 50 | 50 | 50 | 50 |  |

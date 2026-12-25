@@ -18,7 +18,7 @@ Right answers in per cent, of 10,000 test pictures each, with the integers that 
 |---|---:|---:|---:|---:|
 | [MNIST](mnist/README.md) | 22 | 485,280 | 4,852,800 | 0 |
 | [Fashion-MNIST](fashion-mnist/README.md) | 22 | 485,280 | 4,852,800 | 0 |
-| [CIFAR-10](cifar-10/README.md) | 22 | 446,080 | 4,460,800 | 0 |
+| [CIFAR-10](cifar-10/README.md) | 22 | 485,280 | 4,852,800 | 0 |
 | [Tiny ImageNet](tiny-imagenet/README.md) | 17 | 414,680 | 82,936,000 | 0 |
 
 `python reproduce.py <dataset>` repeats a page: [Chapter 19](../docs/19-reproduce.md).
