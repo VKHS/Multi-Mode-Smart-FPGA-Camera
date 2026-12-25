@@ -45,7 +45,7 @@ blocks="*cam_control* *cam_front* *cam_back* *cam_feature* *cam_dma* *cam_serial
 begin=$SECONDS
 # shellcheck disable=SC2086
 "${NEXTPNR:-nextpnr-himbaechel}" --device xc7z020clg400-1 -o xdc=overlay/pynq_z2.xdc --json "$out/top.json" --router router2 --freq "$freq" --seed "$seed" \
-    --timing-allow-fail --report "$out/report.json" --write "$out/placed.json" -o fasm="$out/top.fasm" $options ${EXTRA:-} > "$out/pnr.log" 2>&1
+    --timing-allow-fail --report "$out/report.json" --write "$out/placed.json" -o fasm="$out/top.fasm" $options ${EXTRA:-} > "$out/pnr.log" 2>&1 || { tail -5 "$out/pnr.log"; exit 1; }
 echo "place and route: $((SECONDS - begin)) s" >> "$out/pnr.log"
 grep -E "Max frequency" "$out/pnr.log" | tail -1
 python3 overlay/bitstream.py write "$out/top.fasm" "$out/$name.bit" --database "$PRJXRAY_DB"

@@ -26,7 +26,7 @@ jobs:
         id: ready
         with:
           path: ~/nextpnr
-          key: nextpnr-1-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
+          key: nextpnr-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
       - uses: actions/checkout@v5
         if: steps.ready.outputs.cache-hit != 'true'
         with:
@@ -42,12 +42,12 @@ jobs:
         run: |
           git clone -q https://github.com/YosysHQ/nextpnr source && cd source
           git checkout -q "$NEXTPNR_COMMIT" && git submodule update -q --init --recursive && git apply ../overlay/nextpnr.patch
-          cmake . -B build -G Ninja -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_XILINX_DEVICES=xc7z020 -DHIMBAECHEL_PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" -DBUILD_PYTHON=OFF -DCMAKE_CXX_FLAGS=-DNPNR_DISABLE_THREADS
+          cmake . -B build -G Ninja -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_XILINX_DEVICES=xc7z020 -DHIMBAECHEL_PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" -DBUILD_PYTHON=OFF
           cmake --build build
           mkdir -p ~/nextpnr && cp -r build/nextpnr-himbaechel build/share ~/nextpnr/
 
   bits:
-    name: ${{ matrix.file }} ${{ matrix.n }} ${{ matrix.extra }}
+    name: ${{ matrix.file }} seed ${{ matrix.n }} ${{ matrix.extra }} ${{ matrix.mhz }} (${{ matrix.k }})
     needs: tools
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -55,24 +55,24 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {design: serial, file: smartcam_serial, n: 1, extra: ''}
-          - {design: serial, file: smartcam_serial, n: 2, extra: ''}
-          - {design: serial, file: smartcam_serial, n: 3, extra: ''}
-          - {design: serial, file: smartcam_serial, n: 4, extra: ''}
-          - {design: serial, file: smartcam_serial, n: 5, extra: ''}
-          - {design: serial, file: smartcam_serial, n: 1, extra: '--vopt anneal=12:4e-6'}
-          - {design: serial, file: smartcam_serial, n: 2, extra: '--vopt anneal=12:4e-6'}
-          - {design: serial, file: smartcam_serial, n: 3, extra: '--vopt anneal=12:4e-6'}
-          - {design: serial, file: smartcam_serial, n: 4, extra: '--vopt anneal=12:4e-6'}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1, extra: ''}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 2, extra: ''}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 3, extra: ''}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 4, extra: ''}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 5, extra: ''}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 6, extra: ''}
-          - {design: multi, file: smartcam, n: 1, extra: ''}
-          - {design: stream, file: smartcam_stream, n: 1, extra: ''}
-          - {design: stream_fashion, file: smartcam_stream_fashion, n: 1, extra: ''}
+          - {design: serial, file: smartcam_serial, n: 1, extra: '', mhz: '', k: 0}
+          - {design: serial, file: smartcam_serial, n: 2, extra: '', mhz: '', k: 1}
+          - {design: serial, file: smartcam_serial, n: 3, extra: '', mhz: '', k: 2}
+          - {design: serial, file: smartcam_serial, n: 4, extra: '', mhz: '', k: 3}
+          - {design: serial, file: smartcam_serial, n: 5, extra: '', mhz: '', k: 4}
+          - {design: serial, file: smartcam_serial, n: 1, extra: '--vopt anneal=12:4e-6', mhz: '', k: 5}
+          - {design: serial, file: smartcam_serial, n: 2, extra: '--vopt anneal=12:4e-6', mhz: '', k: 6}
+          - {design: serial, file: smartcam_serial, n: 3, extra: '--vopt anneal=12:4e-6', mhz: '', k: 7}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1, extra: '', mhz: '', k: 8}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1, extra: '', mhz: '', k: 9}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 2, extra: '', mhz: '', k: 10}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 3, extra: '', mhz: '', k: 11}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 4, extra: '', mhz: '', k: 12}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 5, extra: '', mhz: '', k: 13}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 6, extra: '', mhz: '', k: 14}
+          - {design: multi, file: smartcam, n: 1, extra: '', mhz: '', k: 15}
+          - {design: stream, file: smartcam_stream, n: 1, extra: '', mhz: '', k: 16}
+          - {design: stream_fashion, file: smartcam_stream_fashion, n: 1, extra: '', mhz: '', k: 17}
     env:
       DESIGN: ${{ matrix.design }}
       FILE: ${{ matrix.file }}
@@ -87,7 +87,7 @@ jobs:
       - uses: actions/cache/restore@v5
         with:
           path: ~/nextpnr
-          key: nextpnr-1-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
+          key: nextpnr-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
           fail-on-cache-miss: true
       - uses: actions/setup-python@v6
         with:
@@ -97,7 +97,7 @@ jobs:
           install: yosys libboost-iostreams1.83.0 libboost-program-options1.83.0 libboost-thread1.83.0
       - run: pip install numpy
       - name: Synthesis, places, wires, bits
-        run: NEXTPNR=~/nextpnr/nextpnr-himbaechel PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" overlay/build.sh "$DESIGN" "" ${{ matrix.n }}
+        run: NEXTPNR=~/nextpnr/nextpnr-himbaechel PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" overlay/build.sh "$DESIGN" "${{ matrix.mhz }}" ${{ matrix.n }}
       - name: The same files as in overlay/?
         run: |
           cd "build/overlay/$DESIGN"
