@@ -23,7 +23,7 @@ python reproduce.py mnist               # or fashion-mnist, cifar-10, tiny-image
 | `hls` | PL | C++ for Vitis HLS, all three designs, with plain integers; the first 200 pictures (one multiplier: 50) again with AMD's `ap_int` | 10,000 |
 | `system` | PS + PL | the program of the board, DMA and accelerator on a simulated PYNQ-Z2, designs in Verilog and in C++; the Verilog with one multiplier gets 20 pictures | 1,000 |
 
-`--parts` and `--modes` choose, `--pictures 200` gives a quick look at everything in two minutes (`make quick`). A part whose tools are missing says so and is left out.
+`--parts` and `--modes` choose, `--pictures 200` gives a quick look at everything in four minutes on two cores (`make quick`). A part whose tools are missing says so and is left out.
 
 ## 19.2 What is compared
 

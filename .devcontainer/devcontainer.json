@@ -6,16 +6,16 @@
 		"ghcr.io/devcontainers/features/python:1": { "version": "os-provided", "installTools": false },
 		"ghcr.io/devcontainers/features/node:1": { "version": "22" }
 	},
-	"onCreateCommand": "sudo apt-get update && sudo apt-get install -y g++ verilator && pip install --user --break-system-packages -r requirements.txt jupyterlab ruff",
+	"onCreateCommand": "sudo apt-get update && sudo apt-get install -y g++ verilator iverilog qemu-user g++-arm-linux-gnueabihf && pip install --user --break-system-packages -r requirements.txt jupyterlab ruff",
 	"containerEnv": { "SMARTCAM_SIMULATE": "1" },
 	"forwardPorts": [8080, 8000],
 	"portsAttributes": {
 		"8080": { "label": "The camera", "onAutoForward": "openPreview" },
 		"8000": { "label": "The page for browsers", "onAutoForward": "openPreview" }
 	},
-	"postAttachCommand": "echo && echo 'python pynq/smoke.py                            does everything work? Half a minute' && echo 'python pynq/camera.py --source demo:digits      the live camera on the simulated chip, port 8080' && echo 'python web/build.py --serve                     the page for browsers, port 8000' && echo 'python -m pytest -q tests                       the tests' && echo",
+	"postAttachCommand": "echo && echo 'python pynq/smoke.py                            does everything work? Half a minute' && echo 'python pynq/camera.py --source demo:digits      the live camera on the simulated chip, port 8080' && echo 'python reproduce.py mnist --pictures 200         MNIST through every implementation: Python, C++, Verilog, HLS' && echo 'python web/build.py --serve                     the page for browsers, port 8000' && echo 'python -m pytest -q tests                       the tests' && echo",
 	"customizations": {
 		"vscode": { "extensions": ["ms-python.python", "ms-toolsai.jupyter", "mshr-h.veriloghdl"] },
-		"codespaces": { "openFiles": ["README.md", "pynq/notebooks/1_first_steps.ipynb"] }
+		"codespaces": { "openFiles": ["README.md", "results/mnist/README.md", "pynq/notebooks/1_first_steps.ipynb"] }
 	}
 }

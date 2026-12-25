@@ -1,7 +1,7 @@
 # Short names for the long commands.
 #
 #   make mnist                also: fashion-mnist, cifar-10, tiny-imagenet. All test pictures through every implementation, compared with results/
-#   make quick                the same for MNIST with 200 pictures, two minutes
+#   make quick                the same for MNIST with 200 pictures, four minutes on two cores
 #   make test                 the tests of all parts
 #   make rtl                  plain Verilog test bench with real pictures (Icarus and Verilator)
 #   make hls                  the three accelerators in C++, three kinds of numbers
