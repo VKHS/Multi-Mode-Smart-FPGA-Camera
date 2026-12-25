@@ -230,7 +230,8 @@ class Accelerator:
             x = np.random.default_rng(0).integers(0, 256, (n.profiles[name].size,) * 2 + (n.colours,), np.uint8)
             if (self.run(task, name, x)[0] != run(n, name, x[None])[0]).any():
                 raise RuntimeError(f"this overlay holds another network than {task}, {name}. Each design with one circuit per layer belongs to one file of weights: "
-                                   'nets={"mnist": Network.load("mnist_stream")} to smartcam_stream.bit, {"fashion": Network.load("fashion_stream")} to smartcam_stream_fashion.bit')
+                                   'nets={"mnist": Network.load("mnist_stream")} to smartcam_stream.bit, {"fashion": Network.load("fashion_stream")} to smartcam_stream_fashion.bit, '
+                                   '{"cifar10": Network.load("cifar10_stream")} to smartcam_stream_cifar10.bit')
 
     def run(self, task, name, picture):
         """One picture [r, r, colours] of the profile's size -> sums of the classes, best class."""
@@ -319,17 +320,19 @@ class Processor:
 class Answer:
     """What the camera says about one picture."""
 
-    def __init__(self, sums, names, scale, mode, ms, clocks):
+    def __init__(self, sums, names, scale, mode, ms, clocks, by="processor"):
         z = sums * scale
         p = np.exp(z - z.max())
         self.probabilities = p / p.sum()
         order = np.argsort(-self.probabilities, kind="stable")
         self.index, self.name, self.confidence = int(order[0]), names[order[0]], float(self.probabilities[order[0]])
         self.top = [(names[i], float(self.probabilities[i])) for i in order[:5]]
-        self.mode, self.ms, self.clocks = mode, ms, clocks
+        self.mode, self.ms, self.clocks, self.by = mode, ms, clocks, by
 
     def __repr__(self):
-        where = f"{self.ms['logic']:.2f} ms in the logic" if self.clocks else f"{self.ms['answer']:.1f} ms on the processor"
+        where = f"{self.ms['logic']:.2f} ms in the logic"
+        if not self.clocks:                                               # the accelerators in HLS C++ count no clocks
+            where = f"{self.ms['answer']:.1f} ms " + ("on the processor" if self.by == "processor" else "with both transfers")
         return f"{self.name} ({100 * self.confidence:.0f} %), mode {self.mode}, {where}"
 
 
@@ -419,7 +422,7 @@ class SmartCamera:
         sums, _ = self.logic.run(self.task, self.profile, x)
         t.append(time.perf_counter())
         ms = dict(prepare=1e3 * (t[1] - t[0]), answer=1e3 * (t[2] - t[1]), logic=self.logic.clocks / self.logic.mhz / 1e3 if self.logic.mhz else 0.0)
-        return Answer(sums, self.names[self.task], self.nets[self.task].logit[self.profile], self.mode, ms, self.logic.clocks)
+        return Answer(sums, self.names[self.task], self.nets[self.task].logit[self.profile], self.mode, ms, self.logic.clocks, self.logic.kind)
 
     def adaptive(self, picture, limit=0.8, modes=("fast", "accurate")):
         """The first mode, and the next one as long as the confidence stays below `limit`. The times add up; .mode says who had the last word."""
@@ -471,7 +474,7 @@ class SmartCamera:
         finally:
             self.select(mode=chosen)
         ms = dict(prepare=1e3 * (t[-1] - t[0] - spent), answer=1e3 * spent, logic=clocks / self.logic.mhz / 1e3 if self.logic.mhz else 0.0)
-        return Answer(z[k], self.names[self.task], 1.0, mode, ms, clocks), place
+        return Answer(z[k], self.names[self.task], 1.0, mode, ms, clocks, self.logic.kind), place
 
     def mixed(self, jobs):
         """Pictures for different tasks and modes, one transfer: [(task, mode, picture)] -> [Answer]. The times and clocks in the answers are averages."""
@@ -487,7 +490,7 @@ class SmartCamera:
         t.append(time.perf_counter())
         n = max(1, len(ready))
         ms = dict(prepare=1e3 * (t[1] - t[0]) / n, answer=1e3 * (t[2] - t[1]) / n, logic=self.logic.clocks / n / self.logic.mhz / 1e3 if self.logic.mhz else 0.0)
-        return [Answer(s, self.names[task], self.nets[task].logit[name], mode, ms, self.logic.clocks / n) for s, (task, name, _), (_, mode, _) in zip(sums, ready, jobs)]
+        return [Answer(s, self.names[task], self.nets[task].logit[name], mode, ms, self.logic.clocks / n, self.logic.kind) for s, (task, name, _), (_, mode, _) in zip(sums, ready, jobs)]
 
     def many(self, pictures):
         """Several views of one frame in a single transfer -> probabilities [n, classes]."""

@@ -12,8 +12,8 @@ from style import *
 
 PART = {"DMA and registers": "#191919", "control": PL, "protocol": PL, "feature memory": "#8d8d8d", "front end": DW, "back end": PW, "accelerator": PW, "classes": "#dd78aa",
         # the layers of the streaming design alternate between two families, so neighbours stay apart
-        "layer 1": "#0d3f80", "layer 2": "#b8460f", "layer 3": PW, "layer 4": DW, "layer 5": "#7fb2ee", "layer 6": "#f9b08c"}
-TITLE = {"serial": "one multiplier", "multi": "multi-mode engine", "stream": "one circuit per layer"}
+        "layer 1": "#0d3f80", "layer 2": "#b8460f", "layer 3": PW, "layer 4": DW, "layer 5": "#7fb2ee", "layer 6": "#f9b08c", "layer 7": "#4a6d99"}
+TITLE = {"serial": "one multiplier", "multi": "multi-mode engine", "stream": "chain for MNIST", "stream_cifar10": "chain for CIFAR-10"}
 N = 5                                                   # a tile of two slices is drawn with N x N points
 
 
@@ -49,20 +49,23 @@ def draw(ax, name):
 
 def floorplan():
     b = load("overlay_build")
-    names = [n for n in ("serial", "multi", "stream") if n in b]
-    fig = plt.figure(figsize=(11, 5.9))
-    fig.text(0.3 / 11, 1 - 0.24 / 5.9, "Three designs on the same chip: every placed look-up table, flip-flop, memory and DSP slice", fontsize=BASE + 1, va="center")
+    names = [n for n in TITLE if n in b]
+    H = 6.0
+    fig = plt.figure(figsize=(11, H))
+    fig.text(0.3 / 11, 1 - 0.24 / H, "The strategies on the same chip: every placed look-up table, flip-flop, memory and DSP slice", fontsize=BASE + 1, va="center")
     for k, n in enumerate(names):
-        x = 0.3 + 3.6 * k
-        ax = fig.add_axes([x / 11, 1.35 / 5.9, 3.2 / 11, 3.85 / 5.9])
+        x = 0.3 + 2.67 * k
+        ax = fig.add_axes([x / 11, 1.75 / H, 2.4 / 11, 3.55 / H])
         parts = draw(ax, n)
         d = b[n]
-        fig.text(x / 11, 5.36 / 5.9, f"{'abc'[k]}   {TITLE[n]}", fontsize=NOTE, fontweight="bold", va="center")
+        fig.text(x / 11, 5.46 / H, f"{'abcd'[k]}   {TITLE[n]}", fontsize=NOTE, fontweight="bold", va="center")
         for i, p in enumerate(parts):
-            fig.add_artist(Rectangle(((x + 1.07 * (i % 3)) / 11, (1.06 - 0.2 * (i // 3)) / 5.9), 0.11 / 11, 0.11 / 5.9, fc=PART[p], ec="none", transform=fig.transFigure))
-            fig.text((x + 0.16 + 1.07 * (i % 3)) / 11, (1.115 - 0.2 * (i // 3)) / 5.9, p.replace("DMA and registers", "DMA, registers"), fontsize=TICK - 0.5, va="center")
-        fig.text(x / 11, 0.3 / 5.9, f"{d['lut']:,} LUT   {d['ff']:,} FF   {d['dsp']} DSP   {d['bram36']:g} BRAM", fontsize=TICK, color=SOFT, va="center")
-        fig.text(x / 11, 0.12 / 5.9, f"{d['wires']:,} wires, {d['mhz']:.0f} MHz", fontsize=TICK, color=SOFT, va="center")
+            col, row = divmod(i, 5)
+            fig.add_artist(Rectangle(((x + 1.25 * col) / 11, (1.46 - 0.19 * row) / H), 0.11 / 11, 0.11 / H, fc=PART[p], ec="none", transform=fig.transFigure))
+            fig.text((x + 0.16 + 1.25 * col) / 11, (1.515 - 0.19 * row) / H, p.replace("DMA and registers", "DMA, registers"), fontsize=TICK - 0.5, va="center")
+        fig.text(x / 11, 0.46 / H, f"{d['lut']:,} LUT, {d['ff']:,} FF", fontsize=TICK, color=SOFT, va="center")
+        fig.text(x / 11, 0.29 / H, f"{d['dsp']} DSP, {d['bram36']:g} BRAM", fontsize=TICK, color=SOFT, va="center")
+        fig.text(x / 11, 0.12 / H, f"{d['wires']:,} wires, {d['mhz']:.0f} MHz", fontsize=TICK, color=SOFT, va="center")
     DIAGRAMS.mkdir(exist_ok=True)
     fig.savefig(DIAGRAMS / "floorplan.png", dpi=200)
     plt.close(fig)

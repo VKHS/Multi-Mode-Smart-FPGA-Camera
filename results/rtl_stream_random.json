@@ -5,8 +5,8 @@
   "pictures": 12,
   "sums": 130,
   "different": 0,
-  "clocks_per_picture": 1191.5,
-  "clocks_single": 2319,
+  "clocks_per_picture": 1089.0,
+  "clocks_single": 2317,
   "interrupted": false
  },
  {
@@ -15,8 +15,8 @@
   "pictures": 12,
   "sums": 130,
   "different": 0,
-  "clocks_per_picture": 1208.0833333333333,
-  "clocks_single": 2319,
+  "clocks_per_picture": 1107.090909090909,
+  "clocks_single": 2317,
   "interrupted": true
  },
  {
@@ -25,8 +25,8 @@
   "pictures": 12,
   "sums": 130,
   "different": 0,
-  "clocks_per_picture": 579.5,
-  "clocks_single": 1311,
+  "clocks_per_picture": 513.0,
+  "clocks_single": 1309,
   "interrupted": false
  },
  {
@@ -35,8 +35,8 @@
   "pictures": 12,
   "sums": 130,
   "different": 0,
-  "clocks_per_picture": 579.75,
-  "clocks_single": 1311,
+  "clocks_per_picture": 513.2727272727273,
+  "clocks_single": 1309,
   "interrupted": true
  },
  {
@@ -45,7 +45,7 @@
   "pictures": 12,
   "sums": 130,
   "different": 0,
-  "clocks_per_picture": 1141.75,
+  "clocks_per_picture": 1025.0,
   "clocks_single": 2426,
   "interrupted": false
  },
@@ -55,8 +55,48 @@
   "pictures": 12,
   "sums": 130,
   "different": 0,
-  "clocks_per_picture": 1142.0833333333333,
+  "clocks_per_picture": 1025.3636363636363,
   "clocks_single": 2426,
+  "interrupted": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "pictures": 12,
+  "sums": 130,
+  "different": 0,
+  "clocks_per_picture": 4168.0,
+  "clocks_single": 7772,
+  "interrupted": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "pictures": 12,
+  "sums": 130,
+  "different": 0,
+  "clocks_per_picture": 4168.272727272727,
+  "clocks_single": 7772,
+  "interrupted": true
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "pictures": 12,
+  "sums": 130,
+  "different": 0,
+  "clocks_per_picture": 1092.0,
+  "clocks_single": 3740,
+  "interrupted": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "pictures": 12,
+  "sums": 130,
+  "different": 0,
+  "clocks_per_picture": 1092.3636363636363,
+  "clocks_single": 3740,
   "interrupted": true
  }
 ]

@@ -4,40 +4,75 @@
 Fast or accurate is decided anew for every picture, and nothing is loaded into the chip for it.</p>
 
 <p align="center">
-<a href="https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/"><b>Try it in your browser</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-<a href="docs/17-your-classes.md"><b>Teach it your own things</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-<a href="docs/README.md"><b>Read the seventeen chapters</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
-<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/releases/latest"><b>Get the files for the board</b></a>
+<a href="#every-strategy-in-every-language"><b>Code: PS, RTL, HLS</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+<a href="results/README.md"><b>Results: MNIST to Tiny ImageNet</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+<a href="docs/README.md"><b>Nineteen chapters</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+<a href="docs/14-board.md"><b>On the board</b></a> &nbsp;&nbsp;|&nbsp;&nbsp;
+<a href="docs/17-your-classes.md"><b>Your own classes</b></a>
 </p>
 
-<p align="center"><a href="https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/"><img src="figures/page.gif" width="100%" alt="The page in the browser: a digit is written, the chip lights up layer by layer, and the small network answers. For a difficult picture the large one is asked too."></a></p>
+<p align="center"><a href="web/README.md"><img src="figures/page.gif" width="100%" alt="The page in the browser: a digit is written, the chip lights up layer by layer, and the small network answers. For a difficult picture the large one is asked too."></a></p>
 
 <p align="center">
-<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml"><img alt="verification" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml/badge.svg?branch=main"></a>
-<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml"><img alt="smoke test" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml/badge.svg?branch=main"></a>
-<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml"><img alt="demonstrations" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml/badge.svg?branch=main"></a>
-<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/synthetic.yml"><img alt="synthetic data" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/synthetic.yml/badge.svg?branch=main"></a>
-<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/page.yml"><img alt="page" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/page.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml?query=branch%3Amain"><img alt="mnist" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml?query=branch%3Amain"><img alt="fashion-mnist" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml?query=branch%3Amain"><img alt="cifar-10" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml?query=branch%3Amain"><img alt="tiny-imagenet" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/synthetic.yml?query=branch%3Amain"><img alt="synthetic data" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/synthetic.yml/badge.svg?branch=main"></a><br>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml?query=branch%3Amain"><img alt="verification" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml?query=branch%3Amain"><img alt="smoke test" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/smoke.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml?query=branch%3Amain"><img alt="demonstrations" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/demo.yml/badge.svg?branch=main"></a>
+<a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/page.yml?query=branch%3Amain"><img alt="page" src="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/page.yml/badge.svg?branch=main"></a>
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
 </p>
 
-<p align="center"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
+A configurable quantized CNN for real-time vision, explained step by step and built several times: first entirely on the processor of the PYNQ-Z2, then in its programmable logic, with three strategies, each in Verilog and in HLS C++. All versions compute the same integers, and one command proves it.
 
-Configurable quantized CNN for real-time vision, explained and built twice: first entirely on the processor of the PYNQ-Z2, then in its programmable logic. What you will find here and seldom elsewhere:
+## Every strategy in every language
 
-* **The whole way, step by step.** Seventeen chapters and five notebooks lead from a Python loop to 304 multiplications per clock and to the bits in the file. Every number in them comes from a script in this repository.
+| | on the processor (PS) | in the logic (PL), RTL in Verilog | in the logic (PL), HLS C++ | bitstream |
+|---|---|---|---|---|
+| **the network on the processor alone** | Python: [`camnet/integers.py`](camnet/integers.py), the definition<br>C++ and NEON: [`ps/engine.cpp`](ps/engine.cpp) | | | |
+| **one multiplier** | driver: [`pynq/smartcam.py`](pynq/smartcam.py) | [`rtl/cam_serial.v`](rtl/cam_serial.v) | [`hls/serial_cam.cpp`](hls/serial_cam.cpp) | [`smartcam_serial.bit`](overlay/README.md) |
+| **multi-mode engine**, 304 products per clock | the same driver | [`rtl/cam_core.v`](rtl/cam_core.v) | [`hls/smart_cam.cpp`](hls/smart_cam.cpp) | [`smartcam.bit`](overlay/README.md) |
+| **one circuit per layer**, for MNIST, Fashion-MNIST, CIFAR-10 | the same driver | [`rtl/cam_stream.v`](rtl/cam_stream.v) | [`hls/stream_cam.cpp`](hls/stream_cam.cpp) | [`smartcam_stream.bit`, `_fashion.bit`, `_cifar10.bit`](overlay/README.md) |
+| **around them** | live camera, notebooks: [`pynq/`](pynq/README.md) | DMA, registers: [`overlay/rtl/`](overlay/rtl) | [`hls/run_hls.tcl`](hls/run_hls.tcl) | open tools: [`overlay/build.sh`](overlay/build.sh)<br>AMD's tools: [`scripts/amd.sh`](scripts/amd.sh) |
+
+<p align="center"><a href="docs/07-strategies.md"><img src="figures/diagrams/strategies.png" width="100%"></a></p>
+
+## Results, dataset by dataset
+
+All 10,000 test pictures of each dataset, through every implementation above. Behind each name is a page with every single answer, confusion matrices, clocks, and the artifacts of the last run on GitHub:
+
+<!-- table:datasets_front -->
+| dataset, page | tag, last run | `eco` | `fast` | `balanced` | `accurate` | `stream` | implementations | sums compared |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| **[MNIST](results/mnist/README.md)** | [![mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml?query=branch%3Amain) | 97.89 % | 98.55 % | 98.94 % | 99.48 % | 98.73 % | 22 | 4,852,800, 0 differ |
+| **[Fashion-MNIST](results/fashion-mnist/README.md)** | [![fashion-mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml?query=branch%3Amain) | 86.57 % | 88.59 % | 89.52 % | 92.40 % | 88.75 % | 22 | 4,852,800, 0 differ |
+| **[CIFAR-10](results/cifar-10/README.md)** | [![cifar-10](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml?query=branch%3Amain) | 75.54 % | 81.29 % | 84.65 % | 89.62 % | 82.12 % | 22 | 1,664,160, 0 differ |
+| **[Tiny ImageNet](results/tiny-imagenet/README.md)** | [![tiny-imagenet](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml?query=branch%3Amain) | 32.48 % | 38.87 % | 42.18 % | 47.80 % |  | 17 | 82,936,000, 0 differ |
+<!-- end -->
+
+```bash
+pip install -r requirements.txt && sudo apt-get install -y g++ verilator qemu-user g++-arm-linux-gnueabihf
+python reproduce.py mnist              # the same on your computer: Python, C++, ARM code, Verilog, HLS C++, the complete system; compared bit for bit
+```
+
+<p align="center"><a href="results/cifar-10/README.md"><img src="figures/results/dataset_cifar10.png" width="100%"></a></p>
+
+## What you will find here and seldom elsewhere
+
+* **The whole way, step by step.** Nineteen chapters and five notebooks lead from a Python loop to 304 multiplications per clock and to the bits in the file. Every number in them comes from a script in this repository.
 * **Modes that cost nothing.** A picture brings its own program of seven or eight commands. So the next picture can go through another network, with another width and another input size, without a single clock of waiting.
-* **Your own classes on the same bitstream.** [Show the page a few things](https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/#teach) or [fork this repository and add photos](docs/17-your-classes.md): a network is data, and the circuit stays as it is.
-* **No Vivado needed.** The [bitstreams](overlay/README.md) were built with Yosys, nextpnr and Project X-Ray, then read back into gates and simulated. A script for Vivado is there as well.
-* **No board needed.** The programs for the board run on a simulated chip on your PC, and the page computes the same integers in the browser.
-* **Three strategies to compare**, with the same driver: one multiplier, one large engine, one circuit per layer with 92,000 pictures per second. In Verilog, the engine also in HLS C++.
-* **Nothing is taken on trust.** Every version computes the same integers, and every integer is compared; planted errors show that the tests would notice, and [synthetic data](docs/16-synthetic.md) with a known truth shows how good the answers could be.
+* **Results that anybody can repeat.** Behind the training everything is made of integers. [One command per dataset](docs/19-reproduce.md) compares <!-- v:reproduced sums -->94,305,760<!-- /v --> of them, and a [test bench in plain Verilog](tb/tb_smartcam.v) with real pictures runs in any simulator.
+* **Your own classes on the same bitstream.** [Show it a few things or add photos to a fork](docs/17-your-classes.md): a network is data, and the circuit stays as it is.
+* **No Vivado needed.** The [bitstreams](overlay/README.md) were built with Yosys, nextpnr and Project X-Ray, then read back into gates and simulated. Scripts for Vitis HLS and Vivado are there as well.
+* **No board needed.** The programs for the board run on a simulated chip on your PC, and a [page for browsers](web/README.md) computes the same integers.
+* **Nothing is taken on trust.** Planted errors show that the tests would notice, and [synthetic data](docs/16-synthetic.md) with a known truth shows how good the answers could be.
 
 You have a finished network and want a circuit made for it? Then [FINN](https://github.com/Xilinx/finn) or [hls4ml](https://github.com/fastmachinelearning/hls4ml) are what you are looking for. This project is for seeing, measuring and changing every part, and for a camera that changes its network from picture to picture.
 
 ## Start
-
-**In the browser**, on a PC or a telephone: [write a digit, open a photo, or teach it something](https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/). Nothing leaves your device.
 
 **On a PC**, with the simulated chip (Ubuntu; or [in GitHub Codespaces](https://codespaces.new/VKHS/Multi-Mode-Smart-FPGA-Camera), where everything is installed):
 
@@ -47,6 +82,7 @@ pip install -r requirements.txt && sudo apt-get install -y g++ verilator
 python pynq/smoke.py --simulate                            # does everything work? Needs no download
 python pynq/camera.py --source demo:digits --simulate      # the live camera: open http://localhost:8080
 python demo/play.py digits cameras --simulate --films      # two demonstrations, with a film of each in build/demo/
+python web/build.py --serve                                # the page of the film above, in your browser: http://localhost:8000
 ```
 
 **On a PYNQ-Z2**, in a terminal of its Jupyter page ([over ssh](docs/14-board.md#141-prepare-the-board-once) there is one step more):
@@ -103,7 +139,7 @@ not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doi
 | 3 | **CIFAR-10**, **Tiny ImageNet** (medium) | what does each mode cost and gain; does the adaptive mode pay? | [`3_medium_datasets.ipynb`](pynq/notebooks/3_medium_datasets.ipynb), `pynq/run.py cifar10 tinyimagenet` |
 | 4 | films with known content, a webcam | the smart camera | [`4_live_camera.ipynb`](pynq/notebooks/4_live_camera.ipynb), `demo/play.py`, `pynq/camera.py` |
 | 5 | computed pictures, no download | are the numbers right, and how good could the answers be? | [`5_synthetic_data.ipynb`](pynq/notebooks/5_synthetic_data.ipynb), `pynq/run.py shapes` |
-| 6 | your own things | what can it learn from a few photos? | [the page in the browser](https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/#teach), [`camnet/teach.py`](docs/17-your-classes.md), `pynq/camera.py --network mine.npz` |
+| 6 | your own things | what can it learn from a few photos? | [the page in the browser](web/README.md), [`camnet/teach.py`](docs/17-your-classes.md), `pynq/camera.py --network mine.npz` |
 
 <p align="center"><a href="docs/01-task.md#13-from-simple-to-medium"><img src="figures/results/samples.png" width="100%"></a></p>
 
@@ -128,6 +164,8 @@ not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doi
 | 15 | [Smoke test, demonstrations, and a harder look](docs/15-tests.md) | does it work here and now, what can it do, and would the tests notice if it did not? |
 | 16 | [Synthetic data](docs/16-synthetic.md) | who checks the reference, how good could the answers be, and what do the modes stand? |
 | 17 | [Your own classes](docs/17-your-classes.md) | how does the same circuit learn to see other things? |
+| 18 | [The three accelerators in HLS C++](docs/18-hls.md) | what does the same hardware look like as a C++ program? |
+| 19 | [Every result once more](docs/19-reproduce.md) | can I get the same numbers on my own computer? |
 | | [References](docs/references.md) | papers, manuals, datasets, tools |
 
 ## A short tour
@@ -141,8 +179,6 @@ The reference that the logic has to beat is not a slow program. From a Python lo
 
 ### Three strategies for the logic
 
-<p align="center"><a href="docs/07-strategies.md"><img src="figures/diagrams/strategies.png" width="100%"></a></p>
-
 What each kind of parallelism is worth, for a wide and for a narrow network:
 
 <p align="center"><a href="docs/07-strategies.md#72-which-loop-to-unroll"><img src="figures/results/pl_ladder.png" width="100%"></a></p>
@@ -154,6 +190,10 @@ What each kind of parallelism is worth, for a wide and for a narrow network:
 Two products share one DSP slice, exactly:
 
 <p align="center"><a href="docs/05-integers.md#53-two-products-in-one-dsp-slice"><img src="figures/diagrams/dsp_packing.png" width="100%"></a></p>
+
+### The same in C++
+
+<p align="center"><a href="docs/18-hls.md"><img src="figures/diagrams/hls.png" width="100%"></a></p>
 
 ### Modes
 
@@ -186,36 +226,42 @@ For photographs nobody can say. For computed pictures it is known to the last pi
 
 | folder | content |
 |---|---|
-| [`docs/`](docs/README.md) | the seventeen chapters |
+| [`docs/`](docs/README.md) | the nineteen chapters |
 | `camnet/` | the networks, their integers, the compiler from a network to commands, the clock model, the generator of the streaming circuit; networks with known answers and synthetic pictures; the lesson for your own classes |
 | [`train/`](train/README.md) | training of the supernets, with rounding in the loop |
 | [`ps/`](ps/README.md) | the processor-only engine in C++ and NEON |
-| [`rtl/`](rtl/README.md), [`hls/`](hls/README.md) | the accelerators in Verilog, the engine in HLS C++ |
+| [`rtl/`](rtl/README.md), [`hls/`](hls/README.md) | the three accelerators in Verilog, and the same three in HLS C++ |
 | [`overlay/`](overlay/README.md), [`vivado/`](vivado/README.md) | bitstreams, the circuit around the accelerators, two ways to build them |
 | [`pynq/`](pynq/README.md) | the program on the board: smoke test, driver, live camera, notebooks |
 | [`web/`](web/README.md) | the page for browsers, with the same integers |
 | [`demo/`](demo/README.md) | films with known content for the camera, each with marks to meet |
-| [`sim/`](sim/README.md), `tb/`, `tests/` | every version against the reference; accidents, networks drawn by lot, changed circuits, networks with known answers |
-| [`experiments/`](experiments/README.md), `results/` | the scripts behind the numbers, and the numbers |
+| [`reproduce.py`](docs/19-reproduce.md), [`results/`](results/README.md) | every dataset through every implementation; pages, answers and numbers |
+| [`sim/`](sim/README.md), [`tb/`](tb), `tests/` | every version against the reference; accidents, networks drawn by lot, changed circuits, networks with known answers; a test bench for any simulator |
+| [`experiments/`](experiments/README.md) | the scripts behind the other numbers |
 | [`figures/`](figures/scripts) | the scripts that draw every figure |
 | [`data/`](data/README.md), `weights/` | datasets (downloaded or computed), trained integer networks |
 
 ## Run everything
 
 ```bash
-scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about four hours on two cores
+make mnist                  # one dataset through everything; also fashion-mnist, cifar-10, tiny-imagenet
+make test                   # the tests of all parts
+scripts/run_all.sh          # tests, simulations, experiments, tables, figures; about twelve hours on two cores
+make container              # a Docker image with fixed versions of all tools
 ```
 
-GitHub repeats the checks on every push and keeps the results as artifacts: the [smoke test](.github/workflows/smoke.yml) with Python 3.8 to 3.15, through three versions of PYNQ and as 32-bit ARM code; the [demonstrations](.github/workflows/demo.yml) with their films; the [synthetic data](.github/workflows/synthetic.yml) with every single answer; the [page](.github/workflows/page.yml) in a real browser; and the [verification](.github/workflows/ci.yml), from the arithmetic through the simple and the medium datasets to
+GitHub repeats the checks on every push and keeps the results as artifacts: the datasets under their tags [mnist](.github/workflows/mnist.yml), [fashion-mnist](.github/workflows/fashion-mnist.yml), [cifar-10](.github/workflows/cifar-10.yml) and [tiny-imagenet](.github/workflows/tiny-imagenet.yml); the [smoke test](.github/workflows/smoke.yml) with Python 3.8 to 3.15, through three versions of PYNQ and as 32-bit ARM code; the [demonstrations](.github/workflows/demo.yml) with their films; the [synthetic data](.github/workflows/synthetic.yml) with every single answer; the [page](.github/workflows/page.yml) in a real browser; and the [verification](.github/workflows/ci.yml), from the arithmetic through the simple and the medium datasets to
 the gates in the bitstreams.
 
 ## Take part
 
-Have you run it on a board, taught it something, or found a mistake? [Tell us](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/issues/new/choose). [CONTRIBUTING](CONTRIBUTING.md) lists eight good first steps, from half an hour without programming to a new circuit, and says which test belongs to which change. If the project is useful to you, a star helps others to find it.
+Have you run it on a board, taught it something, or found a mistake? [Tell us](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/issues/new/choose). [CONTRIBUTING](CONTRIBUTING.md) lists seven good first steps, from half an hour without programming to a new circuit, and says which test belongs to which change. If the project is useful to you, a star helps others to find it.
 
-## Cite
+## Author
 
-Abdolvahab Khalili Sadaghiani, *Multi-Mode Smart FPGA Camera: Configurable Quantized CNN for Real-Time Vision*, Department of Electrical Engineering, Linköping University, 2026. ORCID [0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768). GitHub's button *Cite this repository* has it as BibTeX, from [`CITATION.cff`](CITATION.cff).
+**Abdolvahab Khalili Sadaghiani**, Department of Electrical Engineering, Linköping University. ORCID [0000-0003-4870-2768](https://orcid.org/0000-0003-4870-2768).
+
+To cite the project: Abdolvahab Khalili Sadaghiani, *Multi-Mode Smart FPGA Camera: Configurable Quantized CNN for Real-Time Vision*, 2026. GitHub's button *Cite this repository* has it as BibTeX, from [`CITATION.cff`](CITATION.cff).
 
 ## License
 

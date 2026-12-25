@@ -34,7 +34,8 @@ sys.path[:0] = [str(HERE), str(ROOT)]
 CHIP, CONFIGURATION = "7z020clg400", 4045564                            # part number and bytes of configuration in the header of a .bit file
 SIMPLE = ("mnist", "fashion", "cifar10")
 OTHERS = {"smartcam_serial": ("mnist", "mnist", "one multiplier"), "smartcam_stream": ("mnist", "mnist_stream", "one circuit per layer"),
-          "smartcam_stream_fashion": ("fashion", "fashion_stream", "one circuit per layer")}
+          "smartcam_stream_fashion": ("fashion", "fashion_stream", "one circuit per layer"),
+          "smartcam_stream_cifar10": ("cifar10", "cifar10_stream", "one circuit per layer")}
 
 
 class Skip(Exception):
@@ -104,7 +105,7 @@ class Smoke:
     # ------------------------------------------------------------------ steps; each returns one line for the reader
     def files(self):
         "files"
-        need = ["pynq/smoke.npz", *(f"weights/{w}.npz" for w in (*SIMPLE, "tinyimagenet", "mnist_stream", "fashion_stream"))]
+        need = ["pynq/smoke.npz", *(f"weights/{w}.npz" for w in (*SIMPLE, "tinyimagenet", "mnist_stream", "fashion_stream", "cifar10_stream"))]
         missing = [f for f in need if not (ROOT / f).exists()]
         if missing:
             raise Wrong(f"missing: {', '.join(missing)}", "the copy of the repository is not complete: git clone it again, or git checkout -- pynq weights overlay")
@@ -120,7 +121,7 @@ class Smoke:
                 part, length, there = header(f)
                 if part != CHIP or length != CONFIGURATION or there != length:
                     raise Wrong(f"overlay/{name} is for the chip {part} with {length:,} bytes, of which {there:,} are there")
-        return f"weights of 6 networks, {len(OTHERS) + 1} overlays for the xc{CHIP}"
+        return f"weights of 7 networks, {len(OTHERS) + 1} overlays for the xc{CHIP}"
 
     def system(self):
         "Python and its packages"

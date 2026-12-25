@@ -14,4 +14,6 @@
 | `disturbed.py` | real pictures with computed noise, blur, shadow, distance ...: what do the modes stand? | [16](../docs/16-synthetic.md#168-real-pictures-computed-disturbances) |
 | `own.py` | own classes: how many photos does a new classifier need, and how honest is its exam? | [17](../docs/17-your-classes.md#175-how-good-is-it) |
 
-Each writes a file in `results/`; `python scripts/tables.py` puts the numbers into the documents, `python figures/scripts/results.py` into the plots.
+The complete test sets through every implementation are the task of [`reproduce.py`](../docs/19-reproduce.md); its results have [a page per dataset](../results/README.md).
+
+Each script writes a file in `results/`; `python scripts/tables.py` puts the numbers into the documents, `python figures/scripts/results.py` into the plots.

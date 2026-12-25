@@ -1,0 +1,136 @@
+{
+ "dataset": "CIFAR-10",
+ "tag": "cifar-10",
+ "pictures": 10000,
+ "classes": 10,
+ "test_pictures_sha256": "8193b3fbce55bec361cd1b8fd4880cb1649832dc4d6de6da1e7a21847a4843aa",
+ "weights": {
+  "cifar10.npz": "f45aa6ecbf6684719ec36113c46b7c495acd6460e067b964ba1fe2cbee1a558d",
+  "cifar10_stream.npz": "44b639aec73f823bdcfe9c12db8f0b14966272333bd24c593c0d26a5863a2220"
+ },
+ "modes": {
+  "eco": {
+   "profile": "w50_r16",
+   "input": 16,
+   "width": 0.5,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 53384,
+   "macs": 1491968,
+   "clocks": {
+    "engine": 7593,
+    "one_multiplier": 1518419
+   },
+   "right": 7554,
+   "right_in_top5": 9857,
+   "sums_sha256": "3006dcbd98fcfc0d13ae0e5a3539c21f15547aabb1eec5f55b0255e4e3f8c45c"
+  },
+  "fast": {
+   "profile": "w50_r24",
+   "input": 24,
+   "width": 0.5,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 53384,
+   "macs": 3356928,
+   "clocks": {
+    "engine": 15873,
+    "one_multiplier": 3416099
+   },
+   "right": 8129,
+   "right_in_top5": 9902,
+   "sums_sha256": "f6fa352ed8a67794a3b7b36e21b1c0c9dff5765cbb009178bf8eb6f10ad23a83"
+  },
+  "balanced": {
+   "profile": "w75_r24",
+   "input": 24,
+   "width": 0.75,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 115680,
+   "macs": 6963840,
+   "clocks": {
+    "engine": 28132,
+    "one_multiplier": 7036835
+   },
+   "right": 8465,
+   "right_in_top5": 9936,
+   "sums_sha256": "63ddc967a90c5d146e1837adda5713677208ea34399e2909b7a905975120b43e"
+  },
+  "accurate": {
+   "profile": "w100_r32",
+   "input": 32,
+   "width": 1.0,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 201784,
+   "macs": 21151744,
+   "clocks": {
+    "engine": 81449,
+    "one_multiplier": 21305875
+   },
+   "right": 8962,
+   "right_in_top5": 9966,
+   "sums_sha256": "01a564bd45ae285823afeba31488852008eaed493c6317f672f0e2657ac4aa27"
+  },
+  "stream": {
+   "profile": "w25_r32",
+   "input": 32,
+   "width": 0.25,
+   "bits_of_weights": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "bits_of_activations": 4,
+   "weights": 14896,
+   "macs": 1914880,
+   "clocks": {},
+   "right": 8212,
+   "right_in_top5": 9903,
+   "sums_sha256": "5584ceb84a2a47873ad2f81e845d953c6279ae12371decb94b641c2c3f16c3d0"
+  }
+ },
+ "auto": {
+  "rule": "fast; accurate as well when the confidence of fast is below 0.8",
+  "asked_twice": 4440,
+  "right": 8925,
+  "clocks": 52036
+ }
+}

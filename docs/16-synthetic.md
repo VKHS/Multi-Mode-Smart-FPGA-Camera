@@ -24,7 +24,9 @@ A computed picture has no secrets. It is known to the last pixel how it was made
 
 The counting network turns every white pixel into the value $A = 15$. A step of two adds the four pixels of a square, so the sum over a map stays the same through all layers: $A \cdot n$ for $n$ white pixels. The classifier gives class $c$ the weight $k \cdot (c - m)$ in each of its $C$ channels and the offset $-ACk \cdot c^2/2$. Its score is
 
-$$s_c = ACk \left(cn - \frac{c^2}{2}\right) + \text{the same for all classes}$$
+```math
+s_c = ACk \left(cn - \frac{c^2}{2}\right) + \text{the same for all classes}
+```
 
 and that is largest for $c = n$. So the network has to say how many dots there are, and every single sum is known from a formula, for any picture at all. For Tiny ImageNet with its 200 classes it counts the red pixels, 0 to 199, among green, blue and yellow ones.
 
@@ -102,7 +104,9 @@ p = Observer(32).posterior(x, how)                    # the true probability of 
 
 The last line is the point of it all. There are 27,945 different ways in which a shape can lie in the picture. For each of them the noise is normally distributed and has a known strength, so the probability of the picture $x$ is known, and Bayes' rule gives the probability of each class:
 
-$$P(\text{class} \mid x) \propto \sum_{\text{templates } t \text{ of the class}} P(t) \exp\left(-\frac{\lVert x - b - ct \rVert^2}{2\sigma^2}\right)$$
+```math
+P(\text{class} \mid x) \propto \sum_{\text{templates } t \text{ of the class}} P(t) \exp\left(-\frac{\lVert x - b - ct \rVert^2}{2\sigma^2}\right)
+```
 
 with the background $b$, the contrast $c$ and the noise $\sigma$ of this picture. Whoever names the most probable class is right as often as anybody can be. No network, however large, gets past this **best possible observer**, because the rest of the information is not in the picture. It says itself how often it will be right, and it is: <!-- v:observer promised -->86.2<!-- /v --> % promised, <!-- v:observer best -->86.6<!-- /v --> % counted on the 10,000 test pictures. A second observer sees no more than the fast modes do, averages of 2 × 2 pixels.
 

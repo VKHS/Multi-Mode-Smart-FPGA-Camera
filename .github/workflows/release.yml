@@ -1,14 +1,26 @@
-# A tag like v1.0.0 makes a release: everything that a board needs in one file, unpacked and tried before it is published. The text comes from CHANGELOG.md.
+# You publish the release yourself, so it carries your name: Releases, Draft a new release, a tag like v1.0.0, Publish release. This workflow does the rest. It
+# packs the files for the board and one folder per dataset, unpacks and tries them, adds them to the release, takes its text from CHANGELOG.md, and gives
+# every dataset a tag of its own, mnist-v1.0.0 and so on. Started by hand it packs and tries only; the files are then artifacts of the run.
 name: release
 on:
-  push:
-    tags: ["v*"]
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "a version with a section in CHANGELOG.md, for example 1.0.0; nothing is published"
+        required: true
 permissions:
   contents: write
+env:
+  VERSION: ${{ inputs.version || github.event.release.tag_name }}
+  TAG: ${{ github.event.release.tag_name }}
+  GH_TOKEN: ${{ github.token }}
 
 jobs:
-  release:
-    name: pack, unpack, try, publish
+  board:
+    name: for the board
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -17,17 +29,60 @@ jobs:
         with:
           python-version: "3.10"                     # as on a board with PYNQ 3
       - run: pip install -r requirements.txt
+      - name: The text
+        run: |
+          awk -v v="## ${VERSION#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > /tmp/notes.md
+          test -s /tmp/notes.md || { echo "::error::CHANGELOG.md has no section ${VERSION#v}"; exit 1; }
       - name: Pack
-        run: python scripts/pack.py "$GITHUB_REF_NAME"
+        run: python scripts/pack.py "$VERSION"
       - name: Does it work in an empty folder?
         run: |
           mkdir /tmp/board && unzip -q build/smartcam-*.zip -d /tmp/board && cd /tmp/board/smartcam
           (cd overlay && sha256sum -c SHA256SUMS)
           python pynq/smoke.py --processor
-      - name: Publish
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: files-for-the-board
+          path: build/smartcam-*.zip
+      - name: Into the release
+        if: github.event_name == 'release'
         run: |
-          awk -v v="## ${GITHUB_REF_NAME#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > /tmp/notes.md
-          test -s /tmp/notes.md
-          gh release create "$GITHUB_REF_NAME" build/smartcam-*.zip --verify-tag --title "Version ${GITHUB_REF_NAME#v}" --notes-file /tmp/notes.md
+          gh release upload "$TAG" build/smartcam-*.zip --clobber
+          if [ -z "$(gh release view "$TAG" --json body --jq .body)" ]; then gh release edit "$TAG" --notes-file /tmp/notes.md; fi       # a text of yours stays
+
+  datasets:
+    name: ${{ matrix.dataset }}
+    needs: board
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {dataset: mnist, name: mnist}
+          - {dataset: fashion-mnist, name: fashion}
+          - {dataset: cifar-10, name: cifar10}
+          - {dataset: tiny-imagenet, name: tinyimagenet}
+    env:
+      DATASET: ${{ matrix.dataset }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Test pictures
+        run: timeout 900 python -m camnet.data --test ${{ matrix.name }} || (git clone -q --depth 1 https://github.com/seshuad/IMagenet /tmp/tiny && python -m camnet.data --test --tiny /tmp/tiny/tiny-imagenet-200 ${{ matrix.name }})
+      - name: One folder with everything, and does it work on its own?
+        run: |
+          python scripts/pack.py --dataset "$DATASET" "$VERSION"
+          cp -r data build/package/"$DATASET"/ && cd build/package/"$DATASET" && python reproduce.py "$DATASET" --parts reference hls --no-amd
+      - uses: actions/upload-artifact@v6
+        with:
+          name: files-of-${{ matrix.dataset }}
+          path: build/smartcam-*.zip
+      - name: Into the release, and a tag of its own
+        if: github.event_name == 'release'
+        run: |
+          gh release upload "$TAG" build/smartcam-*-"$DATASET".zip --clobber
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$DATASET-$TAG" -f sha="$GITHUB_SHA" --silent || echo "::notice::the tag $DATASET-$TAG was there already"

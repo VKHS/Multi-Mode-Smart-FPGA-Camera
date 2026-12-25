@@ -6,6 +6,7 @@
 | `smartcam_serial.bit`, `.hwh` | one multiplier | the same networks, a hundred times slower |
 | `smartcam_stream.bit`, `.hwh` | one circuit per layer | one network for MNIST, up to 92,000 pictures per second |
 | `smartcam_stream_fashion.bit`, `.hwh` | one circuit per layer | the same for Fashion-MNIST; a different network is a different file |
+| `smartcam_stream_cifar10.bit`, `.hwh` | one circuit per layer | one network for CIFAR-10, in colour, up to 24,000 pictures per second |
 
 Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next to it tells PYNQ what is inside: the registers at `0x4040_0000`, their names, and FCLK0 at 100 MHz. How to use them: [chapter 14](../docs/14-board.md). How the bits were checked:
 [Section 12.4](../docs/12-verification.md#124-the-bits-themselves).
@@ -13,10 +14,11 @@ Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next
 <!-- table:overlays -->
 | file | look-up tables | flip-flops | DSP slices | block memories | possible clock | clock used |
 |---|---:|---:|---:|---:|---:|---:|
-| `smartcam.bit` | 10,371 (19 %) | 10,343 (10 %) | 176 (80 %) | 114 (81 %) | 109 MHz | 100 MHz |
-| `smartcam_serial.bit` | 3,509 (7 %) | 2,977 (3 %) | 2 (1 %) | 114 (81 %) | 106 MHz | 100 MHz |
-| `smartcam_stream.bit` | 18,369 (35 %) | 14,156 (13 %) | 76 (35 %) | 0 (0 %) | 116 MHz | 100 MHz |
-| `smartcam_stream_fashion.bit` | 18,317 (34 %) | 14,106 (13 %) | 70 (32 %) | 0 (0 %) | 104 MHz | 100 MHz |
+| `smartcam.bit` | 10,376 (20 %) | 10,343 (10 %) | 176 (80 %) | 114 (81 %) | 108 MHz | 100 MHz |
+| `smartcam_serial.bit` | 3,515 (7 %) | 2,977 (3 %) | 2 (1 %) | 114 (81 %) | 109 MHz | 100 MHz |
+| `smartcam_stream.bit` | 15,448 (29 %) | 11,751 (11 %) | 76 (35 %) | 0 (0 %) | 144 MHz | 100 MHz |
+| `smartcam_stream_fashion.bit` | 15,389 (29 %) | 11,670 (11 %) | 70 (32 %) | 0 (0 %) | 124 MHz | 100 MHz |
+| `smartcam_stream_cifar10.bit` | 27,316 (51 %) | 16,829 (16 %) | 82 (37 %) | 0 (0 %) | 105 MHz | 100 MHz |
 <!-- end -->
 
 | file | content |
@@ -34,7 +36,7 @@ Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next
 
 ```bash
 export NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db
-overlay/build.sh multi                     # also: serial, stream, stream_fashion
+overlay/build.sh multi                     # also: serial, stream, stream_fashion, stream_cifar10
 python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRAY_DB            # simulate what is in the file
 ```
 
@@ -51,7 +53,8 @@ cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_PRJXRA
 cmake --build build -j2
 ```
 
-The patch adds three things: the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others; a file with regions of the chip for parts of the design; and
-a factor for the space that the placer gives to every cell. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
+The patch adds four things: the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others; a file with regions of the chip for parts of the design (`floorplan`);
+a factor for the space that the placer gives to every cell (`spread`); and a warmer start for the annealing that ends the placement (`anneal`). The last one matters where a design fills half of the chip. There the step that puts every cell into a legal place tears neighbours apart, and an annealing that takes only improvements within three tiles does not bring them
+together again. When it begins with moves over twelve tiles and accepts some that are worse, the wires of the CIFAR-10 chain get 38 % shorter. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
 
 Yosys 0.33 connects the parity inputs of a block memory with 72 data bits wrongly ([Section 12.4](../docs/12-verification.md#124-the-bits-themselves)). The design avoids that shape, so the version does not matter. The same holds for 36 Kb memories with a single data bit, for which nextpnr leaves out configuration bits.

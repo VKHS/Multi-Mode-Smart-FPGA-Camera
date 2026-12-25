@@ -5,7 +5,9 @@
 A standard 3 × 3 convolution with C input and D output channels needs 9 · C multiplications for every output value: it looks at nine positions *and* at all channels at once. MobileNets [[1]](references.md) split the question. A **depthwise** step looks at nine positions of each
 channel alone, and a **pointwise** step, a 1 × 1 convolution, mixes the channels of one pixel:
 
-$$\frac{9\,C + C\,D}{9\,C\,D} = \frac{1}{D} + \frac{1}{9}$$
+```math
+\frac{9\,C + C\,D}{9\,C\,D} = \frac{1}{D} + \frac{1}{9}
+```
 
 <p align="center"><img src="../figures/diagrams/separable.png" width="100%"></p>
 

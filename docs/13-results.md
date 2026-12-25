@@ -2,6 +2,8 @@
 
 All accuracies are those of the integer networks on the complete test sets, 10,000 pictures each. Clocks come from the simulated Verilog, processor times from the model of [Section 6.7](06-processor.md#67-how-the-times-were-obtained). What was not measured is said in [Section 12.5](12-verification.md#125-what-remains-open).
 
+This chapter compares. The numbers of a single dataset, with every answer, the confusions and all implementations, stand on its own page: [MNIST](../results/mnist/README.md), [Fashion-MNIST](../results/fashion-mnist/README.md), [CIFAR-10](../results/cifar-10/README.md), [Tiny ImageNet](../results/tiny-imagenet/README.md).
+
 ## 13.1 Accuracy against time
 
 <p align="center"><img src="../figures/results/pareto.png" width="100%"></p>
@@ -73,6 +75,9 @@ for the shared weights ([Section 4.6](04-training.md#46-the-price-of-sharing)), 
 The engine is about ten times faster than two cores with hand-written NEON code, and the factor hardly depends on the network: both machines are built for the same arithmetic, and both lose time with narrow layers. Two things change with the logic. The classifier stops being the slowest part of the camera, and the processor is free: for the picture, the web page, the
 network, or a second task.
 
+The other two designs mark the ends of the scale. With one multiplier the MNIST network of the mode `eco` takes 1.1 ms, ten times as long as the two cores. One circuit per layer takes <!-- v:chain mnist pace -->1,089<!-- /v --> clocks for a digit and <!-- v:chain cifar10 pace -->4,168<!-- /v --> for a photo of CIFAR-10, <!-- v:chain mnist fps -->92,000<!-- /v --> and <!-- v:chain cifar10 fps -->24,000<!-- /v -->
+pictures per second, but knows only one network each ([Section 10.5](10-streaming.md#105-in-colour-the-chain-for-cifar-10)).
+
 ## 13.3 Resources
 
 <p align="center"><img src="../figures/results/resources.png" width="100%"></p>
@@ -80,15 +85,16 @@ network, or a second task.
 <!-- table:resources -->
 | block | module | look-up tables | flip-flops | DSP slices | block memories |
 |---|---|---:|---:|---:|---:|
-| multi-mode engine | [`cam_core`](../rtl) | 9,282 | 9,046 | 176 | 114 |
+| multi-mode engine | [`cam_core`](../rtl) | 9,280 | 9,046 | 176 | 114 |
 | control | [`cam_control`](../rtl) | 588 | 801 | 0 | 0 |
-| front end | [`cam_front`](../rtl) | 2,755 | 2,772 | 32 | 12 |
-| back end | [`cam_back`](../rtl) | 5,980 | 5,302 | 144 | 70 |
+| front end | [`cam_front`](../rtl) | 2,739 | 2,772 | 32 | 12 |
+| back end | [`cam_back`](../rtl) | 5,977 | 5,302 | 144 | 70 |
 | feature memory | [`cam_feature`](../rtl) | 0 | 0 | 0 | 32 |
 | one chain of eight slices | [`cam_chain`](../rtl) | 67 | 255 | 8 | 0 |
 | one requantiser | [`cam_lane`](../rtl) | 52 | 44 | 1 | 0 |
-| one multiplier | [`cam_serial`](../rtl) | 2,561 | 1,655 | 2 | 114 |
-| one circuit per layer | [`cam_stream`](../rtl) | 17,468 | 12,809 | 76 | 0 |
+| one multiplier | [`cam_serial`](../rtl) | 2,570 | 1,655 | 2 | 114 |
+| one circuit per layer, MNIST | [`cam_stream`](../rtl) | 14,237 | 10,442 | 76 | 0 |
+| one circuit per layer, CIFAR-10 | [`cam_stream`](../rtl) | 25,487 | 15,520 | 82 | 0 |
 | DMA | [`cam_dma`](../overlay/rtl) | 621 | 717 | 0 | 0 |
 | register port | [`cam_regs`](../overlay/rtl) | 33 | 122 | 0 | 0 |
 | **the chip** | XC7Z020 | **53,200** | **106,400** | **220** | **140** |
@@ -114,6 +120,7 @@ The engine is limited by memory, not by logic. A wide weight memory is the price
 4. **The fastest circuit is not the best camera.** One circuit per layer is several times faster on a small network, but it cannot change, and it cannot hold a large network.
 5. **Comparing integers finds what comparing accuracies hides.** Every error of this project showed as a difference in the first picture; hardly any would have shown in the accuracy of ten pictures.
 6. **The processor is better than its reputation.** From the textbook loop in C++ to good NEON code lies a factor of six to eight, nearly as much as from there to the logic.
+7. **Wires run out before logic does.** The first chain for CIFAR-10 took little more than half of the look-up tables and could not be routed. What helped was not a smaller multiplier but [windows that come in parts](10-streaming.md#106-windows-in-parts).
 
 ## 13.6 Possible next steps
 

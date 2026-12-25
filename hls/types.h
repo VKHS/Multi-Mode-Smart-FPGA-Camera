@@ -1,6 +1,6 @@
 // Number types. In Vitis HLS s<W> and u<W> are ap_int<W> and ap_uint<W>. With a plain C++ compiler they are native integers, or, with -DCHECK_WIDTHS,
 // integers that stop the program at the first value that does not fit in W bits. A run that passes this check never truncates anything, so all kinds of
-// numbers give the same words.
+// numbers give the same words. With -DCHECK_WIDTHS the memories check themselves as well: see below.
 #pragma once
 #if defined(__SYNTHESIS__) || defined(VITIS)
 #include <ap_axi_sdata.h>
@@ -38,6 +38,68 @@ template <int W> using u = typename std::conditional<(W <= 31), int32_t, int64_t
 #endif
 #endif
 #include <hls_stream.h>
+
+// A product of two numbers with a width. Vitis HLS sees two operands of exactly these widths, so 25 x 17 bits are one DSP slice.
+#if defined(__SYNTHESIS__) || defined(VITIS)
+#define TIMES(a, b) ((a) * (b))
+#else
+#define TIMES(a, b) (int64_t(a) * int64_t(b))
+#endif
+
+// What the C simulation counts. CLOCK(first) stands at the top of every pipelined loop. iterations: one clock each, because the loops start one iteration
+// per clock. starts: how often a pipeline begins empty, which costs its depth once more, 10 to 20 clocks.
+#if !defined(__SYNTHESIS__)
+extern long iterations, starts, tick;
+#define CLOCK(first) (tick++, iterations++, starts += (first))
+#else
+#define CLOCK(first)
+#endif
+
+// A memory of N words. A block memory has one port for reading and one for writing, and a port serves one address per clock. A loop that uses it more often
+// cannot start an iteration per clock, and the tool says so only in its report. R and W: accesses per clock that are allowed. The checked simulation
+// counts them in every iteration and stops at the first one too many, or outside of the memory.
+#if defined(CHECK_WIDTHS) && !defined(__SYNTHESIS__)
+template <class T, int N, int R = 1, int W = 1>
+class memory {
+    T v[N];
+    long now = -1;
+    int reads = 0, writes = 0;
+
+    void use(int &n, int most, const char *what) {
+        if (now != tick) reads = writes = 0;
+        now = tick;
+        if (++n > most) {
+            std::fprintf(stderr, "a memory of %d words: more than %d %s in one iteration\n", N, most, what);
+            std::abort();
+        }
+    }
+
+public:
+    struct Place {
+        memory &m;
+        int at;
+        operator T() const {
+            m.use(m.reads, R, "reads");
+            return m.v[at];
+        }
+        const Place &operator=(const T &x) const {
+            m.use(m.writes, W, "writes");
+            m.v[at] = x;
+            return *this;
+        }
+    };
+    Place operator[](int at) {
+        if (at < 0 || at >= N) {
+            std::fprintf(stderr, "word %d of a memory of %d words\n", at, N);
+            std::abort();
+        }
+        return {*this, at};
+    }
+};
+#else
+template <class T, int N, int R = 1, int W = 1>
+using memory = T[N];
+#endif
 
 inline axis_t axis(uint64_t d, bool last) {
 #pragma HLS INLINE

@@ -1,0 +1,131 @@
+{
+ "dataset": "MNIST",
+ "tag": "mnist",
+ "pictures": 10000,
+ "classes": 10,
+ "test_pictures_sha256": "c3f9adf9c66efb572b1f9326c3a511b45910c7173b97be66ceceeeeaef6b802b",
+ "weights": {
+  "mnist.npz": "df6d73c2b4d657eb2e09159e798917a9d3ffc96839c72974f31c92d537e6a986",
+  "mnist_stream.npz": "27adb7bdf93d9f061ef4f387699d984f6b0e9bd292671c7994e4d560a6c4fc44"
+ },
+ "modes": {
+  "eco": {
+   "profile": "w25_r16",
+   "input": 16,
+   "width": 0.25,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 3160,
+   "macs": 99328,
+   "clocks": {
+    "engine": 1678,
+    "one_multiplier": 111409
+   },
+   "right": 9789,
+   "right_in_top5": 9999,
+   "sums_sha256": "2852fd7fd9b50dbf3ad319be30c90943b0820c9bd7b7b579de35a1542159ca75"
+  },
+  "fast": {
+   "profile": "w75_r16",
+   "input": 16,
+   "width": 0.75,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 20912,
+   "macs": 473600,
+   "clocks": {
+    "engine": 3146,
+    "one_multiplier": 491825
+   },
+   "right": 9855,
+   "right_in_top5": 10000,
+   "sums_sha256": "f0e5353eaa8b58d561701b435c34265f10ef8b76f425ee0bfca58f96f9db4cac"
+  },
+  "balanced": {
+   "profile": "w50_r32",
+   "input": 32,
+   "width": 0.5,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 9952,
+   "macs": 931840,
+   "clocks": {
+    "engine": 6872,
+    "one_multiplier": 991729
+   },
+   "right": 9894,
+   "right_in_top5": 9998,
+   "sums_sha256": "e45eba11c335080e9f8c286473579ea2421eb6ed708cfe3d3aa27847b66242fe"
+  },
+  "accurate": {
+   "profile": "w100_r32",
+   "input": 32,
+   "width": 1.0,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 35448,
+   "macs": 3035136,
+   "clocks": {
+    "engine": 14584,
+    "one_multiplier": 3119601
+   },
+   "right": 9948,
+   "right_in_top5": 10000,
+   "sums_sha256": "e00b99658cc4f182d9cbc95673e73b5f258eb320ec5503660d3655a0e51efe7b"
+  },
+  "stream": {
+   "profile": "w25_r32",
+   "input": 32,
+   "width": 0.25,
+   "bits_of_weights": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "bits_of_activations": 4,
+   "weights": 3160,
+   "macs": 397312,
+   "clocks": {},
+   "right": 9873,
+   "right_in_top5": 10000,
+   "sums_sha256": "cf7952d6afc259c947ac382b86d52805153bd49ec1e96c1015ca8859b93433b8"
+  }
+ },
+ "auto": {
+  "rule": "fast; accurate as well when the confidence of fast is below 0.8",
+  "asked_twice": 1010,
+  "right": 9948,
+  "clocks": 4619
+ }
+}

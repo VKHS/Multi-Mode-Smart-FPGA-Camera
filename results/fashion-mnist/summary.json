@@ -1,0 +1,131 @@
+{
+ "dataset": "Fashion-MNIST",
+ "tag": "fashion-mnist",
+ "pictures": 10000,
+ "classes": 10,
+ "test_pictures_sha256": "9f1ec356a747bfe4ebab3cfb722d3694c9ca737e2570f6f90cf31d7b6fd689d4",
+ "weights": {
+  "fashion.npz": "11f70373abf3b15b30dd6225ec5d5cc735ec11876ff3ab8a017c5e931ca0c990",
+  "fashion_stream.npz": "dc8f610ae1d1bb20de3c8a1cc216992bdc8e8121671484b6b7fb7d924581cf57"
+ },
+ "modes": {
+  "eco": {
+   "profile": "w25_r16",
+   "input": 16,
+   "width": 0.25,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 3160,
+   "macs": 99328,
+   "clocks": {
+    "engine": 1678,
+    "one_multiplier": 111409
+   },
+   "right": 8657,
+   "right_in_top5": 9960,
+   "sums_sha256": "8d1ce32330e84c2bbf49c0502da6162cfe3ae49fd9f6f5a8927786f722c0eda2"
+  },
+  "fast": {
+   "profile": "w75_r16",
+   "input": 16,
+   "width": 0.75,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 20912,
+   "macs": 473600,
+   "clocks": {
+    "engine": 3146,
+    "one_multiplier": 491825
+   },
+   "right": 8859,
+   "right_in_top5": 9973,
+   "sums_sha256": "3bcc1315b7466d36f1acccf6fb87884394762c422d949933bc8a8d1a6b1fdca0"
+  },
+  "balanced": {
+   "profile": "w50_r32",
+   "input": 32,
+   "width": 0.5,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 9952,
+   "macs": 931840,
+   "clocks": {
+    "engine": 6872,
+    "one_multiplier": 991729
+   },
+   "right": 8952,
+   "right_in_top5": 9970,
+   "sums_sha256": "1fe50408b3e88747a5bd3fb530098ecdc0bf4c9bbecbda1ebbb780345c1c61a4"
+  },
+  "accurate": {
+   "profile": "w100_r32",
+   "input": 32,
+   "width": 1.0,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 35448,
+   "macs": 3035136,
+   "clocks": {
+    "engine": 14584,
+    "one_multiplier": 3119601
+   },
+   "right": 9240,
+   "right_in_top5": 9985,
+   "sums_sha256": "9ced5022dbfd77647ae23829055b2a601c4fe2602a5259d5b6b846f8e6562294"
+  },
+  "stream": {
+   "profile": "w25_r32",
+   "input": 32,
+   "width": 0.25,
+   "bits_of_weights": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    4
+   ],
+   "bits_of_activations": 4,
+   "weights": 3160,
+   "macs": 397312,
+   "clocks": {},
+   "right": 8875,
+   "right_in_top5": 9961,
+   "sums_sha256": "672060397223d48f2eb5fd81bdc81ff59a79ca963deaec9f31ffdf51c3e4c41b"
+  }
+ },
+ "auto": {
+  "rule": "fast; accurate as well when the confidence of fast is below 0.8",
+  "asked_twice": 3112,
+  "right": 9223,
+  "clocks": 7685
+ }
+}

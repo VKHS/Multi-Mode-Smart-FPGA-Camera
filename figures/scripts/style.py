@@ -168,6 +168,8 @@ def save_plot(fig, name, dpi=200):
         if p.x0 < 0 or p.y0 < 0 or p.x1 > fig.bbox.x1 or p.y1 > fig.bbox.y1:
             bad.append(f"leaves the figure: {a.get_text()!r}")
         for b, q in ext[i + 1:]:
+            if a.get_rotation() % 90 and b.get_rotation() % 90:                         # slanted words side by side: their boxes overlap, they do not
+                continue
             if p.x0 < q.x1 - 1 and q.x0 < p.x1 - 1 and p.y0 < q.y1 - 1 and q.y0 < p.y1 - 1:
                 bad.append(f"overlap: {a.get_text()!r} / {b.get_text()!r}")
     fig.savefig(PLOTS / f"{name}.png", dpi=dpi)

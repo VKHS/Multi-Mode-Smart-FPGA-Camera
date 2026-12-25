@@ -61,10 +61,10 @@ def unpack(folder):
 
 
 def layers():
-    """train/mine.py with all, 100 and 30 photos of each class in the lesson, and always the same exam."""
+    """train/mine.py with 30, 100 and all photos of each class in the lesson, and always the same exam."""
     folder, out = ROOT / "build" / "trashnet", {}
     unpack(folder)
-    for each in (None, 100, 30):
+    for each in (30, 100, None):
         report = ROOT / "build" / f"own_{each or 'all'}.json"
         subprocess.run([sys.executable, str(ROOT / "train" / "mine.py"), str(folder), str(report.with_suffix(".npz")), "--report", str(report), *(["--each", str(each)] if each else [])], check=True)
         out[str(each or "all")] = json.loads(report.read_text())

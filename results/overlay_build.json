@@ -1,8 +1,8 @@
 {
  "multi": {
-  "mhz": 109.0,
-  "lut": 10371,
-  "lut_logic": 9053,
+  "mhz": 107.7,
+  "lut": 10376,
+  "lut_logic": 9058,
   "lut_memory": 880,
   "lut_shift": 438,
   "ff": 10343,
@@ -10,24 +10,24 @@
   "dsp": 176,
   "bram36": 114.0,
   "lut_places": [
-   14872,
+   14877,
    106400
   ],
   "ff_of": 106400,
-  "wires": 677658,
-  "rounds": 5,
-  "features": 513144,
-  "seconds": 600,
+  "wires": 671501,
+  "rounds": 7,
+  "features": 507774,
+  "seconds": 660,
   "parts": {
    "DMA and registers": {
-    "lut_places": 1651,
+    "lut_places": 1644,
     "ff": 1297,
     "carry4": 102,
     "dsp": 0,
     "bram36": 0.0
    },
    "control": {
-    "lut_places": 1195,
+    "lut_places": 1192,
     "ff": 972,
     "carry4": 39,
     "dsp": 0,
@@ -41,14 +41,14 @@
     "bram36": 32.0
    },
    "front end": {
-    "lut_places": 3677,
+    "lut_places": 3678,
     "ff": 2772,
     "carry4": 200,
     "dsp": 32,
     "bram36": 12.0
    },
    "back end": {
-    "lut_places": 8349,
+    "lut_places": 8363,
     "ff": 5302,
     "carry4": 518,
     "dsp": 144,
@@ -57,9 +57,9 @@
   }
  },
  "serial": {
-  "mhz": 105.61,
-  "lut": 3509,
-  "lut_logic": 3269,
+  "mhz": 108.75,
+  "lut": 3515,
+  "lut_logic": 3275,
   "lut_memory": 224,
   "lut_shift": 16,
   "ff": 2977,
@@ -67,24 +67,24 @@
   "dsp": 2,
   "bram36": 114.0,
   "lut_places": [
-   5363,
+   5369,
    106400
   ],
   "ff_of": 106400,
-  "wires": 259116,
+  "wires": 258695,
   "rounds": 15,
-  "features": 226394,
-  "seconds": 368,
+  "features": 226082,
+  "seconds": 374,
   "parts": {
    "DMA and registers": {
-    "lut_places": 1649,
+    "lut_places": 1616,
     "ff": 1297,
     "carry4": 102,
     "dsp": 0,
     "bram36": 0.0
    },
    "accelerator": {
-    "lut_places": 3714,
+    "lut_places": 3753,
     "ff": 1680,
     "carry4": 149,
     "dsp": 2,
@@ -93,84 +93,84 @@
   }
  },
  "stream": {
-  "mhz": 115.53,
-  "lut": 18369,
-  "lut_logic": 16436,
-  "lut_memory": 1880,
+  "mhz": 144.13,
+  "lut": 15448,
+  "lut_logic": 13435,
+  "lut_memory": 1960,
   "lut_shift": 53,
-  "ff": 14156,
-  "carry4": 1501,
+  "ff": 11751,
+  "carry4": 1479,
   "dsp": 76,
   "bram36": 0.0,
   "lut_places": [
-   30499,
+   27763,
    106400
   ],
   "ff_of": 106400,
-  "wires": 754069,
-  "rounds": 12,
-  "features": 580381,
-  "seconds": 481,
+  "wires": 667146,
+  "rounds": 16,
+  "features": 508660,
+  "seconds": 453,
   "parts": {
    "DMA and registers": {
-    "lut_places": 1655,
+    "lut_places": 1626,
     "ff": 1297,
     "carry4": 102,
     "dsp": 0,
     "bram36": 0.0
    },
    "protocol": {
-    "lut_places": 377,
-    "ff": 290,
-    "carry4": 18,
+    "lut_places": 428,
+    "ff": 219,
+    "carry4": 22,
     "dsp": 0,
     "bram36": 0.0
    },
    "layer 1": {
-    "lut_places": 4552,
-    "ff": 2281,
-    "carry4": 397,
+    "lut_places": 4385,
+    "ff": 2250,
+    "carry4": 394,
     "dsp": 56,
     "bram36": 0.0
    },
    "layer 2": {
-    "lut_places": 2917,
-    "ff": 1225,
-    "carry4": 132,
+    "lut_places": 2798,
+    "ff": 1223,
+    "carry4": 120,
     "dsp": 4,
     "bram36": 0.0
    },
    "layer 3": {
-    "lut_places": 3437,
-    "ff": 1488,
-    "carry4": 184,
+    "lut_places": 3114,
+    "ff": 1176,
+    "carry4": 166,
     "dsp": 6,
     "bram36": 0.0
    },
    "layer 4": {
-    "lut_places": 3510,
+    "lut_places": 3369,
     "ff": 1565,
-    "carry4": 98,
+    "carry4": 92,
     "dsp": 2,
     "bram36": 0.0
    },
    "layer 5": {
-    "lut_places": 4141,
-    "ff": 1890,
-    "carry4": 135,
+    "lut_places": 3484,
+    "ff": 1166,
+    "carry4": 127,
     "dsp": 3,
     "bram36": 0.0
    },
    "layer 6": {
-    "lut_places": 8160,
-    "ff": 3390,
-    "carry4": 228,
+    "lut_places": 6459,
+    "ff": 2055,
+    "carry4": 249,
     "dsp": 4,
     "bram36": 0.0
    },
    "classes": {
-    "lut_places": 1750,
-    "ff": 730,
+    "lut_places": 2100,
+    "ff": 800,
     "carry4": 209,
     "dsp": 1,
     "bram36": 0.0
@@ -178,85 +178,177 @@
   }
  },
  "stream_fashion": {
-  "mhz": 104.04,
-  "lut": 18317,
-  "lut_logic": 16378,
-  "lut_memory": 1880,
-  "lut_shift": 59,
-  "ff": 14106,
-  "carry4": 1505,
+  "mhz": 123.89,
+  "lut": 15389,
+  "lut_logic": 13372,
+  "lut_memory": 1960,
+  "lut_shift": 57,
+  "ff": 11670,
+  "carry4": 1467,
   "dsp": 70,
   "bram36": 0.0,
   "lut_places": [
-   30424,
+   27549,
    106400
   ],
   "ff_of": 106400,
-  "wires": 745193,
-  "rounds": 8,
-  "features": 574152,
-  "seconds": 650,
+  "wires": 661072,
+  "rounds": 11,
+  "features": 505228,
+  "seconds": 426,
   "parts": {
    "DMA and registers": {
-    "lut_places": 1655,
+    "lut_places": 1665,
     "ff": 1297,
     "carry4": 102,
     "dsp": 0,
     "bram36": 0.0
    },
    "protocol": {
-    "lut_places": 382,
-    "ff": 289,
-    "carry4": 18,
+    "lut_places": 389,
+    "ff": 219,
+    "carry4": 22,
     "dsp": 0,
     "bram36": 0.0
    },
    "layer 1": {
-    "lut_places": 4381,
-    "ff": 2211,
-    "carry4": 401,
+    "lut_places": 4109,
+    "ff": 2150,
+    "carry4": 382,
     "dsp": 50,
     "bram36": 0.0
    },
    "layer 2": {
-    "lut_places": 2932,
-    "ff": 1221,
-    "carry4": 132,
+    "lut_places": 2706,
+    "ff": 1219,
+    "carry4": 120,
     "dsp": 4,
     "bram36": 0.0
    },
    "layer 3": {
-    "lut_places": 3392,
-    "ff": 1490,
-    "carry4": 184,
+    "lut_places": 3159,
+    "ff": 1178,
+    "carry4": 166,
     "dsp": 6,
     "bram36": 0.0
    },
    "layer 4": {
-    "lut_places": 3943,
+    "lut_places": 3413,
     "ff": 1574,
-    "carry4": 98,
+    "carry4": 92,
     "dsp": 2,
     "bram36": 0.0
    },
    "layer 5": {
-    "lut_places": 4162,
-    "ff": 1892,
-    "carry4": 135,
+    "lut_places": 3493,
+    "ff": 1168,
+    "carry4": 127,
     "dsp": 3,
     "bram36": 0.0
    },
    "layer 6": {
-    "lut_places": 7830,
-    "ff": 3402,
-    "carry4": 228,
+    "lut_places": 6515,
+    "ff": 2065,
+    "carry4": 249,
     "dsp": 4,
     "bram36": 0.0
    },
    "classes": {
-    "lut_places": 1747,
-    "ff": 730,
+    "lut_places": 2100,
+    "ff": 800,
     "carry4": 209,
+    "dsp": 1,
+    "bram36": 0.0
+   }
+  }
+ },
+ "stream_cifar10": {
+  "mhz": 105.22,
+  "lut": 27316,
+  "lut_logic": 22819,
+  "lut_memory": 4384,
+  "lut_shift": 113,
+  "ff": 16829,
+  "carry4": 1848,
+  "dsp": 82,
+  "bram36": 0.0,
+  "lut_places": [
+   43990,
+   106400
+  ],
+  "ff_of": 106400,
+  "wires": 1112049,
+  "rounds": 12,
+  "features": 854454,
+  "seconds": 1140,
+  "parts": {
+   "DMA and registers": {
+    "lut_places": 1478,
+    "ff": 1275,
+    "carry4": 102,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "protocol": {
+    "lut_places": 487,
+    "ff": 287,
+    "carry4": 28,
+    "dsp": 0,
+    "bram36": 0.0
+   },
+   "layer 1": {
+    "lut_places": 3713,
+    "ff": 1483,
+    "carry4": 178,
+    "dsp": 62,
+    "bram36": 0.0
+   },
+   "layer 2": {
+    "lut_places": 3160,
+    "ff": 1187,
+    "carry4": 166,
+    "dsp": 6,
+    "bram36": 0.0
+   },
+   "layer 3": {
+    "lut_places": 4526,
+    "ff": 1920,
+    "carry4": 132,
+    "dsp": 3,
+    "bram36": 0.0
+   },
+   "layer 4": {
+    "lut_places": 6587,
+    "ff": 2081,
+    "carry4": 253,
+    "dsp": 4,
+    "bram36": 0.0
+   },
+   "layer 5": {
+    "lut_places": 6279,
+    "ff": 2919,
+    "carry4": 146,
+    "dsp": 2,
+    "bram36": 0.0
+   },
+   "layer 6": {
+    "lut_places": 6794,
+    "ff": 2117,
+    "carry4": 222,
+    "dsp": 2,
+    "bram36": 0.0
+   },
+   "layer 7": {
+    "lut_places": 6971,
+    "ff": 2119,
+    "carry4": 222,
+    "dsp": 2,
+    "bram36": 0.0
+   },
+   "classes": {
+    "lut_places": 3995,
+    "ff": 1441,
+    "carry4": 401,
     "dsp": 1,
     "bram36": 0.0
    }

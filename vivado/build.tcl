@@ -1,12 +1,17 @@
 # Bitstream for the PYNQ-Z2 with AMD's tools: a block design with the AXI DMA and two SmartConnects around the accelerator.
 #   vivado -mode batch -source vivado/build.tcl -tclargs multi 100
-# Arguments: the design (serial, multi or stream) and the clock in MHz. Writes overlay/vivado/<name>.bit and .hwh.
+# Arguments: the design and the clock in MHz. Writes overlay/vivado/<name>.bit and .hwh.
+#   serial, multi                                     from the Verilog in rtl/
+#   stream, stream_fashion, stream_cifar10            one circuit per layer, each for its network
+#   hls_serial, hls_smart, hls_stream, ...            the blocks that hls/run_hls.tcl has exported; also hls_stream_fashion, hls_stream_cifar10
 set design [expr {$argc > 0 ? [lindex $argv 0] : "multi"}]
 set mhz    [expr {$argc > 1 ? [lindex $argv 1] : 100}]
-set kind   [dict get {serial 1 multi 2 stream 3} $design]
-set name   [dict get {serial smartcam_serial multi smartcam stream smartcam_stream} $design]
+set name   [dict get {serial smartcam_serial multi smartcam stream smartcam_stream stream_fashion smartcam_stream_fashion stream_cifar10 smartcam_stream_cifar10
+                      hls_serial smartcam_serial_hls hls_smart smartcam_hls hls_stream smartcam_stream_hls
+                      hls_stream_fashion smartcam_stream_fashion_hls hls_stream_cifar10 smartcam_stream_cifar10_hls} $design]
 set root   [file normalize [file join [file dirname [info script]] ..]]
 set work   [file join $root build vivado $design]
+set hls    [string match hls_* $design]
 
 create_project smartcam $work -part xc7z020clg400-1 -force
 # With the TUL board files installed, the processor preset (DDR3, MIO) comes from them. PYNQ boots the processor system
@@ -14,8 +19,19 @@ create_project smartcam $work -part xc7z020clg400-1 -force
 set board [lindex [get_board_parts -quiet *pynq-z2*] 0]
 if {$board ne ""} { set_property board_part $board [current_project] }
 
-add_files [glob [file join $root rtl *.v]]
-add_files [file join $root vivado cam_axis.v]
+if {$hls} {
+    set block [string range $design 4 end]
+    set_property ip_repo_paths [file join $root build hls $block pynq_z2 impl ip] [current_project]
+    update_ip_catalog
+} else {
+    set sources [glob [file join $root rtl *.v]]
+    if {[regexp {^stream_(.*)} $design -> task]} {                      ;# another network: its circuit in the place of the one for MNIST
+        set at [lsearch $sources *cam_stream_net.v]
+        set sources [lreplace $sources $at $at [file join $root rtl nets $task.v]]
+    }
+    add_files $sources
+    add_files [file join $root vivado cam_axis.v]
+}
 update_compile_order -fileset sources_1
 
 # ------------------------------------------------------------------ block design
@@ -31,8 +47,16 @@ set_property -dict [list CONFIG.c_include_sg 0 CONFIG.c_sg_include_stscntrl_strm
     CONFIG.c_m_axi_mm2s_data_width 64 CONFIG.c_m_axis_mm2s_tdata_width 64 CONFIG.c_mm2s_burst_size 16 \
     CONFIG.c_m_axi_s2mm_data_width 64 CONFIG.c_s2mm_burst_size 16] $dma
 
-set cam [create_bd_cell -type module -reference cam_axis camera]
-set_property CONFIG.KIND $kind $cam
+if {$hls} {
+    create_bd_cell -type ip -vlnv smartcam:hls:[lindex [split $block _] 0]_cam:1.0 camera
+    set clock camera/ap_clk
+    set reset camera/ap_rst_n
+} else {
+    set cam [create_bd_cell -type module -reference cam_axis camera]
+    set_property CONFIG.KIND [switch -glob $design {serial {expr 1} stream* {expr 3} default {expr 2}}] $cam
+    set clock camera/aclk
+    set reset camera/aresetn
+}
 set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset rst]
 set ctl [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect control]
 set dat [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect data]
@@ -41,13 +65,13 @@ set_property -dict {CONFIG.NUM_SI 1 CONFIG.NUM_MI 1} $ctl
 set_property -dict {CONFIG.NUM_SI 2 CONFIG.NUM_MI 1} $dat
 
 set clk [get_bd_pins ps/FCLK_CLK0]
-foreach p {ps/M_AXI_GP0_ACLK ps/S_AXI_HP0_ACLK dma/s_axi_lite_aclk dma/m_axi_mm2s_aclk dma/m_axi_s2mm_aclk camera/aclk
-           rst/slowest_sync_clk control/aclk data/aclk} { connect_bd_net $clk [get_bd_pins $p] }
+foreach p [list ps/M_AXI_GP0_ACLK ps/S_AXI_HP0_ACLK dma/s_axi_lite_aclk dma/m_axi_mm2s_aclk dma/m_axi_s2mm_aclk $clock \
+           rst/slowest_sync_clk control/aclk data/aclk] { connect_bd_net $clk [get_bd_pins $p] }
 connect_bd_net [get_bd_pins ps/FCLK_RESET0_N] [get_bd_pins rst/ext_reset_in]
 foreach p {dma/axi_resetn control/aresetn data/aresetn} {
     connect_bd_net [get_bd_pins rst/peripheral_aresetn] [get_bd_pins $p]
 }
-connect_bd_net [get_bd_pins dma/mm2s_prmry_reset_out_n] [get_bd_pins camera/aresetn]    ;# the reset bit of the DMA clears the accelerator as well
+connect_bd_net [get_bd_pins dma/mm2s_prmry_reset_out_n] [get_bd_pins $reset]            ;# the reset bit of the DMA clears the accelerator as well
 connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_GP0]      [get_bd_intf_pins control/S00_AXI]
 connect_bd_intf_net [get_bd_intf_pins control/M00_AXI]   [get_bd_intf_pins dma/S_AXI_LITE]
 connect_bd_intf_net [get_bd_intf_pins dma/M_AXI_MM2S]    [get_bd_intf_pins data/S00_AXI]
@@ -58,7 +82,7 @@ connect_bd_intf_net [get_bd_intf_pins camera/m_axis]     [get_bd_intf_pins dma/S
 connect_bd_net [get_bd_pins dma/mm2s_introut] [get_bd_pins irq/In0]
 connect_bd_net [get_bd_pins dma/s2mm_introut] [get_bd_pins irq/In1]
 connect_bd_net [get_bd_pins irq/dout] [get_bd_pins ps/IRQ_F2P]
-make_bd_pins_external [get_bd_pins camera/led]
+if {!$hls} { make_bd_pins_external [get_bd_pins camera/led] }
 assign_bd_address
 validate_bd_design
 save_bd_design
@@ -69,14 +93,15 @@ add_files -norecurse [make_wrapper -files $bd -top]
 set_property top system_wrapper [current_fileset]
 update_compile_order -fileset sources_1
 
-# the four LEDs LD0 to LD3
-set xdc [file join $work leds.xdc]
-set f [open $xdc w]
-foreach {i pin} {0 R14 1 P14 2 N16 3 M14} {
-    puts $f "set_property -dict {PACKAGE_PIN $pin IOSTANDARD LVCMOS33} \[get_ports {led_0\[$i\]}\]"
+if {!$hls} {                                                             ;# the four LEDs LD0 to LD3
+    set xdc [file join $work leds.xdc]
+    set f [open $xdc w]
+    foreach {i pin} {0 R14 1 P14 2 N16 3 M14} {
+        puts $f "set_property -dict {PACKAGE_PIN $pin IOSTANDARD LVCMOS33} \[get_ports {led_0\[$i\]}\]"
+    }
+    close $f
+    add_files -fileset constrs_1 $xdc
 }
-close $f
-add_files -fileset constrs_1 $xdc
 
 # ------------------------------------------------------------------ implementation
 set_property strategy Performance_ExplorePostRoutePhysOpt [get_runs impl_1]

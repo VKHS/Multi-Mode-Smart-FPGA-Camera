@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = sorted([*ROOT.glob("*.md"), *ROOT.glob("[!b]*/*.md")])
+DOCS = sorted([*ROOT.glob("*.md"), *ROOT.glob("[!b]*/*.md"), *ROOT.glob("results/*/*.md")])
 NOTEBOOKS = sorted(ROOT.glob("pynq/notebooks/*.ipynb"))
 
 
@@ -56,4 +56,9 @@ def test_references():
 
 def test_tables_are_current():
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "tables.py"), "--check"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+
+
+def test_dataset_pages_are_current():
+    r = subprocess.run([sys.executable, str(ROOT / "scripts" / "pages.py"), "--check"], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr

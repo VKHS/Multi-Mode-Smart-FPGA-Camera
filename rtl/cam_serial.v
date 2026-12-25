@@ -237,6 +237,7 @@ module cam_serial #(parameter FA = 13, parameter WA = 11) (
         if (rst) begin
             run    <= 13'd0;
             evalid <= 1'b0;
+            best   <= 16'd0;
         end
     end
 

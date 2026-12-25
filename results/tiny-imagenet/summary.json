@@ -1,0 +1,114 @@
+{
+ "dataset": "Tiny ImageNet",
+ "tag": "tiny-imagenet",
+ "pictures": 10000,
+ "classes": 200,
+ "test_pictures_sha256": "288d5451825af61cffca983925d3e656665da0bd5d89fb16a0059af82de9baa3",
+ "weights": {
+  "tinyimagenet.npz": "63b9a1ff7751db192439a051083a2923f5f8a89c0f9dd73d158f51b2bd1cb3b6"
+ },
+ "modes": {
+  "eco": {
+   "profile": "w75_r32",
+   "input": 32,
+   "width": 0.75,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 152160,
+   "macs": 3678720,
+   "clocks": {
+    "engine": 18721,
+    "one_multiplier": 3718263
+   },
+   "right": 3248,
+   "right_in_top5": 5960,
+   "sums_sha256": "79c8f870b2c325bb2a95d98a7987c9894ce3223ad8b16beead7f291e944575b0"
+  },
+  "fast": {
+   "profile": "w75_r48",
+   "input": 48,
+   "width": 0.75,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 152160,
+   "macs": 8277120,
+   "clocks": {
+    "engine": 38848,
+    "one_multiplier": 8365223
+   },
+   "right": 3887,
+   "right_in_top5": 6588,
+   "sums_sha256": "3ef2efb3eaefaff5a955921e43404dc76a4bb780aade0dd87607592f8a6e3e91"
+  },
+  "balanced": {
+   "profile": "w100_r48",
+   "input": 48,
+   "width": 1.0,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 250424,
+   "macs": 13648896,
+   "clocks": {
+    "engine": 58924,
+    "one_multiplier": 13755431
+   },
+   "right": 4218,
+   "right_in_top5": 6954,
+   "sums_sha256": "d65fa1c0dd4e027dfda65f799e3c088cb5ce214d68e08da8cba366e336393709"
+  },
+  "accurate": {
+   "profile": "w100_r64",
+   "input": 64,
+   "width": 1.0,
+   "bits_of_weights": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8
+   ],
+   "bits_of_activations": 8,
+   "weights": 250424,
+   "macs": 24264704,
+   "clocks": {
+    "engine": 102569,
+    "one_multiplier": 24453559
+   },
+   "right": 4780,
+   "right_in_top5": 7435,
+   "sums_sha256": "7821842c495538c27d49a0ab51838b2e0a0699a1635505ceb179f3f86c346095"
+  }
+ },
+ "auto": {
+  "rule": "fast; accurate as well when the confidence of fast is below 0.8",
+  "asked_twice": 9380,
+  "right": 4781,
+  "clocks": 135058
+ }
+}

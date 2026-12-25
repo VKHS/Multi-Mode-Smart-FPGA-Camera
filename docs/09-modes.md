@@ -46,7 +46,7 @@ The configuration of the XC7Z020 has 4.05 MB. The port through which the process
 | another **mode** of any task in the chip | nothing: the next picture has other commands | **0** |
 | constants of a guest mode | 776 to 1,520 words with every picture | 8 to 15 µs per picture |
 | another **task** | all tables, 38,314 words of 8 bytes | 0.38 ms |
-| another circuit, only the frames that differ | 1.97 MB | 5 to 14 ms |
+| another circuit, only the frames that differ | 1.96 MB | 5 to 14 ms |
 | another circuit, the whole chip | 4.05 MB | 10 to 28 ms |
 <!-- end -->
 
@@ -65,7 +65,9 @@ Since a change costs nothing, it can happen inside a frame:
 
 The sums of the classes become probabilities with a softmax, scaled by a constant that the training provides. The largest probability is the confidence. Below a limit, the same frame goes through the accurate network:
 
-$$\bar t = t_{fast} + q\,t_{accurate}, \qquad q = \text{share of pictures below the limit}$$
+```math
+\bar t = t_{fast} + q\,t_{accurate}, \qquad q = \text{share of pictures below the limit}
+```
 
 <p align="center"><img src="../figures/results/cascade.png" width="100%"></p>
 

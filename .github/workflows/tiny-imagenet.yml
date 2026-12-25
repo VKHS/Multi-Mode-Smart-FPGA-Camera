@@ -1,0 +1,23 @@
+# Tiny ImageNet: every implementation on all 10,000 test pictures, compared with results/tiny-imagenet/. The work is in dataset.yml.
+name: tiny-imagenet
+on:
+  push:
+    branches: [main]
+    paths: [camnet/**, hls/**, overlay/rtl/**, ps/**, pynq/smartcam.py, reproduce.py, results/tiny-imagenet/**, rtl/**, sim/**, tb/**, weights/tinyimagenet*, .github/workflows/tiny-imagenet.yml, .github/workflows/dataset.yml]
+  workflow_dispatch:
+    inputs:
+      serial:
+        description: "pictures for the Verilog with one multiplier, in each mode; 10000 is the complete test set and takes four hours"
+        default: "1000"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+jobs:
+  tiny-imagenet:
+    name: Tiny ImageNet
+    uses: ./.github/workflows/dataset.yml
+    with:
+      dataset: tiny-imagenet
+      serial: ${{ inputs.serial || '100' }}

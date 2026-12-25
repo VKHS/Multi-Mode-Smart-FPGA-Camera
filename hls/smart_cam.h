@@ -2,8 +2,4 @@
 #pragma once
 #include "types.h"
 
-void smart_cam(hls::stream<axis_t> &in, hls::stream<axis_t> &out);
-
-#if !defined(__SYNTHESIS__)
-extern long iterations;                   // of the pipelined loops: the clocks of a design that never waits
-#endif
+void smart_cam(hls::stream<axis_t> &s_axis, hls::stream<axis_t> &m_axis);

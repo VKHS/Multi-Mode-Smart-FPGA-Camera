@@ -50,7 +50,7 @@ def test_from_a_folder_to_the_simulated_chip(photos, mine, monkeypatch):
 
 
 def test_camera_takes_the_file(mine):
-    r = subprocess.run([sys.executable, str(ROOT / "pynq" / "camera.py"), "--network", str(mine), "--source", "demo:slides", "--frames", "2", "--port", "0", "--processor"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, str(ROOT / "pynq" / "camera.py"), "--network", str(mine), "--source", "demo:digits", "--frames", "2", "--port", "0", "--processor"], capture_output=True, text=True)
     assert r.returncode == 0 and any(n in r.stdout for n in ("ball", "box", "striped cloth")), r.stdout + r.stderr
 
 

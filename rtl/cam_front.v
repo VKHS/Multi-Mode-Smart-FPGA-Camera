@@ -153,7 +153,8 @@ module cam_front #(parameter FA = 13) (
                 a1 <= s1 + (v[12][2] ? 20'sd0 : a1);
                 hold <= a1;
             end
-            cam_lane u_lane (.clk(clk), .a(v13 ? a0 : hold), .b(k[48*i +: 25]), .m(k[48*i + 25 +: 17]), .s(k[48*i + 42 +: 4]), .y(byte8[8*i +: 8]));
+            wire signed [24:0] sum = v13 ? a0 : hold;           // with its sign; Icarus Verilog fills up a narrow port expression with zeros
+            cam_lane u_lane (.clk(clk), .a(sum), .b(k[48*i +: 25]), .m(k[48*i + 25 +: 17]), .s(k[48*i + 42 +: 4]), .y(byte8[8*i +: 8]));
         end
     endgenerate
 

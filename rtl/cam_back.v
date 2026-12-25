@@ -253,6 +253,7 @@ module cam_back #(parameter WA = 11) (
         if (rst) begin
             ew     <= 1'b0;
             evalid <= 1'b0;
+            best   <= 16'd0;
         end
     end
 endmodule

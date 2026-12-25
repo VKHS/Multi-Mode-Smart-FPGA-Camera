@@ -5,6 +5,7 @@
 
 A block between <!-- table:name --> and <!-- end --> is replaced as a whole, a value between <!-- v:name --> and <!-- /v --> in place.
 """
+import csv
 import json
 import re
 import sys
@@ -125,18 +126,31 @@ def processor():
 
 
 # ------------------------------------------------------------------ chapters 7 and 8
+def chain(task):
+    """What the Verilog of a chain has given: clocks from picture to picture, clocks of one alone, and the numbers of products and of requantisers."""
+    from camnet.integers import Network
+    from camnet.streaming import CLOCKS, folding
+
+    row = next((r for r in load("rtl_stream_trained") if r["task"] == task), None)
+    if row is None:
+        raise Missing(f"rtl_stream_trained.json, {task}")
+    f = folding(next(iter(Network.load(f"{task}_stream").profiles.values())), CLOCKS[task])
+    return dict(row, products=sum(9 * d + p * i for d, p, i in f), lanes=sum(d + p for d, p, _ in f))
+
+
 def designs():
-    b, st = load("overlay_build"), load("rtl_stream_trained")[0]["clocks_per_picture"]
+    b, st = load("overlay_build"), chain("mnist")["clocks_per_picture"]
     if not {"serial", "multi", "stream"} <= set(b):
         raise Missing("overlay_build.json, all three designs")
     use = lambda k: [b[d][k] for d in ("serial", "multi", "stream")]
     c25 = [serial_clocks(profile("mnist", "w25_r32")), clocks("mnist", "w25_r32"), st]
+    small = [serial_clocks(profile("cifar10", "w25_r32")), clocks("cifar10", "w25_r32"), chain("cifar10")["clocks_per_picture"]]
     c10 = [serial_clocks(profile("cifar10", "w100_r32")), clocks("cifar10", "w100_r32")]
     share = lambda v, n: f"{v:,.0f} ({100 * v / n:.0f} %)"
-    rows = [["bitstream", "`smartcam_serial.bit`", "`smartcam.bit`", "`smartcam_stream.bit`"], ["products per clock", "1", "304", "368"], ["bits of weights, activations", "8 or 4, 8", "8 or 4, 8", "4, 4"],
+    rows = [["bitstream", "`smartcam_serial.bit`", "`smartcam.bit`", "`smartcam_stream.bit` (MNIST)"], ["products per clock", "1", "304", "368"], ["bits of weights, activations", "8 or 4, 8", "8 or 4, 8", "4, 4"],
             ["look-up tables, of 53,200", *[share(v, 53200) for v in use("lut")]], ["flip-flops, of 106,400", *[share(v, 106400) for v in use("ff")]], ["DSP slices, of 220", *[share(v, 220) for v in use("dsp")]],
             ["block memories, of 140", *[share(v, 140) for v in use("bram36")]], ["highest clock after routing", *[f"{v:.0f} MHz" for v in use("mhz")]],
-            ["MNIST, width 0.25, per second at 100 MHz", *[f"{1e8 / c:,.0f}" for c in c25]], ["CIFAR-10, width 1, per second at 100 MHz", *[f"{1e8 / c:,.1f}" if c > 1e7 else f"{1e8 / c:,.0f}" for c in c10], "does not fit"],
+            ["MNIST, width 0.25, per second at 100 MHz", *[f"{1e8 / c:,.0f}" for c in c25]], ["CIFAR-10, width 0.25, per second at 100 MHz", *[f"{1e8 / c:,.0f}" for c in small]], ["CIFAR-10, width 1, per second at 100 MHz", *[f"{1e8 / c:,.1f}" if c > 1e7 else f"{1e8 / c:,.0f}" for c in c10], "does not fit"],
             ["another mode", "next command", "next command", "another bitstream"], ["another network", "new tables", "new tables", "another bitstream"]]
     return table(["", "one multiplier", "multi-mode engine", "one circuit per layer"], rows, ["---", "---:", "---:", "---:"])
 
@@ -149,7 +163,8 @@ def timing():
 
 def overlays():
     b = load("overlay_build")
-    names = {"multi": "smartcam.bit", "serial": "smartcam_serial.bit", "stream": "smartcam_stream.bit", "stream_fashion": "smartcam_stream_fashion.bit"}
+    names = {"multi": "smartcam.bit", "serial": "smartcam_serial.bit", "stream": "smartcam_stream.bit", "stream_fashion": "smartcam_stream_fashion.bit",
+             "stream_cifar10": "smartcam_stream_cifar10.bit"}
     rows = [[f"`{f}`", f"{b[n]['lut']:,} ({100 * b[n]['lut'] / 53200:.0f} %)", f"{b[n]['ff']:,} ({100 * b[n]['ff'] / 106400:.0f} %)", f"{b[n]['dsp']} ({100 * b[n]['dsp'] / 220:.0f} %)", f"{b[n]['bram36']:g} ({100 * b[n]['bram36'] / 140:.0f} %)",
              f"{b[n]['mhz']:.0f} MHz", "100 MHz"] for n, f in names.items() if n in b]
     return table(["file", "look-up tables", "flip-flops", "DSP slices", "block memories", "possible clock", "clock used"], rows, ["---"] + ["---:"] * 6)
@@ -179,7 +194,7 @@ def cascade():
 
 def fourbit():
     rows = []
-    for t in ("mnist", "fashion"):
+    for t in ("mnist", "fashion", "cifar10"):
         a, b = load(f"accuracy_{t}")["profiles"]["w25_r32"]["top1"], load(f"accuracy_{t}_stream")["profiles"]["w25_r32"]["top1"]
         smooth = next(r["w25_r32"] for r in load(f"training_{t}_stream")["log"] if r["phase"] == "float, statistics settled")
         rows.append([f"{NAMES[t]}, width 0.25, 32 × 32", f"{pc(a)} %", f"{pc(smooth)} %", f"**{pc(b)} %**"])
@@ -206,7 +221,8 @@ def checks():
             ["a formula → integers and every version of them", "sums of networks made by hand, bytes that only move", "[`sim/test_known.py`](../sim/test_known.py), [Chapter 16](16-synthetic.md)", f"{value('known numbers')} numbers right"],
             ["integers → one multiplier", "every word of every map", "`sim/test_rtl.py --serial`", f"{words('rtl_serial'):,} words equal"],
             ["integers → one circuit per layer", "every sum", "[`sim/test_stream.py`](../sim/test_stream.py)", f"{words('rtl_stream_random', 'sums') + words('rtl_stream_trained', 'sums'):,} sums equal"],
-            ["integers → HLS C++", "every word of every map", "[`sim/test_hls.py`](../sim/test_hls.py)", f"{words('hls'):,} words equal"],
+            ["integers → HLS C++, three designs", "every word of every map", "[`sim/test_hls.py`](../sim/test_hls.py)", f"{words('hls'):,} words equal"],
+            ["everything above with all test pictures of four datasets", "every sum", "[`reproduce.py`](../reproduce.py), [Chapter 19](19-reproduce.md)", f"{value('reproduced sums')} sums equal"],
             ["driver + DMA + accelerator, three designs, fast and slow memory", "sums, clocks, registers", "[`sim/test_overlay.py`](../sim/test_overlay.py)", f"{over:,} sums equal"],
             ["the same with damaged words, a memory that sleeps, resets at any time", "sums, clocks", "[`sim/test_faults.py`](../sim/test_faults.py)", f"{sum(r['cases'] for r in faults):,} accidents, not one wrong answer"],
             ["the bits of the `.bit` files, read back into gates", "sums, clocks, registers", "[`sim/test_bitstream.py`](../sim/test_bitstream.py)", f"{sum(r['sums'] for d in load('bitstream').values() for r in d['rows']):,} sums equal"]]
@@ -220,7 +236,7 @@ def negative():
 
 def bitstream():
     d, rows = load("bitstream"), []
-    for n in ("smartcam", "smartcam_serial", "smartcam_stream", "smartcam_stream_fashion"):
+    for n in ("smartcam", "smartcam_serial", "smartcam_stream", "smartcam_stream_fashion", "smartcam_stream_cifar10"):
         if n not in d:
             raise Missing(f"bitstream.json, {n}")
         v, c = d[n], d[n]["cells"]
@@ -258,7 +274,8 @@ def speed():
 
 def resources():
     d = load("synthesis")
-    rows = [[v["what"], f"[`{n}`](../rtl)" if n not in ("cam_dma", "cam_regs") else f"[`{n}`](../overlay/rtl)", f"{v['lut']:,}", f"{v['ff']:,}", v["dsp"], f"{v['bram36']:g}"] for n, v in d["blocks"].items()]
+    rows = [[v["what"], f"[`{n.replace('_cifar10', '')}`]({'../overlay/rtl' if n in ('cam_dma', 'cam_regs') else '../rtl'})", f"{v['lut']:,}", f"{v['ff']:,}", v["dsp"], f"{v['bram36']:g}"]
+            for n, v in d["blocks"].items() if not n.endswith("_whole")]                   # the chains with whole windows are for Section 10.6
     rows.append(["**the chip**", "XC7Z020", "**53,200**", "**106,400**", "**220**", "**140**"])
     return table(["block", "module", "look-up tables", "flip-flops", "DSP slices", "block memories"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
 
@@ -284,14 +301,7 @@ def glance():
     return table(["dataset", "mode", "accuracy", "two ARM cores, NEON", "logic, 100 MHz", "pictures per second"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
 
 
-def glance_zh():
-    """The same for README.zh-CN.md."""
-    head, line, *rows = glance().split("\n")
-    words = {" classes": " 类", " to ": "–", " ms": " 毫秒"}
-    return "\n".join(["| 数据集 | 模式 | 准确率 | 两个 ARM 核心，NEON | 逻辑，100 MHz | 每秒图片数 |", line, *(re.sub("|".join(words), lambda m: words[m[0]], r) for r in rows)])
-
-
-TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance, glance_zh]
+TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
 
 
 # ------------------------------------------------------------------ chapter 15
@@ -409,6 +419,59 @@ def layers():
 TABLES += [own, layers]
 
 
+# ---------------------------------------------------------------------- docs/18-hls.md, docs/19-reproduce.md, README.md
+SETS = {"mnist": "mnist", "fashion-mnist": "fashion", "cifar-10": "cifar10", "tiny-imagenet": "tinyimagenet"}          # tag -> name in the code
+URL = "https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera"
+
+
+def hls_counts():
+    return {(r["design"], r["task"], r["profile"], r["bits"]): r for r in load("hls") if "iterations" in r}
+
+
+def hls_clocks():
+    """Iterations of the pipelined loops for one picture and starts of a pipeline, beside the clocks of the Verilog."""
+    d, rows = hls_counts(), []
+    for design, text, cases in (("serial", "one multiplier", [("mnist", "w25_r16", 8), ("cifar10", "w50_r16", 8)]), ("smart", "multi-mode engine", [("mnist", "w25_r16", 8), ("mnist", "w100_r32", 8), ("cifar10", "w100_r32", 8), ("tinyimagenet", "w100_r64", 8)]),
+                                ("stream", "one circuit per layer", [("mnist", "w25_r32", 4), ("cifar10", "w25_r32", 4)])):
+        for i, (t, n, b) in enumerate(cases):
+            r, q = d[design, t, n, b], profile(t, n)
+            rows.append([text if i == 0 else "", f"{NAMES[t]}, width {width(q)}, {q.size} × {q.size}", f"{r['iterations']:,}", f"{r['starts']:,}", f"{r['clocks']:,}"])
+    return table(["design", "picture", "iterations in C++", "starts of a pipeline", "clocks in Verilog"], rows, ["---", "---", "---:", "---:", "---:"])
+
+
+def summary(tag):
+    p = R / tag / "summary.json"
+    if not p.exists():
+        raise Missing(f"{tag}/summary.json")
+    return json.loads(p.read_text())
+
+
+def runs(tag):
+    with (R / tag / "implementations.csv").open() as f:
+        rows = list(csv.DictReader(f))
+    assert not any(int(r["different"]) for r in rows)
+    return rows
+
+
+def datasets(folder="../"):
+    """Tag, badge, accuracy of the modes, and how much has been compared."""
+    rows = []
+    for tag, t in SETS.items():
+        s, r = summary(tag), runs(tag)
+        m, n = s["modes"], s["pictures"]
+        right = lambda a: f"{100 * a['right'] / n:.2f} %"
+        rows.append([f"**[{NAMES[t]}]({folder}results/{tag}/README.md)**", f"[![{tag}]({URL}/actions/workflows/{tag}.yml/badge.svg?branch=main)]({URL}/actions/workflows/{tag}.yml?query=branch%3Amain)",
+                     *(right(m[k]) for k in ("eco", "fast", "balanced", "accurate")), right(m["stream"]) if "stream" in m else "", f"{len({q['implementation'] for q in r})}", f"{sum(int(q['sums']) for q in r):,}, 0 differ"])
+    return table(["dataset, page", "tag, last run", "`eco`", "`fast`", "`balanced`", "`accurate`", "`stream`", "implementations", "sums compared"], rows, ["---", "---"] + ["---:"] * 7)
+
+
+def datasets_front():
+    return datasets("")
+
+
+TABLES += [hls_clocks, datasets, datasets_front]
+
+
 # ------------------------------------------------------------------ single numbers
 def value(name):
     """v:accuracy cifar10 accurate, v:clocks mnist fast, v:ms ..., v:fps ..., v:build multi mhz, v:words rtl_random, v:sweep 8 16 2 3 all ..."""
@@ -422,6 +485,11 @@ def value(name):
     if f[0] == "build":
         v = load("overlay_build")[f[1]][f[2]]
         return f"{v:,.0f}" if f[2] != "seconds" else f"{v / 60:.0f}"
+    if f[0] == "synth":                                                    # a block after synthesis: look-up tables, flip-flops, DSP slices
+        v = load("synthesis")["blocks"].get(f[1])
+        if not v:
+            raise Missing(f"synthesis.json, {f[1]}")
+        return f"{v['lut']:,}, {v['ff']:,}, {v['dsp']}"
     if f[0] == "sweep":                                                    # inputs, outputs, pixels, kernel rows, all modes or the narrowest one: percent faster than the design
         q = {(q["pi"], q["po"], q["px"], q["dr"]): q for q in load("design_space")["sweep"]}
         new, own = q[tuple(map(int, f[1:5]))], q[8, 16, 2, 1]
@@ -470,6 +538,25 @@ def value(name):
         return pc(lessons(int(f[1]) if f[1].isdigit() else None, "right", f[2], together=f[1] != "lot"), 0)
     if f[0] == "layers":                                                   # photos per class, classifier or layers, mode: right answers in percent
         return pc(load("own_layers")[f[1]][f[2]][f[3]], 0)
+    if f[0] == "gain":                                                     # photos per class, mode: points that all layers bring over the classifier alone
+        r = load("own_layers")[f[1]]
+        return pc(r["layers"][f[2]] - r["classifier"][f[2]], 0)
+    if f[0] == "reproduced":                                               # sums, pictures or implementations of all datasets together
+        r = [q for tag in SETS for q in (summary(tag), runs(tag))[1]]
+        return f"{len({q['implementation'] for q in r}) if f[1] == 'implementations' else sum(int(q[f[1]]) for q in r):,}"
+    if f[0] == "chain":                                                    # dataset; pace, alone, fps, products, lanes, accuracy, or how many times faster than the engine on the same profile
+        if f[2] == "accuracy":
+            return pc(load(f"accuracy_{f[1]}_stream")["profiles"]["w25_r32"]["top1"])
+        c = chain(f[1])
+        pace = c["clocks_per_picture"]
+        return {"pace": f"{pace:,.0f}", "alone": f"{c['clocks_single']:,}", "fps": f"{round(1e8 / pace, -3):,.0f}", "products": str(c["products"]), "lanes": str(c["lanes"]),
+                "times": f"{clocks(f[1], 'w25_r32') / pace:.1f}"}[f[2]]
+    if f[0] == "hls":                                                      # the C++ engine and a CIFAR-10 picture in the mode accurate: iterations, starts, or the starts of its first version
+        p = profile("cifar10", "w100_r32")
+        if f[1:] == ["starts", "before"]:                                  # one per step of the window; one per pair of pixels and group of outputs; two per pair of the classifier
+            wide = [(l.out_size, (l.size + 1) // 2 + 1 if l.stride == 1 else 2 * ((l.out_size + 1) // 2), (l.out_size + 1) // 2, -(-l.outputs // 16)) for l in p.layers()]
+            return f"{2 + sum(rows * (steps + pairs * outputs) for rows, steps, pairs, outputs in wide) + 2 * wide[-1][0] * wide[-1][2]:,}"
+        return f"{hls_counts()['smart', 'cifar10', 'w100_r32', 8][f[1]]:,}"
     if f[0] == "words":
         return f"{sum(r['words'] for r in load(f[1])):,}"
     raise KeyError(name)
