@@ -101,14 +101,23 @@ def test_a_wrong_bit_is_seen():
     assert compare(net, program, "w25_r16", random_pictures("mnist", 16, 1, 8))[1] > 0
 
 
-def test_the_words_for_vitis_hls(tmp_path):
-    """hls/run_hls.tcl gives each of its five designs a file of words and the right answers. The same with a normal compiler, and with the same switches."""
+@pytest.mark.parametrize("compiler", ["g++", "clang++"])
+def test_the_words_for_vitis_hls(tmp_path, compiler):
+    """hls/run_hls.tcl gives each of its five designs a file of words and the right answers. The same with a normal compiler, and with the same switches.
+    Clang is the compiler inside Vitis HLS; it also gets AMD's number types, if they have been fetched, and no warning may come."""
+    from hls import AMD_FILES
     from test_hls import keep
 
+    if not shutil.which(compiler):
+        pytest.skip(f"no {compiler}")
+    amd = ROOT / "build" / "amd_types"
+    strict = ["-w"] if compiler == "g++" else ["-Wall", "-Wextra", "-Werror", "-Wno-unknown-pragmas", "-Wno-unused-label"]
+    if compiler == "clang++" and all((amd / f).exists() for f in AMD_FILES):
+        strict += ["-DVITIS", "-isystem", str(amd)]
     keep(tmp_path)
     for design in ("smart", "serial", "stream", "stream_fashion", "stream_cifar10"):
         kind, _, network = design.partition("_")
         switches = [f"-DTOP={kind}_cam", *([f"-DNET_{network.upper()}"] if network else [])]
-        subprocess.run(["g++", "-O1", "-std=c++14", "-w", *switches, f"-I{ROOT}/hls", f"-I{ROOT}/hls/csim", f"{ROOT}/hls/{kind}_cam.cpp", f"{ROOT}/hls/tb_cam.cpp", "-o", tmp_path / design], check=True)
+        subprocess.run([compiler, "-O1", "-std=c++14", *strict, *switches, f"-I{ROOT}/hls", f"-I{ROOT}/hls/csim", f"{ROOT}/hls/{kind}_cam.cpp", f"{ROOT}/hls/tb_cam.cpp", "-o", tmp_path / design], check=True)
         r = subprocess.run([tmp_path / design, f"{design}.bin", f"{design}.out", f"{design}.expected"], cwd=tmp_path, capture_output=True, text=True)
         assert r.returncode == 0 and "all as expected" in r.stdout, design

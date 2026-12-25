@@ -148,6 +148,7 @@ keeps the report short.
 | what is compared | where | |
 |---|---|---|
 | random networks of all sizes, every word of every layer, up to four times (below) | [`sim/test_hls.py`](../sim/test_hls.py) | <!-- v:words hls -->934,104<!-- /v --> words, 0 differ |
+| the words for the tool's own test bench, compiled by GCC and by Clang, the compiler inside Vitis HLS, there with AMD's types and the switches of `run_hls.tcl` | [`tests/test_accelerators.py`](../tests/test_accelerators.py) | five designs, no warning, 0 differ |
 | networks whose answers follow from a formula | [`sim/test_known.py`](../sim/test_known.py) | [Section 16.1](16-synthetic.md#161-networks-whose-answers-are-known) |
 | all test pictures of four datasets in all modes | [`reproduce.py`](../reproduce.py) `--parts hls` | [`results/`](../results/README.md) |
 | behind the DMA, with the program of the board | [`tb/hls_block.sv`](../tb/hls_block.sv) | the same |
