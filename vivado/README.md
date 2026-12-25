@@ -18,9 +18,10 @@ scripts/amd.sh
 
 ```bash
 # once; of Python the steps need only NumPy
-python3 -m venv .venv && . .venv/bin/activate && pip install numpy
-# in every new terminal: the file of your version, for Vivado and for Vitis
+python3 -m venv .venv && .venv/bin/pip install numpy
+# in every new terminal: first the file of your version, for Vitis and for Vivado, then Python
 source <folder of the tool>/settings64.sh
+. .venv/bin/activate
 # does Vivado know the chip? This has to print xc7z020clg400-1; scripts/amd.sh asks as well
 vivado -mode batch -nojournal -nolog -source vivado/part.tcl
 ```
