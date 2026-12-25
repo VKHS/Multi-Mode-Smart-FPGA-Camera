@@ -26,8 +26,6 @@ Fast or accurate is decided anew for every picture, and nothing is loaded into t
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
 </p>
 
-<p align="center"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
-
 A configurable quantized CNN for real-time vision, explained step by step and built several times: first entirely on the processor of the PYNQ-Z2, then in its programmable logic, with three strategies, each in Verilog and in HLS C++. All versions compute the same integers, and one command proves it.
 
 ## Every strategy in every language

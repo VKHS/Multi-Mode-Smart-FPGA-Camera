@@ -33,12 +33,21 @@ def folding(prof, clocks):
     return out
 
 
-def pace(prof, clocks):
-    """Clocks of the slowest part, which the others wait for: a window walks over (n + 1)^2 positions, the classes take one product per clock."""
+def folded(i, l, dw, whole=False):
+    """Do the windows of layer i come in parts (st_fold)? They do where the depthwise step takes only some of the channels per clock. The first layer reads
+    one or three values, not channels, and with stride 2 all windows come in every second row, so they have to wait in a queue as a whole.
+    whole: no windows in parts at all, as in the first version of the chain, for the comparison in docs/10-streaming.md, Section 10.6."""
+    return not whole and i > 0 and l.stride == 1 and l.inputs > dw
+
+
+def pace(prof, clocks, whole=False):
+    """Clocks of the slowest part, which the others wait for: a window walks over (n + 1)^2 positions, a folded one over n^2 + 1 for every part of its
+    channels, the classes take one product per clock."""
     ls = prof.layers()
     parts = [16 * ls[-1].outputs, TASKS[prof.task]["colours"] * prof.size ** 2]
-    for l, (dw, pe, si) in zip(ls, folding(prof, clocks)):
-        parts += [(l.size + 1) ** 2, l.out_size ** 2 * (l.inputs // dw), l.out_size ** 2 * (l.outputs // pe) * (l.inputs // si)]
+    for i, (l, (dw, pe, si)) in enumerate(zip(ls, folding(prof, clocks))):
+        walk = l.size + (l.size ** 2 + 1) * (l.inputs // dw) if folded(i, l, dw, whole) else (l.size + 1) ** 2
+        parts += [walk, l.out_size ** 2 * (l.inputs // dw), l.out_size ** 2 * (l.outputs // pe) * (l.inputs // si)]
     return max(parts)
 
 
@@ -63,7 +72,7 @@ def _constants(b, m, s):
     return _vector((b.astype(np.int64) & (1 << 25) - 1) | m.astype(np.int64) << 25 | (s.astype(np.int64) - SHIFT_MIN) << 42, 48)
 
 
-def verilog(net, clocks, wb=4):
+def verilog(net, clocks, wb=4, whole=False):
     (name, prof), = net.profiles.items()
     ls, own = prof.layers(), net.own[name]
     ao = int(net.top).bit_length()
@@ -86,10 +95,12 @@ def verilog(net, clocks, wb=4):
     rows = []
     for i, (l, (dw, pe, si), o) in enumerate(zip(ls, fold, own)):
         ci, co, ai = l.inputs, l.outputs, 8 if i == 0 else ao
-        ww = 9 * width
+        fold_it = folded(i, l, dw, whole)
+        ww = 9 * dw * ao if fold_it else 9 * width
         say(f"    // layer {i + 1}: {ci} -> {co} channels, {l.size} x {l.size} -> {l.out_size} x {l.out_size}, {9 * dw} + {pe * si} multipliers")
         say(f"    wire [{ww - 1}:0] a{i};  wire av{i}, ar{i};")
-        say(f"    st_window #(.N({l.size}), .W({width}), .S({l.stride}), .C({int(l.size).bit_length()}), .Q({4 if l.stride == 2 else 0})) u_window{i} (.clk(clk), .rst(rst), .d({data}), .dv({valid}), .dr({ready}), .q(a{i}), .qv(av{i}), .qr(ar{i}));")
+        kind = f"st_fold #(.N({l.size}), .C({ci}), .P({dw}), .A({ao}))" if fold_it else f"st_window #(.N({l.size}), .W({width}), .S({l.stride}), .C({int(l.size).bit_length()}), .Q({4 if l.stride == 2 else 0}))"
+        say(f"    {kind} u_window{i} (.clk(clk), .rst(rst), .d({data}), .dv({valid}), .dr({ready}), .q(a{i}), .qv(av{i}), .qr(ar{i}));")
         x = f"a{i}"
         if width == 24 and i == 0:
             x, ww = "x0", 9 * 8 * ci
@@ -97,7 +108,7 @@ def verilog(net, clocks, wb=4):
             say(f"    st_colours #(.C({ci})) u_colours (.a(a0), .x(x0));")
         w = net.dw[i][:ci]                                                # order of the constants: fold, part, input
         say(f"    wire [{ci * ao - 1}:0] b{i};  wire bv{i}, br{i};")
-        say(f"    st_layer #(.DEPTHWISE(1), .SHARED({int(i == 0 and net.colours == 1)}), .P({dw}), .F({ci // dw}), .I(9), .G(1), .AI({ai}), .AO({ao}), .WB({wb}), .SB(16), .XW({ww}),")
+        say(f"    st_layer #(.DEPTHWISE(1), .SHARED({int(i == 0 and net.colours == 1)}), .FOLDED({int(fold_it)}), .P({dw}), .F({ci // dw}), .I(9), .G(1), .AI({ai}), .AO({ao}), .WB({wb}), .SB(16), .XW({ww}),")
         say(f"        .WEIGHTS({_vector(w, wb)}),")
         say(f"        .CONSTANTS({_constants(*o[:3])})) u_depth{i} (.clk(clk), .rst(rst), .x({x}), .xv(av{i}), .xr(ar{i}), .y(b{i}), .yv(bv{i}), .yr(br{i}));")
         w = net.pw[i][:co, :ci].reshape(co // pe, pe, ci // si, si).transpose(0, 2, 1, 3)
@@ -126,7 +137,7 @@ def _array(kind, name, values):
     return f"static const {kind} {name}[{v.shape[0]}][{v.shape[1]}] = {{\n    " + ",\n    ".join(row(r) for r in v) + "};"
 
 
-def cpp(net, clocks):
+def cpp(net, clocks, whole=False):
     """The same chain with the same folding for hls/stream_cam.cpp."""
     (name, prof), = net.profiles.items()
     ls, own, fold = prof.layers(), net.own[name], folding(prof, clocks)
@@ -152,10 +163,11 @@ def cpp(net, clocks):
         head += [f"// layer {i + 1}: {ci} -> {co} channels, {l.size} x {l.size} -> {l.out_size} x {l.out_size}, {9 * dw} + {pe * si} multipliers",
                  _array("s<4>", f"DW{i}", net.dw[i][:ci]), _factors(f"DK{i}", factors(*o[:3])),
                  _array("s<4>", f"PW{i}", net.pw[i][:co, :ci]), _factors(f"PK{i}", factors(*o[3:])), ""]
-        a = link(f"Window<{given}, {bits}>", f"a{i}", 16 if l.stride == 2 else 2)
-        calls.append(f"    window<{l.size}, {given}, {bits}, {l.stride}>({last}, {a});")
+        parts = folded(i, l, dw, whole)
+        a = link(f"Window<{dw if parts else given}, {bits}>", f"a{i}", 16 if l.stride == 2 else 2)
+        calls.append(f"    window_in_parts<{l.size}, {ci}, {dw}, {bits}>({last}, {a});" if parts else f"    window<{l.size}, {given}, {bits}, {l.stride}>({last}, {a});")
         b = link(f"Pixel<{ci}, 4>", f"b{i}", 16)
-        calls.append(f"    depthwise<{px}, {ci}, {dw}, {given}, {bits}>({a}, {b}, DW{i}, DK{i});")
+        calls.append(f"    depthwise<{px}, {ci}, {dw}, {f'{dw}, {bits}, true' if parts else f'{given}, {bits}'}>({a}, {b}, DW{i}, DK{i});")
         c = link(f"Pixel<{co}, 4>", f"c{i}", 1 << queue(ls, i))
         calls.append(f"    pointwise<{px}, {ci}, {co}, {pe}, {si}>({b}, {c}, PW{i}, PK{i});")
         last = c
@@ -181,11 +193,13 @@ if __name__ == "__main__":
     ap.add_argument("--clocks", type=int, help="clocks per picture that every layer may take")
     ap.add_argument("--verilog", help="file to write, instead of the one in rtl/")
     ap.add_argument("--hls", help="file to write, instead of the one in hls/")
+    ap.add_argument("--whole-windows", action="store_true", help="3 x 3 windows of all channels at once in every layer: easier to follow, but larger")
     a = ap.parse_args()
     net = Network.load(a.network if a.network.endswith(".npz") else f"{a.network}_stream")
     v, h = files(net.task)
-    text, rows = verilog(net, a.clocks or CLOCKS.get(net.task, 1089))
-    for path, t in ((Path(a.verilog or v), text), (Path(a.hls or h), cpp(net, a.clocks or CLOCKS.get(net.task, 1089)))):
+    clocks = a.clocks or CLOCKS.get(net.task, 1089)
+    text, rows = verilog(net, clocks, whole=a.whole_windows)
+    for path, t in ((Path(a.verilog or v), text), (Path(a.hls or h), cpp(net, clocks, a.whole_windows))):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(t)
         print(path)

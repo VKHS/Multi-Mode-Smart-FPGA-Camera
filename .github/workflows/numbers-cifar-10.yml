@@ -10,4 +10,3 @@ jobs:
     uses: ./.github/workflows/dataset.yml
     with:
       dataset: cifar-10
-      serial: "10000"

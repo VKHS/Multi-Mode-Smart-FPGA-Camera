@@ -22,9 +22,7 @@ python pynq/smoke.py --simulate          # does everything work? No board and no
 | 4 | **Synthesis reports of the three HLS designs.** `scripts/amd.sh hls` makes them in one go and puts them into `results/amd/`. No report of Vitis HLS is in this repository yet. | [Chapter 18](docs/18-hls.md#188-to-the-chip) | Vitis HLS |
 | 5 | **A third look.** The adaptive mode asks two networks. What do three of them gain, eco, balanced, accurate? | [`experiments/cascade.py`](experiments/cascade.py), [Chapter 9](docs/09-modes.md) | Python |
 | 6 | **Networks for real scenes.** Training with disturbed pictures (`--sturdy`) has repaired the MNIST network. What does it do for CIFAR-10? | [Section 16.8](docs/16-synthetic.md#168-real-pictures-computed-disturbances), [`train/`](train/README.md) | Python, some hours of a PC |
-| 7 | **Another language** for the main page or the page in the browser. | [`README.md`](README.md), [`web/`](web/README.md) | the language |
-| 8 | **A second engine beside the first one.** A fifth of the DSP slices and block memories is free, and so are most look-up tables. What would you do with them? | [Chapter 7](docs/07-strategies.md), [Chapter 8](docs/08-engine.md) | Verilog |
-| 9 | **Fold the windows of the chain.** The circuit made for CIFAR-10 computes the right sums but fills more than half of the chip with wide registers, and the open router gives up. Windows that keep their channels in small memories would make it small. | [Section 10.5](docs/10-streaming.md#105-in-colour-the-chain-for-cifar-10), [`rtl/cam_stream.v`](rtl/cam_stream.v) | Verilog |
+| 7 | **A second engine beside the first one.** A fifth of the DSP slices and block memories is free, and so are most look-up tables. What would you do with them? | [Chapter 7](docs/07-strategies.md), [Chapter 8](docs/08-engine.md) | Verilog |
 
 Something else in mind? [Tell us](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/issues/new?template=idea.yml) before you put many hours into it.
 

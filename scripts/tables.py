@@ -299,14 +299,7 @@ def glance():
     return table(["dataset", "mode", "accuracy", "two ARM cores, NEON", "logic, 100 MHz", "pictures per second"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
 
 
-def glance_zh():
-    """The same for README.zh-CN.md."""
-    head, line, *rows = glance().split("\n")
-    words = {" classes": " 类", " to ": "–", " ms": " 毫秒"}
-    return "\n".join(["| 数据集 | 模式 | 准确率 | 两个 ARM 核心，NEON | 逻辑，100 MHz | 每秒图片数 |", line, *(re.sub("|".join(words), lambda m: words[m[0]], r) for r in rows)])
-
-
-TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance, glance_zh]
+TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
 
 
 # ------------------------------------------------------------------ chapter 15
@@ -474,12 +467,7 @@ def datasets_front():
     return datasets("")
 
 
-def datasets_zh():
-    head, line, *rows = datasets("").split("\n")
-    return "\n".join(["| 数据集与结果页 | 标签与最近一次运行 | `eco` | `fast` | `balanced` | `accurate` | `stream` | 实现数 | 比较的整数 |", line, *(r.replace(", 0 differ", "，0 处不同") for r in rows)])
-
-
-TABLES += [hls_clocks, datasets, datasets_front, datasets_zh]
+TABLES += [hls_clocks, datasets, datasets_front]
 
 
 # ------------------------------------------------------------------ single numbers

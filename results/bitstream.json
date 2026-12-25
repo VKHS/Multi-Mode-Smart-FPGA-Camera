@@ -321,14 +321,14 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 108316,
+  "switches": 107899,
   "cells": {
-   "LUT": 4198,
-   "CARRY4": 251,
+   "LUT": 4209,
    "flip-flop": 2977,
-   "MUXF7/F8": 320,
-   "LUT as shift register": 16,
+   "CARRY4": 251,
+   "MUXF7/F8": 309,
    "LUT as memory": 224,
+   "LUT as shift register": 16,
    "DSP48E1": 2,
    "RAMB18": 228,
    "clock buffer": 7
@@ -350,7 +350,7 @@
     "SAXIHP0WSTRB": 8
    }
   },
-  "clocks": 14154500,
+  "clocks": 14154689,
   "read": 7333,
   "written": 109,
   "violations": 0

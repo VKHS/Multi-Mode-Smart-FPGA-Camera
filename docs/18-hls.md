@@ -100,6 +100,9 @@ The five numbers in the angle brackets are the folding: how many pixels, channel
 **One call, one picture.** The Verilog chain never ends; a C++ function returns. So a call of `stream_cam()` handles one picture, and the tool starts the next call as soon as the first process is free. Beside the pixels a second, slower stream runs from process to process: one flag per call. *True* means that a picture follows. *False* is the end of a batch:
 it passes through the chain behind the last picture, and when it reaches the classes they send the status word. Without the flags the chain would not know that it is empty.
 
+**Windows in parts** ([Section 10.6](10-streaming.md#106-windows-in-parts)) are one loop over positions and parts, with a bound that the tool can compute: N + (N² + 1) · C / P. The delay line is an array whose elements all move up by one place in every iteration. A memory with the part as its address would be the shorter program. But then the tool would
+have to prove that no iteration reads what the one before it has just written, and where it cannot, it doubles the interval.
+
 **Queues** (`#pragma HLS STREAM depth=...`) have the sizes that the Verilog has taught: a layer with stride 2 needs room for the pixels of two rows, or the whole chain waits for it.
 
 ## 18.5 Iterations, starts, clocks

@@ -29,7 +29,7 @@ BANNED = r"\b(new|delete|malloc|free|goto|virtual|float|double|std::vector|recur
 
 
 def source(name):
-    """The text as the tool sees it: no comments, only the branches for synthesis."""
+    """The text as the tool sees it: no comments, only the branches for synthesis. The heads of templates are left out, they hold no statement."""
     text = re.sub(r"//[^\n]*", "", (ROOT / "hls" / name).read_text())
     out, on = [], [True]
     for line in text.splitlines():
@@ -45,7 +45,7 @@ def source(name):
                 on.append(eval(rest.replace("||", " or ").replace("&&", " and ").replace("!", " not ")))
         elif all(on) and (not line.lstrip().startswith("#") or "#pragma HLS" in line):
             out.append(line)
-    return "\n".join(out)
+    return re.sub(r"\btemplate\s*<[^<>]*>", "", "\n".join(out))
 
 
 def closing(text, at):

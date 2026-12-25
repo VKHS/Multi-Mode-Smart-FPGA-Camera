@@ -69,9 +69,12 @@ jobs:
             build/mine.json
       - name: Store it in the repository
         if: steps.look.outputs.photos
+        env:                                             # the commit belongs to the person who has started this run
+          NAME: ${{ github.actor }}
+          ID: ${{ github.actor_id }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "$NAME"
+          git config user.email "$ID+$NAME@users.noreply.github.com"
           git add weights/mine.npz
           git diff --cached --quiet && exit 0
           git commit -m "My classes"

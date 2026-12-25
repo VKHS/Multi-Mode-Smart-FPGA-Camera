@@ -94,28 +94,6 @@
    "dsp": 2,
    "bram36": 114.0
   },
-  "cam_stream": {
-   "what": "one circuit per layer, MNIST",
-   "lut": 15257,
-   "lut_logic": 13500,
-   "lut_memory": 1704,
-   "lut_shift": 53,
-   "ff": 12809,
-   "carry4": 1344,
-   "dsp": 76,
-   "bram36": 0.0
-  },
-  "cam_stream_cifar10": {
-   "what": "one circuit per layer, CIFAR-10",
-   "lut": 29359,
-   "lut_logic": 25168,
-   "lut_memory": 4080,
-   "lut_shift": 111,
-   "ff": 22821,
-   "carry4": 1606,
-   "dsp": 82,
-   "bram36": 0.0
-  },
   "cam_dma": {
    "what": "DMA",
    "lut": 621,
@@ -136,6 +114,28 @@
    "ff": 122,
    "carry4": 5,
    "dsp": 0,
+   "bram36": 0.0
+  },
+  "cam_stream_whole": {
+   "what": "MNIST, whole windows",
+   "lut": 15257,
+   "lut_logic": 13500,
+   "lut_memory": 1704,
+   "lut_shift": 53,
+   "ff": 12809,
+   "carry4": 1344,
+   "dsp": 76,
+   "bram36": 0.0
+  },
+  "cam_stream_cifar10_whole": {
+   "what": "CIFAR-10, whole windows",
+   "lut": 29359,
+   "lut_logic": 25168,
+   "lut_memory": 4080,
+   "lut_shift": 111,
+   "ff": 22821,
+   "carry4": 1606,
+   "dsp": 82,
    "bram36": 0.0
   }
  }

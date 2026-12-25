@@ -139,8 +139,71 @@ WALK:
         }
 }
 
-// Depthwise: P of C channels per clock, nine products each
-template <int PIXELS, int C, int P, int IN, int B>
+// The same windows with P of the C channels at a time, for a depthwise step that takes C / P clocks per pixel anyway. The two columns to the left lie in a
+// delay line of C / P places instead of registers for all channels, and only P channels have to be led to the multipliers. The first position of a row also
+// finishes the last window of the row above, so the walk takes N + (N N + 1) C / P iterations. For stride 1: with stride 2 all windows come in every
+// second row and wait in a queue, where they have to lie as a whole.
+template <int N, int C, int P, int B>
+void window_in_parts(hls::stream<Pixel<C, B>> &in, flags &go_in, hls::stream<Window<P, B>> &out, flags &go) {
+    PROCESS;
+    const bool picture = go_in.read();
+    go.write(picture);
+    if (!picture) return;
+    const int F = C / P;
+    memory<Pixel<C, B>, N> line0, line1;                               // the two lines above
+    u<B> past[F][3][2][P];                                             // delay line: the two columns to the left, one part of the channels per place
+    Pixel<C, B> now;
+#pragma HLS AGGREGATE variable=line0
+#pragma HLS AGGREGATE variable=line1
+#pragma HLS BIND_STORAGE variable=line0 type=ram_2p impl=lutram
+#pragma HLS BIND_STORAGE variable=line1 type=ram_2p impl=lutram
+#pragma HLS ARRAY_PARTITION variable=past complete dim=0
+#pragma HLS ARRAY_PARTITION variable=now.c complete
+    int r = 0, c = 0, f = 0;
+WALK:
+    for (int n = 0; n < N + (N * N + 1) * F; n++) {
+#pragma HLS PIPELINE II=1
+#pragma HLS DEPENDENCE variable=line0 inter false
+#pragma HLS DEPENDENCE variable=line1 inter false
+        CLOCK(n == 0);
+        const bool inside = r < N, edge = c == 0, last = r == 0 || f == F - 1;      // row N lies below the picture: zeros
+        if (inside && f == 0) now = in.read();
+        const Pixel<C, B> up1 = line1[c], up2 = line0[c];
+        if (inside && last) {
+            line0[c] = up1;
+            line1[c] = now;
+        }
+        Window<P, B> w;
+        for (int k = 0; k < P; k++) {
+#pragma HLS UNROLL
+            const int q = f * P + k;
+            const u<B> column[3] = {r > 1 ? int(up2.c[q]) : 0, int(up1.c[q]), inside ? int(now.c[q]) : 0};
+            for (int i = 0; i < 3; i++) {
+#pragma HLS UNROLL
+                w.p[3 * i][k]     = c == 1 ? 0 : int(past[0][i][0][k]);
+                w.p[3 * i + 1][k] = past[0][i][1][k];
+                w.p[3 * i + 2][k] = edge ? 0 : int(column[i]);
+                const u<B> middle = past[0][i][1][k];
+                for (int j = 0; j < F - 1; j++) {
+#pragma HLS UNROLL
+                    past[j][i][0][k] = past[j + 1][i][0][k];
+                    past[j][i][1][k] = past[j + 1][i][1][k];
+                }
+                past[F - 1][i][0][k] = middle;
+                past[F - 1][i][1][k] = column[i];
+            }
+        }
+        if (r > 1 || (r == 1 && !edge)) out.write(w);
+        f = last ? 0 : f + 1;
+        if (last) {
+            c = c == N - 1 ? 0 : c + 1;
+            if (c == 0) r++;
+        }
+    }
+}
+
+// Depthwise: P of C channels per clock, nine products each. IN: channels in a window; PARTS: the windows come in parts of P channels
+template <int PIXELS, int C, int P, int IN, int B, bool PARTS = false>
 void depthwise(hls::stream<Window<IN, B>> &in, flags &go_in, hls::stream<Pixel<C, 4>> &out, flags &go, const s<4> w[C][9], const Factor k[C]) {
     PROCESS;
 #pragma HLS ARRAY_PARTITION variable=w complete dim=2
@@ -159,14 +222,14 @@ DEPTH:
 #pragma HLS PIPELINE II=1
 #pragma HLS LOOP_FLATTEN
             CLOCK(n == 0 && f == 0);
-            if (f == 0) x = in.read();
+            if (PARTS || f == 0) x = in.read();
             for (int q = 0; q < P; q++) {
 #pragma HLS UNROLL
                 const int c = f * P + q;
                 s<16> sum = 0;
                 for (int i = 0; i < 9; i++) {
 #pragma HLS UNROLL
-                    const s<12> m = TIMES(w[c][i], x.p[i][source_of<IN>(c)]);
+                    const s<12> m = TIMES(w[c][i], x.p[i][PARTS ? q : source_of<IN>(c)]);
 #pragma HLS BIND_OP variable=m op=mul impl=fabric
                     sum = int(sum) + int(m);
                 }

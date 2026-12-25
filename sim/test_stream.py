@@ -107,8 +107,8 @@ bind cam_stream_net chain_monitor u_monitor (.clk(clk), .go({{{", ".join(reverse
             seen[int(i)].append(int(t))
     start, rows = min(t[0] for t in seen), []
     for i, t in enumerate(seen):
-        n = ls[i // 3].out_size ** 2
-        assert len(t) == n * pictures
+        n = len(t) // pictures                                              # one word per pixel, or, from a folded window, one per part of its channels
+        assert len(t) == n * pictures and n % ls[i // 3].out_size ** 2 == 0
         rows.append(dict(layer=i // 3 + 1, part=("window", "depthwise", "pointwise")[i % 3], first=[t[n * k] - start for k in range(pictures)], last=[t[n * k + n - 1] - start for k in range(pictures)]))
     return dict(profile=name, pictures=pictures, rows=rows)
 

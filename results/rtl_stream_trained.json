@@ -2,11 +2,11 @@
  {
   "task": "mnist",
   "profile": "w25_r32",
-  "pictures": 500,
-  "sums": 5010,
+  "pictures": 100,
+  "sums": 1010,
   "different": 0,
   "clocks_per_picture": 1089.0,
-  "clocks_single": 2319,
+  "clocks_single": 2317,
   "interrupted": false
  },
  {
@@ -22,11 +22,11 @@
  {
   "task": "cifar10",
   "profile": "w25_r32",
-  "pictures": 200,
-  "sums": 2010,
+  "pictures": 60,
+  "sums": 610,
   "different": 0,
-  "clocks_per_picture": 4161.0,
-  "clocks_single": 7771,
+  "clocks_per_picture": 4168.0,
+  "clocks_single": 7772,
   "interrupted": false
  }
 ]

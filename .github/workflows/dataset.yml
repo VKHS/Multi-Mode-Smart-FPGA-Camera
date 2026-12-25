@@ -51,13 +51,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: "PS · Python, C++, Cortex-A9 code", id: ps, parts: "reference ps", packages: "qemu-user g++-arm-linux-gnueabihf"}
-          - {name: "PL · Verilog, engine, eco and fast", id: rtl-1, parts: rtl, modes: "eco fast", packages: verilator}
-          - {name: "PL · Verilog, engine, balanced", id: rtl-2, parts: rtl, modes: balanced, packages: verilator}
-          - {name: "PL · Verilog, engine, accurate", id: rtl-3, parts: rtl, modes: accurate, packages: verilator}
-          - {name: "PL · Verilog, one multiplier, eco and fast", id: serial-1, parts: serial, modes: "eco fast", packages: verilator}
-          - {name: "PL · Verilog, one multiplier, balanced", id: serial-2, parts: serial, modes: balanced, packages: verilator}
-          - {name: "PL · Verilog, one multiplier, accurate", id: serial-3, parts: serial, modes: accurate, packages: verilator}
+          - {name: "PL · Verilog, one circuit per layer; HLS C++, three designs", id: others, parts: "stream hls", packages: verilator}
+          - {name: "PS + PL · driver, DMA, accelerators", id: system, parts: system, packages: verilator}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

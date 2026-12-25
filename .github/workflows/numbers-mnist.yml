@@ -10,4 +10,3 @@ jobs:
     uses: ./.github/workflows/dataset.yml
     with:
       dataset: mnist
-      serial: "10000"

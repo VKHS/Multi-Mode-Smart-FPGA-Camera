@@ -599,7 +599,7 @@ void stream_cam(hls::stream<axis_t> &s_axis, hls::stream<axis_t> &m_axis) {
 #pragma HLS STREAM variable=c0 depth=32
     flags c0_go;
 #pragma HLS STREAM variable=c0_go depth=4
-    hls::stream<Window<8, 4>> a1;
+    hls::stream<Window<2, 4>> a1;
 #pragma HLS STREAM variable=a1 depth=2
     flags a1_go;
 #pragma HLS STREAM variable=a1_go depth=4
@@ -623,7 +623,7 @@ void stream_cam(hls::stream<axis_t> &s_axis, hls::stream<axis_t> &m_axis) {
 #pragma HLS STREAM variable=c2 depth=16
     flags c2_go;
 #pragma HLS STREAM variable=c2_go depth=4
-    hls::stream<Window<32, 4>> a3;
+    hls::stream<Window<2, 4>> a3;
 #pragma HLS STREAM variable=a3 depth=2
     flags a3_go;
 #pragma HLS STREAM variable=a3_go depth=4
@@ -647,7 +647,7 @@ void stream_cam(hls::stream<axis_t> &s_axis, hls::stream<axis_t> &m_axis) {
 #pragma HLS STREAM variable=c4 depth=16
     flags c4_go;
 #pragma HLS STREAM variable=c4_go depth=4
-    hls::stream<Window<64, 4>> a5;
+    hls::stream<Window<1, 4>> a5;
 #pragma HLS STREAM variable=a5 depth=2
     flags a5_go;
 #pragma HLS STREAM variable=a5_go depth=4
@@ -659,7 +659,7 @@ void stream_cam(hls::stream<axis_t> &s_axis, hls::stream<axis_t> &m_axis) {
 #pragma HLS STREAM variable=c5 depth=16
     flags c5_go;
 #pragma HLS STREAM variable=c5_go depth=4
-    hls::stream<Window<64, 4>> a6;
+    hls::stream<Window<1, 4>> a6;
 #pragma HLS STREAM variable=a6 depth=2
     flags a6_go;
 #pragma HLS STREAM variable=a6_go depth=4
@@ -679,23 +679,23 @@ void stream_cam(hls::stream<axis_t> &s_axis, hls::stream<axis_t> &m_axis) {
     window<32, 3, 8, 1>(p, p_go, a0, a0_go);
     depthwise<1024, 24, 6, 3, 8>(a0, a0_go, b0, b0_go, DW0, DK0);
     pointwise<1024, 24, 8, 2, 24>(b0, b0_go, c0, c0_go, PW0, PK0);
-    window<32, 8, 4, 1>(c0, c0_go, a1, a1_go);
-    depthwise<1024, 8, 2, 8, 4>(a1, a1_go, b1, b1_go, DW1, DK1);
+    window_in_parts<32, 8, 2, 4>(c0, c0_go, a1, a1_go);
+    depthwise<1024, 8, 2, 2, 4, true>(a1, a1_go, b1, b1_go, DW1, DK1);
     pointwise<1024, 8, 16, 4, 8>(b1, b1_go, c1, c1_go, PW1, PK1);
     window<32, 16, 4, 2>(c1, c1_go, a2, a2_go);
     depthwise<256, 16, 1, 16, 4>(a2, a2_go, b2, b2_go, DW2, DK2);
     pointwise<256, 16, 32, 2, 16>(b2, b2_go, c2, c2_go, PW2, PK2);
-    window<16, 32, 4, 1>(c2, c2_go, a3, a3_go);
-    depthwise<256, 32, 2, 32, 4>(a3, a3_go, b3, b3_go, DW3, DK3);
+    window_in_parts<16, 32, 2, 4>(c2, c2_go, a3, a3_go);
+    depthwise<256, 32, 2, 2, 4, true>(a3, a3_go, b3, b3_go, DW3, DK3);
     pointwise<256, 32, 32, 2, 32>(b3, b3_go, c3, c3_go, PW3, PK3);
     window<16, 32, 4, 2>(c3, c3_go, a4, a4_go);
     depthwise<64, 32, 1, 32, 4>(a4, a4_go, b4, b4_go, DW4, DK4);
     pointwise<64, 32, 64, 1, 32>(b4, b4_go, c4, c4_go, PW4, PK4);
-    window<8, 64, 4, 1>(c4, c4_go, a5, a5_go);
-    depthwise<64, 64, 1, 64, 4>(a5, a5_go, b5, b5_go, DW5, DK5);
+    window_in_parts<8, 64, 1, 4>(c4, c4_go, a5, a5_go);
+    depthwise<64, 64, 1, 1, 4, true>(a5, a5_go, b5, b5_go, DW5, DK5);
     pointwise<64, 64, 64, 1, 64>(b5, b5_go, c5, c5_go, PW5, PK5);
-    window<8, 64, 4, 1>(c5, c5_go, a6, a6_go);
-    depthwise<64, 64, 1, 64, 4>(a6, a6_go, b6, b6_go, DW6, DK6);
+    window_in_parts<8, 64, 1, 4>(c5, c5_go, a6, a6_go);
+    depthwise<64, 64, 1, 1, 4, true>(a6, a6_go, b6, b6_go, DW6, DK6);
     pointwise<64, 64, 64, 1, 64>(b6, b6_go, c6, c6_go, PW6, PK6);
     total<64, 64>(c6, c6_go, t, t_go);
     classes<64, 10>(t, t_go, m_axis, FC, FB);

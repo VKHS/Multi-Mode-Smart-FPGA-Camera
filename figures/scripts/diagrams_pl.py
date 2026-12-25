@@ -292,7 +292,7 @@ def timeline():
 
 def stream():
     """The design with one circuit per layer, with its folding."""
-    from camnet.streaming import folding
+    from camnet.streaming import folded, folding
 
     net = Network.load(WEIGHTS / "mnist_stream.npz")
     (name, p), = net.profiles.items()
@@ -307,7 +307,8 @@ def stream():
         x = x0 + i * (W + gap)
         c.frame(x, 1.75, W, 3.1, f"Layer {i + 1}", kind="pl", fill="#f7fcfa", size=NOTE, dx=0.1, dy=0.1)
         c.text(x + W / 2, 4.42, f"{l.inputs} → {l.outputs}, {l.out_size} × {l.out_size}", color=SOFT)
-        c.block(x + 0.1, 3.72, W - 0.2, 0.52, "Window", f"2 lines of {l.size}", kind="mem", size=TICK, gap=0.165)
+        parts = folded(i, l, dw)
+        c.block(x + 0.1, 3.72, W - 0.2, 0.52, "Window in parts" if parts else "Window", f"2 lines of {l.size}", kind="mem", size=TICK, gap=0.165)
         c.block(x + 0.1, 2.98, W - 0.2, 0.52, f"{9 * dw} products", "depthwise", kind="dw", size=TICK, gap=0.165)
         c.block(x + 0.1, 2.24, W - 0.2, 0.52, f"{pe * si} products", f"pointwise {pe} × {si}", kind="pw", size=TICK, gap=0.165)
         for a, b in ((3.72, 3.5), (2.98, 2.76)):
@@ -317,16 +318,96 @@ def stream():
             c.arrow([(x + W, 3.3), (x + W + gap, 3.3)], color=PL, lw=2.4)
     c.text(0.3, 1.38, "Folding", bold=True, ha="left")
     c.text(1.15, 1.38, "Layer 1 has 1,024 output pixels and gets a whole pixel per clock. Layer 6 has 64 pixels, so each may take 16 clocks: one sixteenth of its 1,024 products is enough.", ha="left")
-    total = sum(9 * d + a * b for d, a, b in f)
+    total, alone = sum(9 * d + a * b for d, a, b in f), next(r for r in load("rtl_stream_trained") if r["task"] == "mnist")["clocks_single"]
     c.text(0.3, 1.1, "Size", bold=True, ha="left")
     c.text(1.15, 1.1, f"{total} products per clock with 4 × 4 bit (8 × 4 in layer 1), made of look-up tables; {sum(d + a for d, a, _ in f)} requantisers in DSP slices; no block memory: the weights are part of the logic.", ha="left")
     c.text(0.3, 0.82, "Pace", bold=True, ha="left")
-    c.text(1.15, 0.82, "The window walks over 33 × 33 positions per picture. That is the limit, and the chain reaches it: 1,089 clocks per picture. One picture alone takes 2,319, because it passes all layers.", ha="left")
+    c.text(1.15, 0.82, f"The window walks over 33 × 33 positions per picture. That is the limit, and the chain reaches it: 1,089 clocks per picture. One picture alone takes {alone:,}, because it passes all layers.", ha="left")
     c.text(0.3, 0.42, "The price: another network needs another circuit, that is, another bitstream.", ha="left", color=SOFT)
     return c.save("stream")
 
 
-FIGURES = [arithmetic, dsp_packing, engine, skew, front, memory, timeline, stream]
+def window_parts():
+    """A window of a late layer as a whole and channel by channel, with what the synthesis says about both."""
+    b = load("synthesis")["blocks"]
+    c = Canvas(11, 6.7)
+    c.text(0.3, 6.45, "The window of a late layer: 64 channels at once, or one channel per clock", size=BASE + 1, ha="left")
+    for x0, name, module in ((0.3, "All channels at once", "st_window"), (5.65, "In parts, one channel per clock", "st_fold")):
+        c.frame(x0, 1.95, 5.05, 4.2, name, kind="pl", fill="#f7fcfa")
+        c.text(x0 + 4.93, 6.0, module, ha="right", va="top", color=SOFT)
+
+    def shelf(x, y, w, h, n, fc, ec, text="", sub=""):                              # n sheets behind each other: the channels
+        for i in range(n - 1, 0, -1):
+            c.rect(x + 0.035 * i, y + 0.035 * i, w, h, fc, ec, lw=0.7, zorder=3)
+        c.block(x, y, w, h, text, sub, kind="none", fill=fc, edge=ec, radius=0.0, lw=0.9, zorder=4)
+
+    # left: nine registers with all channels, then multiplexers
+    x0 = 0.3
+    c.block(x0 + 0.15, 4.05, 0.98, 0.95, "2 lines", "in look-up\ntables", kind="mem")
+    c.arrow([(x0 + 0.64, 5.45), (x0 + 0.64, 5.0)], color=PL, lw=2.4)
+    c.text(x0 + 0.15, 5.58, "new pixel, 256 bits", ha="left", color=SOFT)
+    for i in range(3):
+        for j in range(3):
+            shelf(x0 + 1.62 + 0.62 * j, 3.55 + 0.66 * (2 - i), 0.46, 0.46, 5, TINT["hot"], EDGE["hot"])
+    c.arrow([(x0 + 1.13, 4.52), (x0 + 1.58, 4.52)], color=PL, lw=2.4)
+    c.text(x0 + 2.55, 5.66, "9 pixels with 64 channels", color=SOFT)
+    c.text(x0 + 2.55, 3.33, "2,304 flip-flops", bold=True)
+    c.block(x0 + 3.95, 4.05, 0.95, 0.95, "choose", "36 times\n64 : 1", kind="none")
+    c.arrow([(x0 + 3.5, 4.52), (x0 + 3.95, 4.52)], color=ALERT, lw=4.5)
+    c.text(x0 + 3.72, 4.95, "2,304", color="#a32324")
+    c.block(x0 + 3.95, 2.62, 0.95, 0.68, "9 products", "depthwise", kind="dw", size=TICK)
+    c.arrow([(x0 + 4.42, 4.05), (x0 + 4.42, 3.3)], color=SOFT)
+    c.text(x0 + 4.35, 3.68, "36", color=SOFT, ha="right")
+    c.lines(x0 + 0.15, 2.62, ["The window stands still for 64 clocks,", "and the multipliers go through its channels.", "All 2,304 bits need a wire to them."], ha="left", color=SOFT, gap=0.19)
+
+    # right: the part is chosen before the registers
+    x0 = 5.65
+    c.block(x0 + 0.15, 4.05, 0.98, 0.95, "2 lines", "in look-up\ntables", kind="mem")
+    c.arrow([(x0 + 0.64, 5.45), (x0 + 0.64, 5.0)], color=PL, lw=2.4)
+    c.text(x0 + 0.15, 5.58, "new pixel, 256 bits", ha="left", color=SOFT)
+    c.block(x0 + 1.5, 4.05, 0.95, 0.95, "choose", "12 times\n64 : 1", kind="none")
+    c.arrow([(x0 + 1.13, 4.52), (x0 + 1.5, 4.52)], color=PL, lw=3.2)
+    c.text(x0 + 1.32, 4.95, "768", color=SOFT)
+    for i in range(3):
+        for j in range(3):
+            new = j == 2
+            shelf(x0 + 3.05 + 0.62 * j, 3.72 + 0.6 * (2 - i), 0.42, 0.42, 1, TINT["dw"] if new else TINT["mem"], EDGE["dw"] if new else EDGE["mem"])
+    c.arrow([(x0 + 2.45, 4.52), (x0 + 2.86, 4.52)], color=SOFT)
+    c.text(x0 + 2.65, 4.68, "12", color=SOFT)
+    c.text(x0 + 3.88, 5.66, "one channel of the window", color=SOFT)
+    c.text(x0 + 3.88, 5.36, "36 flip-flops", bold=True)
+    c.block(x0 + 1.5, 2.62, 1.6, 0.68, "Delay line", "64 places of 24 bits", kind="mem", size=TICK)
+    c.arrow([(x0 + 2.3, 4.05), (x0 + 2.3, 3.3)], color=SOFT)
+    c.arrow([(x0 + 3.1, 2.96), (x0 + 3.55, 2.96), (x0 + 3.55, 3.66)], color=SOFT)
+    c.text(x0 + 3.18, 3.45, "24", color=SOFT, ha="right")
+    c.block(x0 + 3.95, 2.62, 0.95, 0.68, "9 products", "depthwise", kind="dw", size=TICK)
+    c.arrow([(x0 + 4.42, 3.66), (x0 + 4.42, 3.3)], color=SOFT)
+    c.text(x0 + 4.5, 3.48, "36", color=SOFT, ha="left")
+    c.lines(x0 + 0.15, 2.43, ["In clock k only channel k of the three new values is chosen. The two columns to the left",
+                              "come back from the delay line 64 clocks later, when channel k has its turn again."], ha="left", color=SOFT, gap=0.19)
+
+    # what it saves
+    c.text(0.3, 1.66, "After synthesis", bold=True, ha="left")
+    heads = ["look-up tables", "flip-flops"]
+    for k, (task, block) in enumerate((("chain for MNIST", "cam_stream"), ("chain for CIFAR-10", "cam_stream_cifar10"))):
+        for j, key in enumerate(("lut", "ff")):
+            x, y = 2.5 + 4.35 * j, 1.34 - 0.52 * k
+            if j == 0:
+                c.text(0.3, y - 0.06, task, ha="left")
+            if k == 0:
+                c.text(x, 1.66, heads[j], color=SOFT, ha="left")
+            for n, (kind, fc, ec) in enumerate(((f"{block}_whole", TINT["hot"], EDGE["hot"]), (block, TINT["pl"], EDGE["pl"]))):
+                v = b[kind][key]
+                c.rect(x, y - 0.18 * n - 0.02, 3.2 * v / 30000, 0.15, fc, ec, lw=0.9)
+                c.text(x + 3.2 * v / 30000 + 0.07, y - 0.18 * n + 0.055, f"{v:,}", ha="left")
+    c.rect(0.3, 0.2, 0.15, 0.15, TINT["hot"], EDGE["hot"], lw=0.9)
+    c.text(0.53, 0.275, "all channels at once", ha="left", color=SOFT)
+    c.rect(2.1, 0.2, 0.15, 0.15, TINT["pl"], EDGE["pl"], lw=0.9)
+    c.text(2.33, 0.275, "in parts, wherever the depthwise step takes only some of the channels per clock and the stride is one", ha="left", color=SOFT)
+    return c.save("window_parts")
+
+
+FIGURES = [arithmetic, dsp_packing, engine, skew, front, memory, timeline, stream, window_parts]
 
 if __name__ == "__main__":
     names = sys.argv[1:]

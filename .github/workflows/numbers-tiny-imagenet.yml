@@ -10,4 +10,3 @@ jobs:
     uses: ./.github/workflows/dataset.yml
     with:
       dataset: tiny-imagenet
-      serial: "400"
