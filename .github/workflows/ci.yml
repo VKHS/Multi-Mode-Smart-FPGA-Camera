@@ -56,15 +56,15 @@ jobs:
           python-version: "3.12"
       - uses: ./.github/actions/apt
         with:
-          install: verilator
+          install: verilator tcl
       - run: pip install -r requirements.txt ruff
       - name: Names that do not exist, names that nobody uses
         run: ruff check .
       - name: Lint the Verilog
         run: |
-          for top in cam_core cam_serial cam_stream; do
-            verilator --lint-only -Wall -Wno-fatal -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY --top-module $top rtl/*.v
-          done
+          lint="verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY -Wno-GENUNNAMED"
+          for top in cam_core cam_serial cam_stream; do $lint --top-module $top rtl/*.v; done
+          for net in fashion cifar10; do $lint --top-module cam_stream $(ls rtl/*.v | grep -v cam_stream_net) rtl/nets/$net.v; done
       - name: Tests
         run: python -m pytest -q tests
 
@@ -80,16 +80,20 @@ jobs:
           python-version: "3.12"
       - uses: ./.github/actions/apt
         with:
-          install: verilator
+          install: verilator iverilog
       - run: pip install -r requirements.txt
       - name: Multi-mode engine, all tasks and profiles, 8 and 4 bits
         run: python sim/test_rtl.py
       - name: One multiplier
         run: python sim/test_rtl.py --serial
-      - name: One circuit per layer, three networks and foldings
+      - name: One circuit per layer, chains for five networks
         run: python sim/test_stream.py
-      - name: HLS C++, native numbers and numbers that check their width
+      - name: HLS C++, three designs, with plain integers, with checked widths, with AMD's ap_int
         run: python sim/test_hls.py
+      - name: The test bench in plain Verilog, real pictures, in two simulators
+        run: |
+          python sim/test_plain.py --simulator verilator
+          python sim/test_plain.py --simulator iverilog --no-gaps --only mnist_serial mnist mnist_stream
       - name: Is a single wrong bit seen?
         run: python sim/test_negative.py
       - uses: actions/upload-artifact@v6
@@ -123,8 +127,8 @@ jobs:
         run: python experiments/cascade.py mnist fashion
       - name: Trained networks on the Verilog, every word
         run: python sim/test_rtl.py --trained --images 2 --tasks mnist fashion
-      - name: 500 digits through the circuit with one stage per layer
-        run: python sim/test_stream.py --trained mnist 500
+      - name: 500 digits and 500 garments through their chains
+        run: python sim/test_stream.py --trained fashion 500 && python sim/test_stream.py --trained mnist 500
       - uses: actions/upload-artifact@v6
         with:
           name: results-simple-datasets
@@ -151,13 +155,15 @@ jobs:
       - name: Test pictures
         run: python -m camnet.data --test cifar10 tinyimagenet
       - name: Accuracy of the integer networks, 10,000 pictures each
-        run: python experiments/accuracy.py cifar10 cifar10_w4 cifar10_w25_r32 tinyimagenet
+        run: python experiments/accuracy.py cifar10 cifar10_w4 cifar10_w25_r32 cifar10_stream tinyimagenet
       - name: The adaptive mode
         run: python experiments/cascade.py cifar10 tinyimagenet
       - name: Which section needs its bits?
         run: python experiments/bits.py cifar10 --pictures 2000
       - name: Trained networks on the Verilog, every word
         run: python sim/test_rtl.py --trained --images 2 --tasks cifar10 tinyimagenet
+      - name: 200 photos through their chain
+        run: python sim/test_stream.py --trained cifar10 200
       - uses: actions/upload-artifact@v6
         with:
           name: results-medium-datasets
@@ -224,12 +230,12 @@ jobs:
   bitstream:
     name: 7 · the gates in ${{ matrix.file }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     needs: simple
     strategy:
       fail-fast: false
       matrix:
-        file: [smartcam, smartcam_serial, smartcam_stream, smartcam_stream_fashion]
+        file: [smartcam, smartcam_serial, smartcam_stream, smartcam_stream_fashion, smartcam_stream_cifar10]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -306,7 +312,7 @@ jobs:
       - name: Draw everything from the results
         run: |
           python -m camnet.data --test mnist fashion cifar10 tinyimagenet
-          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results tests synthetic own; do python figures/scripts/$f.py; done
+          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip diagrams_hls results datasets tests synthetic own; do python figures/scripts/$f.py; done
       - uses: actions/upload-artifact@v6
         with:
           name: figures
@@ -340,6 +346,18 @@ jobs:
           path: |
             results/faults.json
             results/rtl_shapes.json
+
+  container:
+    name: 11 · the container with fixed versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build it
+        run: docker build -t smartcam .
+      - name: 200 digits through every implementation
+        run: docker run --rm smartcam mnist --pictures 200 --serial 20
 
   train:
     name: training on the runner

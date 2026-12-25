@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Everything behind the documents except training and place and route: tests, simulations, experiments, tables, figures. About four hours on two cores.
+# Everything behind the documents except training and place and route: tests, simulations, experiments, tables, figures. About twelve hours on two
+# cores, eight of them for the complete test sets of the four datasets through every implementation (reproduce.py).
 # Needs: Python with requirements.txt, g++, verilator, yosys; for the processor part g++-arm-linux-gnueabihf and qemu-user;
 # for its profile a QEMU with plugins (ps/README.md); for the bitstreams the Project X-Ray database (overlay/README.md).
 #
@@ -21,7 +22,7 @@ rm -f build/logs/*.log
 
 step $PY pynq/smoke.py --simulate
 $PY -m camnet.data --test $simple $medium
-step $PY experiments/accuracy.py $simple mnist_stream fashion_stream ${medium:+$medium cifar10_w4 cifar10_w25_r32}
+step $PY experiments/accuracy.py $simple mnist_stream fashion_stream ${medium:+$medium cifar10_w4 cifar10_w25_r32 cifar10_stream}
 step $PY experiments/cascade.py $simple $medium
 step $PY experiments/accuracy.py shapes     # computed pictures: nothing to download
 step $PY experiments/cascade.py shapes
@@ -34,8 +35,13 @@ step $PY sim/test_rtl.py --tasks $simple $medium
 step $PY sim/test_rtl.py --serial --tasks $simple $medium
 step $PY sim/test_rtl.py --trained --images 2 --tasks $simple $medium
 step $PY sim/test_stream.py
+step $PY sim/test_stream.py --trained fashion 500
+[[ -n "$medium" ]] && step $PY sim/test_stream.py --trained cifar10 200
 step $PY sim/test_stream.py --trained mnist 500
-step $PY sim/test_hls.py --tasks $simple $medium
+step $PY sim/test_stream.py --schedule
+step $PY sim/test_hls.py
+step $PY sim/test_plain.py --simulator verilator
+command -v iverilog > /dev/null && step $PY sim/test_plain.py --simulator iverilog --no-gaps --only mnist_serial mnist mnist_stream
 step $PY sim/test_negative.py
 step $PY sim/test_ps.py
 step $PY sim/test_overlay.py
@@ -59,6 +65,14 @@ if [[ -n "${PRJXRAY_DB:-}" ]]; then
 fi
 step $PY experiments/reconfiguration.py
 
-for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip results own ${medium:+tests synthetic}; do step $PY figures/scripts/$f.py; done
+# the complete test sets through every implementation: chapter 19
+if [[ -n "$medium" ]]; then
+    for d in mnist fashion-mnist cifar-10 tiny-imagenet; do step $PY reproduce.py $d; done
+else
+    for d in mnist fashion-mnist; do step $PY reproduce.py $d --pictures 1000 --serial 50; done
+fi
+
+for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip diagrams_hls results own ${medium:+tests synthetic datasets}; do step $PY figures/scripts/$f.py; done
 step $PY scripts/tables.py                # rewrites the generated tables of the documents
+step $PY scripts/pages.py                 # and the pages of results/
 step $PY -m pytest -q tests

@@ -1,7 +1,7 @@
 # 7 · Strategies for the logic
 
 The processor needs 8 to 12 ms for a CIFAR-10 picture with the largest network. What can the logic do with the same integers? This chapter goes step by step from the simplest circuit to the engine of [chapter 8](08-engine.md), and then looks at the opposite idea, a circuit for every layer. All three designs exist as Verilog, as
-bitstream, and behind the same Python driver.
+HLS C++ ([chapter 18](18-hls.md)), as bitstream, and behind the same Python driver.
 
 <p align="center"><img src="../figures/diagrams/strategies.png" width="100%"></p>
 
@@ -57,7 +57,7 @@ The design in this repository takes the simplest memory system, one read port of
 The engine computes one layer after the other on one array. The alternative gives every layer its own array, sized so that all need the same time, and connects them like stations of an assembly line. All layers work at the same time on different parts of the picture, or on different pictures; nothing is stored but a few lines per
 layer. FINN [[21]](references.md) and hls4ml [[22]](references.md) generate such designs.
 
-[Chapter 10](10-streaming.md) builds one for the narrow MNIST network, with four-bit numbers, whose products fit look-up tables. A picture every 1,091 clocks: 4.6 times faster than the engine on the same network, 92,000 pictures per second. The price is written in the last rows of the first figure: the network is part of the circuit. Another mode is another
+[Chapter 10](10-streaming.md) builds one for the narrow MNIST network, and later one for CIFAR-10, with four-bit numbers, whose products fit look-up tables. A picture every 1,089 clocks: 4.6 times faster than the engine on the same network, 92,000 pictures per second. The price is written in the last rows of the first figure: the network is part of the circuit. Another mode is another
 bitstream.
 
 ## 7.5 Side by side
@@ -65,15 +65,16 @@ bitstream.
 <!-- table:designs -->
 |  | one multiplier | multi-mode engine | one circuit per layer |
 |---|---:|---:|---:|
-| bitstream | `smartcam_serial.bit` | `smartcam.bit` | `smartcam_stream.bit` |
+| bitstream | `smartcam_serial.bit` | `smartcam.bit` | `smartcam_stream.bit` (MNIST) |
 | products per clock | 1 | 304 | 368 |
 | bits of weights, activations | 8 or 4, 8 | 8 or 4, 8 | 4, 4 |
-| look-up tables, of 53,200 | 3,509 (7 %) | 10,371 (19 %) | 18,369 (35 %) |
-| flip-flops, of 106,400 | 2,977 (3 %) | 10,343 (10 %) | 14,156 (13 %) |
+| look-up tables, of 53,200 | 3,515 (7 %) | 10,376 (20 %) | 15,448 (29 %) |
+| flip-flops, of 106,400 | 2,977 (3 %) | 10,343 (10 %) | 11,751 (11 %) |
 | DSP slices, of 220 | 2 (1 %) | 176 (80 %) | 76 (35 %) |
 | block memories, of 140 | 114 (81 %) | 114 (81 %) | 0 (0 %) |
-| highest clock after routing | 106 MHz | 109 MHz | 116 MHz |
-| MNIST, width 0.25, per second at 100 MHz | 225 | 19,849 | 91,620 |
+| highest clock after routing | 109 MHz | 108 MHz | 144 MHz |
+| MNIST, width 0.25, per second at 100 MHz | 225 | 19,849 | 91,827 |
+| CIFAR-10, width 0.25, per second at 100 MHz | 50 | 7,138 | 23,992 |
 | CIFAR-10, width 1, per second at 100 MHz | 4.7 | 1,228 | does not fit |
 | another mode | next command | next command | another bitstream |
 | another network | new tables | new tables | another bitstream |

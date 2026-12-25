@@ -6,6 +6,8 @@ The page writes, looks, compares all modes, makes pictures harder, shows what ev
 python web/build.py --serve          # http://localhost:8000
 ```
 
+The same page is meant for <https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/>. It appears there when GitHub Pages is switched on for this repository: *Settings, Pages, Source: GitHub Actions*, then *Actions, page, Run workflow*.
+
 | file | content |
 |---|---|
 | `index.html`, `page.css`, `page.js` | the page |
@@ -19,4 +21,4 @@ python web/build.py --serve          # http://localhost:8000
 
 The chip on the page is the real one: every point is a look-up table, a flip-flop, a memory or a multiplier at its place in `overlay/smartcam.bit`. The parts light up by the [clock model](../docs/08-engine.md), some thousand times slower than in the chip.
 
-**In a fork** the page can be yours: *Settings, Pages, Source: GitHub Actions* once, and the workflow [`page`](../.github/workflows/page.yml) tests and publishes it after every push. A network at `weights/mine.npz` appears there under "Your own things" ([Chapter 17](../docs/17-your-classes.md)).
+**In a fork** the page can be yours in the same way: the workflow [`page`](../.github/workflows/page.yml) tests it after every push and publishes it. A network at `weights/mine.npz` appears there under "Your own things" ([Chapter 17](../docs/17-your-classes.md)).

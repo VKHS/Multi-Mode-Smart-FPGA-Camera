@@ -25,7 +25,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "sim"), str(ROOT / "pynq"), str(ROOT)]
 import rtl
-from test_hls import compile_hls
+from hls import compile_hls
 from test_stream import circuit
 from vectors import random_network
 

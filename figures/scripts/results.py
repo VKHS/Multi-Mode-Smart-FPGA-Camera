@@ -560,9 +560,9 @@ def resources():
     """How much of the chip each design takes."""
     b = load("overlay_build")
     chip = [("look-up tables", "lut", 53200), ("flip-flops", "ff", 106400), ("DSP slices", "dsp", 220), ("block memories", "bram36", 140)]
-    names = [(n, t) for n, t in (("serial", "one multiplier"), ("multi", "multi-mode engine"), ("stream", "one circuit per layer")) if n in b]
-    fig, axes = plt.subplots(1, 3, figsize=(11, 2.5), sharey=True)
-    for ax, (n, text), ch in zip(axes, names, "abc"):
+    names = [(n, t) for n, t in (("serial", "one multiplier"), ("multi", "multi-mode engine"), ("stream", "chain for MNIST"), ("stream_cifar10", "chain for CIFAR-10")) if n in b]
+    fig, axes = plt.subplots(1, len(names), figsize=(11, 2.5), sharey=True)
+    for ax, (n, text), ch in zip(axes, names, "abcd"):
         for i, (label, key, total) in enumerate(chip):
             y, v = len(chip) - i, b[n][key]
             ax.barh(y, 100, height=0.56, color="#efefef", zorder=1)

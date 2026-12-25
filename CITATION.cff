@@ -4,8 +4,8 @@ type: software
 title: "Multi-Mode Smart FPGA Camera: Configurable Quantized CNN for Real-Time Vision"
 abstract: >-
   Image classification on the PYNQ-Z2, first entirely on the processor, then in programmable logic with three strategies. One engine runs a family of quantized
-  networks of different width and input size and changes between fast and accurate from one picture to the next. Verilog, HLS C++ and Python, with bitstreams
-  built by open-source tools, seventeen chapters, and a version that computes the same integers in a browser.
+  networks of different width and input size and changes between fast and accurate from one picture to the next. Every strategy in Verilog and in HLS C++, with
+  bitstreams built by open-source tools, nineteen chapters, and complete test sets that one command per dataset reproduces bit for bit.
 authors:
   - family-names: Khalili Sadaghiani
     given-names: Abdolvahab

@@ -112,7 +112,18 @@ from camnet.integers import Network
 cam = SmartCamera(open_board())                                                          # overlay/smartcam.bit
 cam = SmartCamera(open_board("overlay/smartcam_serial.bit"), tasks=("mnist",))           # one multiplier
 cam = SmartCamera(open_board("overlay/smartcam_stream.bit"), nets={"mnist": Network.load("mnist_stream")})
+cam = SmartCamera(open_board("overlay/smartcam_stream_fashion.bit"), nets={"fashion": Network.load("fashion_stream")})
+cam = SmartCamera(open_board("overlay/smartcam_stream_cifar10.bit"), nets={"cifar10": Network.load("cifar10_stream")})
 cam = SmartCamera(None)                                                                  # the processor alone
+```
+
+The same from the command line, with a thousand test pictures:
+
+```bash
+python3 pynq/run.py mnist                                                    # the multi-mode engine
+python3 pynq/run.py mnist --overlay overlay/smartcam_serial.bit --images 100
+python3 pynq/run.py fashion --overlay overlay/smartcam_stream_fashion.bit    # one circuit per layer; the same for cifar10
+python3 pynq/run.py mnist --overlay overlay/vivado/smartcam_hls.bit          # an overlay from Vitis HLS and Vivado: scripts/amd.sh
 ```
 
 ## 14.7 What to measure
@@ -141,7 +152,7 @@ SMARTCAM_SIMULATE=1 jupyter lab pynq/notebooks
 
 **With open-source tools**: [`overlay/build.sh`](../overlay/build.sh). [`overlay/README.md`](../overlay/README.md) lists what it needs.
 
-**With Vivado**: [`vivado/build.tcl`](../vivado/build.tcl) makes a block design with AMD's AXI DMA around [`vivado/cam_axis.v`](../vivado/cam_axis.v). The driver works with both. The scripts for Vivado and Vitis HLS have not been run: AMD's tools were not available.
+**With Vivado and Vitis HLS**: [`scripts/amd.sh`](../scripts/amd.sh) builds everything, from the Verilog and from the [C++ version](18-hls.md); the block design with AMD's AXI DMA comes from [`vivado/build.tcl`](../vivado/build.tcl). The driver works with both. AMD's tools were not available, so these scripts have been tried with a stand-in only.
 
 ## 14.10 If something is wrong
 

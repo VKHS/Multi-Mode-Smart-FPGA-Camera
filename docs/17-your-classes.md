@@ -18,7 +18,7 @@ python3 pynq/camera.py --network mine.npz
 
 ## 17.1 In the browser
 
-[The page](https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/#teach) takes pictures as long as a button is held, eight per second. Two things are enough to begin with, and one of them can be the empty table. *Learn* takes less than a second, and from then on the page names what it sees. *Save mine.npz* writes the network for the board.
+[The page](../web/README.md) takes pictures as long as a button is held, eight per second. Two things are enough to begin with, and one of them can be the empty table. *Learn* takes less than a second, and from then on the page names what it sees. *Save mine.npz* writes the network for the board.
 
 <p align="center"><img src="../figures/lesson.jpg" width="100%"></p>
 
@@ -127,4 +127,4 @@ The script examines both networks with the photos that it has kept apart, and wr
 * **Sixteen classes cost the same as two.** The chip counts classes in groups of sixteen, and the page and the scripts set no limit.
 
 ---
-[Contents](README.md) · previous: [16 · Synthetic data](16-synthetic.md) · [References](references.md)
+[Contents](README.md) · previous: [16 · Synthetic data](16-synthetic.md) · next: [18 · The three accelerators in HLS C++](18-hls.md)

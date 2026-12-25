@@ -16,11 +16,12 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 | the same with 400 architectures drawn by lot | every word of every map, clocks | [`sim/test_shapes.py`](../sim/test_shapes.py) | 3,503,401 words equal |
 | a formula → integers and every version of them | sums of networks made by hand, bytes that only move | [`sim/test_known.py`](../sim/test_known.py), [Chapter 16](16-synthetic.md) | 7,437,532 numbers right |
 | integers → one multiplier | every word of every map | `sim/test_rtl.py --serial` | 34,968 words equal |
-| integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 5,790 sums equal |
-| integers → HLS C++ | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 764,536 words equal |
+| integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 13,330 sums equal |
+| integers → HLS C++, three designs | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 847,082 words equal |
+| everything above with all test pictures of four datasets | every sum | [`reproduce.py`](../reproduce.py), [Chapter 19](19-reproduce.md) | 94,305,760 sums equal |
 | driver + DMA + accelerator, three designs, fast and slow memory | sums, clocks, registers | [`sim/test_overlay.py`](../sim/test_overlay.py) | 5,360 sums equal |
 | the same with damaged words, a memory that sleeps, resets at any time | sums, clocks | [`sim/test_faults.py`](../sim/test_faults.py) | 2,202 accidents, not one wrong answer |
-| the bits of the `.bit` files, read back into gates | sums, clocks, registers | [`sim/test_bitstream.py`](../sim/test_bitstream.py) | 920 sums equal |
+| the bits of the `.bit` files, read back into gates | sums, clocks, registers | [`sim/test_bitstream.py`](../sim/test_bitstream.py) | 980 sums equal |
 <!-- end -->
 
 Random networks reach the corners of the arithmetic better than trained ones: negative sums, sums that overflow the range of a byte, weights of −127 and 127 only, all widths, all sizes, maps with an odd number of columns, maps that overlap in the memory. Trained networks then show that the real thing works, with real pictures.
@@ -63,10 +64,11 @@ The second one showed in the same way, with one multiplier in the chip. Its weig
 <!-- table:bitstream -->
 | file, read back | switches that are closed | look-up tables | flip-flops | DSP slices | block memories | sums compared | errors in sums, clocks, bits |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `smartcam.bit` | 258,697 | 10,581 | 10,343 | 176 | 114 | 720 | 0 |
-| `smartcam_serial.bit` | 108,316 | 4,198 | 2,977 | 2 | 114 | 80 | 0 |
-| `smartcam_stream.bit` | 262,774 | 21,127 | 14,156 | 76 | 0 | 60 | 0 |
-| `smartcam_stream_fashion.bit` | 257,386 | 21,137 | 14,106 | 70 | 0 | 60 | 0 |
+| `smartcam.bit` | 255,342 | 10,618 | 10,343 | 176 | 114 | 720 | 0 |
+| `smartcam_serial.bit` | 107,899 | 4,209 | 2,977 | 2 | 114 | 80 | 0 |
+| `smartcam_stream.bit` | 229,177 | 19,057 | 11,751 | 76 | 0 | 60 | 0 |
+| `smartcam_stream_fashion.bit` | 227,973 | 18,760 | 11,670 | 70 | 0 | 60 | 0 |
+| `smartcam_stream_cifar10.bit` | 408,854 | 29,571 | 16,829 | 82 | 0 | 60 | 0 |
 <!-- end -->
 
 The files hold more look-up tables than the netlists in [Section 13.3](13-results.md#133-resources), because some of them only pass a signal on to a carry chain or a flip-flop.
@@ -86,6 +88,8 @@ python sim/test_rtl.py                                 # every word of every lay
 python sim/test_rtl.py --serial
 python sim/test_rtl.py --trained --images 2
 python sim/test_stream.py && python sim/test_hls.py && python sim/test_ps.py
+python sim/test_plain.py                               # the test bench in plain Verilog, with real pictures, in Icarus and Verilator
+python reproduce.py mnist                              # a complete test set through everything: chapter 19
 python sim/test_overlay.py                             # the board program on the three simulated overlays
 python sim/test_bitstream.py overlay/smartcam.bit --database prjxray-db
 python sim/test_faults.py && python sim/test_shapes.py # accidents, and 400 networks drawn by lot (chapter 15)

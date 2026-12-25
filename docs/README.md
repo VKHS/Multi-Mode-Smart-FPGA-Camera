@@ -1,6 +1,6 @@
 # Documentation
 
-Seventeen chapters, in the order in which the system was built. Each begins with the question that it answers.
+Nineteen chapters, in the order in which the system was built. Each begins with the question that it answers.
 
 | | chapter | question |
 |---|---|---|
@@ -21,4 +21,6 @@ Seventeen chapters, in the order in which the system was built. Each begins with
 | 15 | [Smoke test, demonstrations, and a harder look](15-tests.md) | does it work here and now, what can it do, and would the tests notice if it did not? |
 | 16 | [Synthetic data](16-synthetic.md) | who checks the reference, how good could the answers be, and what do the modes stand? |
 | 17 | [Your own classes](17-your-classes.md) | how does the same circuit learn to see other things? |
+| 18 | [The three accelerators in HLS C++](18-hls.md) | what does the same hardware look like as a C++ program? |
+| 19 | [Every result once more](19-reproduce.md) | can I get the same numbers on my own computer? |
 | | [References](references.md) | papers, manuals, datasets, tools |
