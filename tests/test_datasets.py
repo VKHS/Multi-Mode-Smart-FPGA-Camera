@@ -148,3 +148,36 @@ def test_reproduction_notices_one_wrong_sum(ten_digits, capsys):
     note.add("PL", "a wrong one", "eco", right)
     assert reproduce.collect(case, [note.path.parent], False) == 1
     assert "NOT reproduced" in capsys.readouterr().out
+
+
+def test_a_busy_server_is_asked_again(tmp_path, monkeypatch):
+    """GitHub's file server answers 503 now and then. That must not end an hour of work; an address that does not exist has to end it at once."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    asked = []
+
+    class Server(BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            code = 404 if self.path == "/none" else 503 if len(asked) < 3 else 200
+            self.send_response(code)
+            self.end_headers()
+            self.wfile.write(b"the file" if code == 200 else b"busy")
+
+        def log_message(self, *a):
+            pass
+
+    monkeypatch.setattr(data, "DATA", tmp_path)
+    monkeypatch.setenv("no_proxy", "*")
+    server = HTTPServer(("127.0.0.1", 0), Server)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        address = f"http://127.0.0.1:{server.server_port}"
+        assert data._get([f"{address}/file"], waits=(0, 0, 0, 0)).read() == b"the file" and len(asked) == 3
+        asked.clear()
+        with pytest.raises(RuntimeError, match="404"):
+            data._get([f"{address}/none"], waits=(0, 0, 0, 0))
+        assert asked == ["/none"]
+    finally:
+        server.shutdown()

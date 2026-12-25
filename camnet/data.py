@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import gzip
 import hashlib
+import http.client
 import io
 import math
 import pickle
@@ -27,6 +28,8 @@ import struct
 import sys
 import tarfile
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from dataclasses import dataclass
@@ -77,19 +80,32 @@ class Dataset:
         return self.x_test.shape[3]
 
 
-def _get(urls, limit=600):
-    """The first address that answers, as a file object. Large files go to the disk: the board has 512 MB of memory."""
+def _busy(e):
+    """Is this an error that goes away by itself? Too many requests, a server with a problem, a connection that broke."""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code == 429 or e.code >= 500
+    return isinstance(e, (TimeoutError, ConnectionError, http.client.HTTPException)) or isinstance(getattr(e, "reason", None), (TimeoutError, ConnectionError))
+
+
+def _get(urls, limit=600, waits=(0, 3, 10, 30)):
+    """The first address that answers, as a file object. Large files go to the disk: the board has 512 MB of memory. If all of them fail and one is only
+    busy, they are asked again after a while."""
     error = None
-    for u in urls:
-        try:
-            print(f"  {u}", file=sys.stderr, flush=True)
-            f = tempfile.SpooledTemporaryFile(max_size=32 << 20, dir=DATA)
-            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=limit) as r:
-                shutil.copyfileobj(r, f, 1 << 20)
-            f.seek(0)
-            return f
-        except Exception as e:                                     # next mirror
-            error = e
+    for wait in waits:
+        time.sleep(wait)
+        again = False
+        for u in urls:
+            try:
+                print(f"  {u}", file=sys.stderr, flush=True)
+                f = tempfile.SpooledTemporaryFile(max_size=32 << 20, dir=DATA)
+                with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=limit) as r:
+                    shutil.copyfileobj(r, f, 1 << 20)
+                f.seek(0)
+                return f
+            except Exception as e:                                 # next mirror
+                error, again = e, again or _busy(e)
+        if not again:
+            break
     raise RuntimeError(f"none of the sources answered: {error}")
 
 
