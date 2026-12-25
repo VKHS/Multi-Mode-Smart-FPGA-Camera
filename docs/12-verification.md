@@ -65,7 +65,7 @@ The second one showed in the same way, with one multiplier in the chip. Its weig
 16,384 × 2 bits. On a board both errors would have looked the same: plausible times, senseless answers, and nothing that points to a memory.
 
 <!-- table:bitstream -->
-| file, read back | switches that are closed | look-up tables | flip-flops | DSP slices | block memories | sums compared | errors in sums, clocks, bits |
+| read back from | closed switches | look-up tables | flip-flops | DSP slices | block RAMs | sums | errors |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `smartcam.bit` | 255,342 | 10,618 | 10,343 | 176 | 114 | 720 | 0 |
 | `smartcam_serial.bit` | 107,899 | 4,209 | 2,977 | 2 | 114 | 80 | 0 |
@@ -86,17 +86,20 @@ No board was at hand. Simulation cannot show the voltage, the temperature, or th
 ## 12.6 Run it
 
 ```bash
-python -m pytest -q tests                              # seconds: arithmetic, compiler, engines on small random networks
-python sim/test_rtl.py                                 # every word of every layer, all tasks and profiles
+python -m pytest -q tests          # the tests of all parts, two minutes
+python sim/test_rtl.py             # every word of every layer, all tasks and profiles
 python sim/test_rtl.py --serial
 python sim/test_rtl.py --trained --images 2
-python sim/test_stream.py && python sim/test_hls.py && python sim/test_ps.py
-python sim/test_plain.py                               # the test bench in plain Verilog, with real pictures, in Icarus and Verilator
-python reproduce.py mnist                              # a complete test set through everything: chapter 19
-python sim/test_overlay.py                             # the board program on the three simulated overlays
+python sim/test_stream.py          # one circuit per layer
+python sim/test_hls.py             # the three designs in C++
+python sim/test_ps.py              # the processor engine, on the PC and as ARM code
+python sim/test_plain.py           # plain Verilog, real pictures, Icarus and Verilator
+python sim/test_overlay.py         # the board program on the simulated overlays
 python sim/test_bitstream.py overlay/smartcam.bit --database prjxray-db
-python sim/test_faults.py && python sim/test_shapes.py # accidents, and 400 networks drawn by lot (chapter 15)
-python sim/test_web.py                                 # the version for browsers: the same sums, maps and clocks (chapter 17)
+python sim/test_faults.py          # accidents (chapter 15)
+python sim/test_shapes.py          # 400 networks drawn by lot (chapter 15)
+python sim/test_web.py             # the version for browsers (chapter 17)
+python reproduce.py mnist          # a complete test set through everything (chapter 19)
 ```
 
 GitHub runs all of them on every push and keeps the result files as artifacts.

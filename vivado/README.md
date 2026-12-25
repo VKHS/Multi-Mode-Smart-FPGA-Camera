@@ -6,9 +6,12 @@
 ```bash
 vivado -mode batch -source vivado/build.tcl -tclargs multi 100
 vivado -mode batch -source vivado/build.tcl -tclargs serial 100
-vivado -mode batch -source vivado/build.tcl -tclargs stream 100         # also stream_fashion, stream_cifar10
-vivado -mode batch -source vivado/build.tcl -tclargs hls_smart 100      # the C++ version, after hls/run_hls.tcl; also hls_serial, hls_stream
-scripts/amd.sh                                                          # everything, with reports in results/amd/
+# also stream_fashion, stream_cifar10
+vivado -mode batch -source vivado/build.tcl -tclargs stream 100
+# the C++ version, after hls/run_hls.tcl; also hls_serial, hls_stream
+vivado -mode batch -source vivado/build.tcl -tclargs hls_smart 100
+# everything, with reports in results/amd/
+scripts/amd.sh
 ```
 
 The driver runs with both, because the DMA in [`overlay/rtl/`](../overlay/rtl) has the register map of AMD's: `open_board("overlay/vivado/smartcam.bit")`. The extra registers (identification, clock counter, state) exist

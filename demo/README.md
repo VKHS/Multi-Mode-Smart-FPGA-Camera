@@ -2,7 +2,7 @@
 
 ```bash
 python3 demo/play.py                       # all six, on the board; on a PC with --simulate
-python3 demo/play.py digits belt --films   # two of them; a film and a sheet of each in build/demo/
+python3 demo/play.py digits belt --films   # two, with a film and a sheet in build/demo/
 python3 pynq/camera.py --source demo:dusk  # one of them live in the browser
 ```
 

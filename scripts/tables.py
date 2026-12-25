@@ -241,7 +241,7 @@ def bitstream():
             raise Missing(f"bitstream.json, {n}")
         v, c = d[n], d[n]["cells"]
         rows.append([f"`{n}.bit`", f"{v['switches']:,}", f"{c['LUT']:,}", f"{c['flip-flop']:,}", c.get("DSP48E1", 0), f"{c.get('RAMB18', 0) / 2:g}", f"{sum(r['sums'] for r in v['rows']):,}", v["errors"]])
-    return table(["file, read back", "switches that are closed", "look-up tables", "flip-flops", "DSP slices", "block memories", "sums compared", "errors in sums, clocks, bits"], rows, ["---"] + ["---:"] * 7)
+    return table(["read back from", "closed switches", "look-up tables", "flip-flops", "DSP slices", "block RAMs", "sums", "errors"], rows, ["---"] + ["---:"] * 7)
 
 
 # ------------------------------------------------------------------ chapters 13 and 14
@@ -459,10 +459,10 @@ def datasets(folder="../"):
     for tag, t in SETS.items():
         s, r = summary(tag), runs(tag)
         m, n = s["modes"], s["pictures"]
-        right = lambda a: f"{100 * a['right'] / n:.2f} %"
-        rows.append([f"**[{NAMES[t]}]({folder}results/{tag}/README.md)**", f"[![{tag}]({URL}/actions/workflows/{tag}.yml/badge.svg?branch=main)]({URL}/actions/workflows/{tag}.yml?query=branch%3Amain)",
-                     *(right(m[k]) for k in ("eco", "fast", "balanced", "accurate")), right(m["stream"]) if "stream" in m else "", f"{len({q['implementation'] for q in r})}", f"{sum(int(q['sums']) for q in r):,}, 0 differ"])
-    return table(["dataset, page", "tag, last run", "`eco`", "`fast`", "`balanced`", "`accurate`", "`stream`", "implementations", "sums compared"], rows, ["---", "---"] + ["---:"] * 7)
+        right = lambda a: f"{100 * a['right'] / n:.2f}"
+        rows.append([f"**[{NAMES[t]}]({folder}results/{tag}/README.md)**<br>[![{tag}]({URL}/actions/workflows/{tag}.yml/badge.svg?branch=main)]({URL}/actions/workflows/{tag}.yml?query=branch%3Amain)",
+                     *(right(m[k]) for k in ("eco", "fast", "balanced", "accurate")), right(m["stream"]) if "stream" in m else "", f"{sum(int(q['sums']) for q in r):,}"])
+    return table(["dataset,&nbsp;tag,&nbsp;last&nbsp;run", "`eco` %", "`fast` %", "`balanced` %", "`accurate` %", "`stream` %", "sums compared, all equal"], rows, ["---"] + ["---:"] * 6)
 
 
 def datasets_front():

@@ -13,14 +13,14 @@ python reproduce.py mnist        # runs all of this again and compares, byte for
 
 ## Accuracy
 
-| mode | network | products | right, of 10,000 | accuracy | 95 % interval | clocks per picture | pictures per second at 100 MHz |
+| mode | network | products | right, of 10,000 | right, % | 95 % interval | clocks per picture | per second at 100 MHz |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `eco` | width 0.25, 16 × 16 pixels | 0.10 M | 9,789 | **97.89 %** | 97.59 to 98.15 % | 1,678 | 59,595 |
-| `fast` | width 0.75, 16 × 16 pixels | 0.47 M | 9,855 | **98.55 %** | 98.30 to 98.77 % | 3,146 | 31,786 |
-| `balanced` | width 0.5, 32 × 32 pixels | 0.93 M | 9,894 | **98.94 %** | 98.72 to 99.12 % | 6,872 | 14,552 |
-| `accurate` | width 1, 32 × 32 pixels | 3.04 M | 9,948 | **99.48 %** | 99.32 to 99.60 % | 14,584 | 6,857 |
-| `auto` | `fast`, and `accurate` for 10 % of the pictures |  | 9,948 | **99.48 %** | 99.32 to 99.60 % | 4,619 | 21,650 |
-| `stream` | width 0.25, 32 × 32 pixels, 4 bits | 0.40 M | 9,873 | **98.73 %** | 98.49 to 98.93 % | 1,089 | 91,827 |
+| `eco` | width 0.25, 16&nbsp;×&nbsp;16 | 0.10 M | 9,789 | **97.89** | 97.59 to 98.15 | 1,678 | 59,595 |
+| `fast` | width 0.75, 16&nbsp;×&nbsp;16 | 0.47 M | 9,855 | **98.55** | 98.30 to 98.77 | 3,146 | 31,786 |
+| `balanced` | width 0.5, 32&nbsp;×&nbsp;32 | 0.93 M | 9,894 | **98.94** | 98.72 to 99.12 | 6,872 | 14,552 |
+| `accurate` | width 1, 32&nbsp;×&nbsp;32 | 3.04 M | 9,948 | **99.48** | 99.32 to 99.60 | 14,584 | 6,857 |
+| `auto` | `fast`, and `accurate` for 10 % of the pictures |  | 9,948 | **99.48** | 99.32 to 99.60 | 4,619 | 21,650 |
+| `stream` | width 0.25, 32&nbsp;×&nbsp;32, 4 bits | 0.40 M | 9,873 | **98.73** | 98.49 to 98.93 | 1,089 | 91,827 |
 
 `auto` asks `fast` first, and `accurate` as well when the confidence stays below 0.8. `stream` is the design with one circuit per layer; its network has four bits everywhere and was trained on its own.
 

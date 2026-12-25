@@ -3,10 +3,9 @@
 	"name": "Smart FPGA camera",
 	"image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
 	"features": {
-		"ghcr.io/devcontainers/features/python:1": { "version": "os-provided", "installTools": false },
-		"ghcr.io/devcontainers/features/node:1": { "version": "22" }
+		"ghcr.io/devcontainers/features/python:1": { "version": "os-provided", "installTools": false }
 	},
-	"onCreateCommand": "sudo apt-get update && sudo apt-get install -y g++ verilator iverilog qemu-user g++-arm-linux-gnueabihf && pip install --user --break-system-packages -r requirements.txt jupyterlab ruff",
+	"onCreateCommand": "sudo apt-get update && sudo apt-get install -y g++ verilator iverilog qemu-user g++-arm-linux-gnueabihf && pip install --user --break-system-packages -r requirements.txt jupyterlab ruff nodejs-wheel==22.*",
 	"containerEnv": { "SMARTCAM_SIMULATE": "1" },
 	"forwardPorts": [8080, 8000],
 	"portsAttributes": {

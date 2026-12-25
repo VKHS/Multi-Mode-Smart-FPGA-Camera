@@ -106,11 +106,16 @@ explains it.
 * Change the network by changing the bitstream: possible, see [Section 9.3](09-modes.md#93-the-alternative-reconfiguring-the-fpga).
 
 ```bash
-python -m camnet.streaming mnist                                      # writes rtl/cam_stream_net.v and hls/stream_net.h; also fashion, cifar10
-python -m camnet.streaming my.npz --clocks 2048 --verilog my.v --hls my.h        # another network, another pace
-python sim/test_stream.py                                             # five random networks, five foldings, grey and in colour
-python sim/test_stream.py --trained cifar10 200                       # the circuit with real photos; also mnist, fashion
-python reproduce.py cifar-10 --parts stream                           # all 10,000 of them
+# writes rtl/cam_stream_net.v and hls/stream_net.h; also fashion, cifar10
+python -m camnet.streaming mnist
+# another network, another pace
+python -m camnet.streaming my.npz --clocks 2048 --verilog my.v --hls my.h
+# five random networks, five foldings, grey and in colour
+python sim/test_stream.py
+# the circuit with real photos; also mnist, fashion
+python sim/test_stream.py --trained cifar10 200
+# all 10,000 of them
+python reproduce.py cifar-10 --parts stream
 ```
 
 ---

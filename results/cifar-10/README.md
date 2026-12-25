@@ -13,14 +13,14 @@ python reproduce.py cifar-10        # runs all of this again and compares, byte 
 
 ## Accuracy
 
-| mode | network | products | right, of 10,000 | accuracy | 95 % interval | clocks per picture | pictures per second at 100 MHz |
+| mode | network | products | right, of 10,000 | right, % | 95 % interval | clocks per picture | per second at 100 MHz |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `eco` | width 0.5, 16 × 16 pixels | 1.49 M | 7,554 | **75.54 %** | 74.69 to 76.37 % | 7,593 | 13,170 |
-| `fast` | width 0.5, 24 × 24 pixels | 3.36 M | 8,129 | **81.29 %** | 80.51 to 82.04 % | 15,873 | 6,300 |
-| `balanced` | width 0.75, 24 × 24 pixels | 6.96 M | 8,465 | **84.65 %** | 83.93 to 85.34 % | 28,132 | 3,555 |
-| `accurate` | width 1, 32 × 32 pixels | 21.15 M | 8,962 | **89.62 %** | 89.01 to 90.20 % | 81,449 | 1,228 |
-| `auto` | `fast`, and `accurate` for 44 % of the pictures |  | 8,925 | **89.25 %** | 88.63 to 89.84 % | 52,036 | 1,922 |
-| `stream` | width 0.25, 32 × 32 pixels, 4 bits | 1.91 M | 8,212 | **82.12 %** | 81.36 to 82.86 % | 4,168 | 23,992 |
+| `eco` | width 0.5, 16&nbsp;×&nbsp;16 | 1.49 M | 7,554 | **75.54** | 74.69 to 76.37 | 7,593 | 13,170 |
+| `fast` | width 0.5, 24&nbsp;×&nbsp;24 | 3.36 M | 8,129 | **81.29** | 80.51 to 82.04 | 15,873 | 6,300 |
+| `balanced` | width 0.75, 24&nbsp;×&nbsp;24 | 6.96 M | 8,465 | **84.65** | 83.93 to 85.34 | 28,132 | 3,555 |
+| `accurate` | width 1, 32&nbsp;×&nbsp;32 | 21.15 M | 8,962 | **89.62** | 89.01 to 90.20 | 81,449 | 1,228 |
+| `auto` | `fast`, and `accurate` for 44 % of the pictures |  | 8,925 | **89.25** | 88.63 to 89.84 | 52,036 | 1,922 |
+| `stream` | width 0.25, 32&nbsp;×&nbsp;32, 4 bits | 1.91 M | 8,212 | **82.12** | 81.36 to 82.86 | 4,168 | 23,992 |
 
 `auto` asks `fast` first, and `accurate` as well when the confidence stays below 0.8. `stream` is the design with one circuit per layer; its network has four bits everywhere and was trained on its own.
 

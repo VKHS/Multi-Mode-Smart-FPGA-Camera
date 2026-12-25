@@ -36,8 +36,10 @@ Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next
 
 ```bash
 export NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db
-overlay/build.sh multi                     # also: serial, stream, stream_fashion, stream_cifar10
-python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRAY_DB            # simulate what is in the file
+# also: serial, stream, stream_fashion, stream_cifar10
+overlay/build.sh multi
+# simulate what is in the file
+python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRAY_DB
 ```
 
 | tool | version | what for |
@@ -49,7 +51,8 @@ python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRA
 ```bash
 git clone --recursive https://github.com/YosysHQ/nextpnr && cd nextpnr
 git checkout 0989c9d && git apply /path/to/this/repository/overlay/nextpnr.patch
-cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_PRJXRAY_DB=$PRJXRAY_DB -DHIMBAECHEL_XILINX_DEVICES=xc7z020
+cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx \
+      -DHIMBAECHEL_PRJXRAY_DB=$PRJXRAY_DB -DHIMBAECHEL_XILINX_DEVICES=xc7z020
 cmake --build build -j2
 ```
 

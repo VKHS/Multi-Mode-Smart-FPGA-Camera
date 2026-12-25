@@ -75,10 +75,10 @@ Everything was trained on ordinary processors: the two simple datasets on two co
 * the number of epochs is modest. More epochs would add a little accuracy everywhere; the trade-offs between the profiles would stay.
 
 ```bash
-python train/train.py mnist --epochs 8 --quantised 3                  # a quarter of an hour on two cores
+python train/train.py mnist --epochs 8 --quantised 3    # 15 minutes on two cores
 python train/train.py cifar10 --epochs 36 --quantised 5
-python train/export.py build/train/cifar10.pt                          # -> weights/cifar10.npz
-python experiments/accuracy.py cifar10                                 # all profiles on 10,000 pictures, as integers
+python train/export.py build/train/cifar10.pt           # -> weights/cifar10.npz
+python experiments/accuracy.py cifar10                  # all profiles, 10,000 pictures
 ```
 
 The finished weights are in [`weights/`](../weights), so nobody has to train anything to use the camera.

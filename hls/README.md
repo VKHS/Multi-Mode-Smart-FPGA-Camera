@@ -22,16 +22,19 @@ Each design of [`rtl/`](../rtl/README.md) exists here a second time, as C++. The
 With a normal compiler, no tool of AMD needed:
 
 ```bash
-python sim/test_hls.py                                        # every word of every layer, random networks, all three designs, four kinds of runs
-python reproduce.py mnist --parts hls                         # all test pictures of MNIST, all modes
+python sim/test_hls.py                   # random networks, every word of every layer
+python reproduce.py mnist --parts hls    # all test pictures of MNIST, all modes
 ```
 
 With Vitis HLS and Vivado (2022.1 or later; the part `xc7z020clg400-1` needs no licence):
 
 ```bash
-scripts/amd.sh hls                                            # simulation, synthesis, export of the three designs; reports in results/amd/
-scripts/amd.sh hls_smart hls_serial hls_stream                # and the overlays with them: overlay/vivado/*.bit, .hwh
-python sim/test_hls.py --keep build/hls && vitis_hls -f hls/run_hls.tcl           # the same by hand; DESIGN=smart, serial or stream; COSIM=1
+# simulation, synthesis and export of all designs; reports in results/amd/
+scripts/amd.sh hls
+# and the overlays with them: overlay/vivado/*.bit, .hwh
+scripts/amd.sh hls_smart hls_serial hls_stream
+# the same by hand; DESIGN=smart, serial or stream chooses one, COSIM=1 adds co-simulation
+python sim/test_hls.py --keep build/hls && vitis_hls -f hls/run_hls.tcl
 ```
 
 The driver runs with the HLS blocks as with the others, `python3 pynq/run.py mnist --overlay overlay/vivado/smartcam_hls.bit`. They count no clocks, so it shows the time with both transfers.

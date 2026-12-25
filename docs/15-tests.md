@@ -15,12 +15,12 @@ Without a board, the first two take `--simulate`. The others run on a PC only.
 ## 15.1 The smoke test
 
 ```bash
-python3 pynq/smoke.py                      # on the PYNQ-Z2, in a terminal of its Jupyter page
-python3 pynq/smoke.py --simulate           # on a PC, with the simulated chip
+python3 pynq/smoke.py               # on the PYNQ-Z2, in a terminal of its Jupyter page
+python3 pynq/smoke.py --simulate    # on a PC, with the simulated chip
 ```
 
 ```
-  1  files                                 ok  weights of 6 networks, 4 overlays for the xc7z020clg400
+  1  files                                 ok  weights of 7 networks, 5 overlays for the xc7z020clg400
   2  Python and its packages               ok  Python 3.13.18, NumPy 2.5.3, Machine x86_64
   3  the engine of the processor, in C++   ok  120 pictures in all modes, the right sums
   4  the overlay                           ok  multi-mode engine, 100 MHz

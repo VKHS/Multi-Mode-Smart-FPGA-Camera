@@ -21,8 +21,8 @@ An image of PYNQ 2.7, 3.0 or 3.1 and a network connection are enough. (PYNQ 4 ha
 ```bash
 cd /home/xilinx/jupyter_notebooks
 git clone https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera smartcam && cd smartcam
-python3 pynq/setup_board.py              # compiles the processor engine, downloads the test pictures of MNIST and Fashion-MNIST (5 MB)
-python3 pynq/smoke.py                    # does everything work? The first step that fails names the part, and says what it usually means
+python3 pynq/setup_board.py   # compiles the C++, downloads test pictures (5 MB)
+python3 pynq/smoke.py         # the first step that fails names the part and the usual reason
 ```
 
 The [smoke test](15-tests.md#151-the-smoke-test) needs no download and no webcam. When it ends with *Everything works*, the rest of this chapter is pleasure. Run it again after a `git pull`, or after a new image for the SD card.
@@ -50,7 +50,7 @@ Every mode classifies 1,000 pictures, in the logic and on the processor. Both co
 ## 14.4 Step 3: medium datasets
 
 ```bash
-python3 pynq/setup_board.py cifar10 tinyimagenet      # downloads 170 MB and 237 MB, keeps only the test pictures
+python3 pynq/setup_board.py cifar10 tinyimagenet    # 170 and 237 MB; keeps the test pictures
 python3 pynq/run.py cifar10 --images 10000
 python3 pynq/run.py tinyimagenet --images 10000
 ```
@@ -81,8 +81,8 @@ python3 pynq/run.py tinyimagenet --images 10000
 Without a webcam, the camera has films to look at. They are drawn from test pictures, so the page also says whether an answer is right:
 
 ```bash
-python3 pynq/camera.py --source demo:digits           # also demo:belt, demo:search, demo:dusk, demo:slides
-python3 demo/play.py                                  # the same films without the page, each with marks to meet
+python3 pynq/camera.py --source demo:digits     # also demo:belt, :search, :dusk, :slides
+python3 demo/play.py                            # without the page, each with marks to meet
 ```
 
 As long as a dataset has not been downloaded, its film shows the pictures of the smoke test again and again. Only the slides need `python3 pynq/setup_board.py tinyimagenet`.
@@ -109,21 +109,33 @@ python3 pynq/camera.py --network mine.npz
 from smartcam import SmartCamera, open_board
 from camnet.integers import Network
 
-cam = SmartCamera(open_board())                                                          # overlay/smartcam.bit
-cam = SmartCamera(open_board("overlay/smartcam_serial.bit"), tasks=("mnist",))           # one multiplier
-cam = SmartCamera(open_board("overlay/smartcam_stream.bit"), nets={"mnist": Network.load("mnist_stream")})
-cam = SmartCamera(open_board("overlay/smartcam_stream_fashion.bit"), nets={"fashion": Network.load("fashion_stream")})
-cam = SmartCamera(open_board("overlay/smartcam_stream_cifar10.bit"), nets={"cifar10": Network.load("cifar10_stream")})
-cam = SmartCamera(None)                                                                  # the processor alone
+# the multi-mode engine, overlay/smartcam.bit
+cam = SmartCamera(open_board())
+
+# one multiplier
+cam = SmartCamera(open_board("overlay/smartcam_serial.bit"), tasks=("mnist",))
+
+# one circuit per layer; also _fashion.bit with "fashion_stream", _cifar10.bit ...
+cam = SmartCamera(open_board("overlay/smartcam_stream.bit"),
+                  nets={"mnist": Network.load("mnist_stream")})
+
+# the processor alone
+cam = SmartCamera(None)
 ```
 
 The same from the command line, with a thousand test pictures:
 
 ```bash
-python3 pynq/run.py mnist                                                    # the multi-mode engine
+# the multi-mode engine
+python3 pynq/run.py mnist
+# one multiplier
 python3 pynq/run.py mnist --overlay overlay/smartcam_serial.bit --images 100
-python3 pynq/run.py fashion --overlay overlay/smartcam_stream_fashion.bit    # one circuit per layer; the same for cifar10
-python3 pynq/run.py mnist --overlay overlay/vivado/smartcam_hls.bit          # an overlay from Vitis HLS and Vivado: scripts/amd.sh
+# one circuit per layer
+python3 pynq/run.py mnist --overlay overlay/smartcam_stream.bit
+python3 pynq/run.py fashion --overlay overlay/smartcam_stream_fashion.bit
+python3 pynq/run.py cifar10 --overlay overlay/smartcam_stream_cifar10.bit
+# an overlay from Vitis HLS and Vivado, made with scripts/amd.sh
+python3 pynq/run.py mnist --overlay overlay/vivado/smartcam_hls.bit
 ```
 
 ## 14.7 What to measure
