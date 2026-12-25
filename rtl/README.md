@@ -11,13 +11,14 @@
 | `cam_mem.v` | feature memory, weights, constants |
 | `cam_serial.v` | **one multiplier**, the same commands |
 | `cam_stream.v` | **one circuit per layer**: windows, layers, classes, and a top with the same protocol |
-| `cam_stream_net.v` | the network for `cam_stream.v`, written by `camnet/streaming.py` |
+| `cam_stream_net.v`, `nets/*.v` | the networks for `cam_stream.v`: MNIST, Fashion-MNIST, CIFAR-10, written by `camnet/streaming.py`. One of them at a time |
 
 All three have the ports of two AXI streams with 64 bits. The words: [Section 9.1](../docs/09-modes.md#91-what-does-the-chip-need-to-know), and the header of `cam_control.v`. How the engine works: [chapter 8](../docs/08-engine.md); the streaming design: [chapter 10](../docs/10-streaming.md).
 
-The code is plain Verilog-2005 without vendor primitives. Multipliers, cascades and memories are written so that synthesis finds the hard blocks.
+The code is plain Verilog-2005 without vendor primitives. Multipliers, cascades and memories are written so that synthesis finds the hard blocks. The same three designs in C++: [`hls/`](../hls/README.md).
 
 ```bash
 python sim/test_rtl.py                 # needs Verilator
+iverilog -g2005 -s tb_smartcam -o build/sim rtl/*.v tb/tb_smartcam.v && vvp build/sim          # any simulator: a test bench in plain Verilog with real digits
 python syn/synth.py                    # needs Yosys
 ```
