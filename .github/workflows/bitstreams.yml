@@ -26,7 +26,7 @@ jobs:
         id: ready
         with:
           path: ~/nextpnr
-          key: nextpnr-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
+          key: nextpnr-1-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
       - uses: actions/checkout@v5
         if: steps.ready.outputs.cache-hit != 'true'
         with:
@@ -42,12 +42,12 @@ jobs:
         run: |
           git clone -q https://github.com/YosysHQ/nextpnr source && cd source
           git checkout -q "$NEXTPNR_COMMIT" && git submodule update -q --init --recursive && git apply ../overlay/nextpnr.patch
-          cmake . -B build -G Ninja -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_XILINX_DEVICES=xc7z020 -DHIMBAECHEL_PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" -DBUILD_PYTHON=OFF
+          cmake . -B build -G Ninja -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_XILINX_DEVICES=xc7z020 -DHIMBAECHEL_PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" -DBUILD_PYTHON=OFF -DCMAKE_CXX_FLAGS=-DNPNR_DISABLE_THREADS
           cmake --build build
           mkdir -p ~/nextpnr && cp -r build/nextpnr-himbaechel build/share ~/nextpnr/
 
   bits:
-    name: ${{ matrix.file }} ${{ matrix.n }}
+    name: ${{ matrix.file }} ${{ matrix.n }} ${{ matrix.extra }}
     needs: tools
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -55,13 +55,28 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 2}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 3}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 4}
+          - {design: serial, file: smartcam_serial, n: 1, extra: ''}
+          - {design: serial, file: smartcam_serial, n: 2, extra: ''}
+          - {design: serial, file: smartcam_serial, n: 3, extra: ''}
+          - {design: serial, file: smartcam_serial, n: 4, extra: ''}
+          - {design: serial, file: smartcam_serial, n: 5, extra: ''}
+          - {design: serial, file: smartcam_serial, n: 1, extra: '--vopt anneal=12:4e-6'}
+          - {design: serial, file: smartcam_serial, n: 2, extra: '--vopt anneal=12:4e-6'}
+          - {design: serial, file: smartcam_serial, n: 3, extra: '--vopt anneal=12:4e-6'}
+          - {design: serial, file: smartcam_serial, n: 4, extra: '--vopt anneal=12:4e-6'}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1, extra: ''}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 2, extra: ''}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 3, extra: ''}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 4, extra: ''}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 5, extra: ''}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 6, extra: ''}
+          - {design: multi, file: smartcam, n: 1, extra: ''}
+          - {design: stream, file: smartcam_stream, n: 1, extra: ''}
+          - {design: stream_fashion, file: smartcam_stream_fashion, n: 1, extra: ''}
     env:
       DESIGN: ${{ matrix.design }}
       FILE: ${{ matrix.file }}
+      EXTRA: ${{ matrix.extra }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/checkout@v5
@@ -72,7 +87,7 @@ jobs:
       - uses: actions/cache/restore@v5
         with:
           path: ~/nextpnr
-          key: nextpnr-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
+          key: nextpnr-1-${{ env.NEXTPNR_COMMIT }}-${{ env.PRJXRAY_COMMIT }}-${{ hashFiles('overlay/nextpnr.patch') }}
           fail-on-cache-miss: true
       - uses: actions/setup-python@v6
         with:
@@ -82,11 +97,11 @@ jobs:
           install: yosys libboost-iostreams1.83.0 libboost-program-options1.83.0 libboost-thread1.83.0
       - run: pip install numpy
       - name: Synthesis, places, wires, bits
-        run: NEXTPNR=~/nextpnr/nextpnr-himbaechel PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" overlay/build.sh "$DESIGN"
+        run: NEXTPNR=~/nextpnr/nextpnr-himbaechel PRJXRAY_DB="$GITHUB_WORKSPACE/prjxray-db" overlay/build.sh "$DESIGN" "" ${{ matrix.n }}
       - name: The same files as in overlay/?
         run: |
           cd "build/overlay/$DESIGN"
-          lscpu | grep "Model name"; g++ --version | head -1; ldd --version | head -1; grep "Checksum\|final iter" pnr.log; grep "at iteration" pnr.log | tail -1; grep "iter=.*overused" pnr.log
+          lscpu | grep "Model name"; grep "Checksum\|final iter" pnr.log; grep "at iteration" pnr.log | tail -1; grep "iter=.*overused" pnr.log | tail -1; tail -1 pnr.log
           sha256sum top.json top.fasm "$FILE.bit" "$FILE.hwh"
           { echo "### \`$FILE.bit\`"; grep -h "Max frequency" pnr.log | tail -1; echo; } >> "$GITHUB_STEP_SUMMARY"
           if grep -E " $FILE\.(bit|hwh)\$" "$GITHUB_WORKSPACE/overlay/SHA256SUMS" | sha256sum -c -; then
@@ -94,14 +109,3 @@ jobs:
           else
             echo "Other bits than in \`overlay/\`." >> "$GITHUB_STEP_SUMMARY"; exit 1
           fi
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: ${{ matrix.file }}-${{ matrix.n }}
-          path: |
-            build/overlay/${{ matrix.design }}/*.bit
-            build/overlay/${{ matrix.design }}/*.hwh
-            build/overlay/${{ matrix.design }}/pnr.log
-            build/overlay/${{ matrix.design }}/report.json
-            build/overlay/${{ matrix.design }}/stat.txt
-            build/overlay/${{ matrix.design }}/top.fasm
