@@ -2,7 +2,7 @@
 
 The engine of [chapter 8](08-engine.md) is one large array that does everything in turn. This chapter builds the opposite: a chain of small circuits, one per layer, through which the picture flows.
 
-<p align="center"><img src="../figures/diagrams/stream.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/stream.png" alt="The chain for MNIST: six layers, each with its window, its depthwise products and its pointwise products." width="100%"></p>
 
 ## 10.1 Folding
 
@@ -45,7 +45,7 @@ of 16 windows a picture follows the other every 1,089 clocks: exactly the limit.
 The circuit understands the command stream of the engine: it takes the pixels, skips tables and layer commands, and answers with the same sums and the same status word. `SmartCamera` does not notice the difference. One picture takes <!-- v:chain mnist alone -->2,317<!-- /v --> clocks from the first pixel to the last sum, because it has to pass all stations; in a row, a picture is
 finished every 1,089 clocks, since two or three of them are under way at the same time:
 
-<p align="center"><img src="../figures/results/chain_schedule.png" width="100%"></p>
+<p align="center"><img src="../figures/results/chain_schedule.png" alt="Four digits in the chain at the same time: which part of which layer works on which picture." width="100%"></p>
 
 Latency and throughput are two different things here, for the first time. A camera that waits for every answer before it sends the next picture sees only the latency and gets 2.2 times the speed of the engine. A dataset that is sent in one piece sees the throughput: 4.6 times.
 
@@ -77,7 +77,7 @@ no window: its first row, and one step behind its end.
 The first version of the CIFAR-10 chain computed the right sums and never became a bitstream. A window of its last stations holds nine pixels of 64 channels, 2,304 bits, and it stands still for 64 clocks while the depthwise step takes 36 of them in each. So 2,304 flip-flops needed 2,304 wires to a handful of multiplexers, twice, and half as many in a third station, and the router
 gave up. The weights were not the problem, and neither were the multipliers. The wires were.
 
-<p align="center"><img src="../figures/diagrams/window_parts.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/window_parts.png" alt="Two ways to build the window of a late layer, all 64 channels at once or one channel per clock with a delay line, and the look-up tables and flip-flops of both." width="100%"></p>
 
 `st_fold` chooses first and stores afterwards. In clock k it takes channel k of the new pixel and of the two pixels above it from the stored lines. The two columns to the left come out of a delay line, a small memory in look-up tables: it gives back what went in 64 clocks ago, when channel k had its last turn. Nothing is computed twice, the depthwise
 step still gets nine values per channel and clock, and the walk over the picture is as long as before, N + (N² + 1) · C / P clocks instead of (N + 1)². For the smallest maps that is a little more, and it sets the pace of the CIFAR-10 chain now: 4,168 clocks instead of 4,161.

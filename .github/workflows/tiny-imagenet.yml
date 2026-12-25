@@ -3,7 +3,7 @@ name: tiny-imagenet
 on:
   push:
     branches: [main]
-    paths: [camnet/**, hls/**, overlay/rtl/**, ps/**, pynq/smartcam.py, reproduce.py, results/tiny-imagenet/**, rtl/**, sim/**, tb/**, weights/tinyimagenet*, .github/workflows/tiny-imagenet.yml, .github/workflows/dataset.yml]
+    paths: [camnet/**, hls/**, overlay/rtl/**, ps/**, pynq/smartcam.py, reproduce.py, rtl/**, sim/**, tb/**, weights/tinyimagenet*, "!**/README.md", results/tiny-imagenet/**, .github/workflows/tiny-imagenet.yml, .github/workflows/dataset.yml]
   workflow_dispatch:
     inputs:
       serial:

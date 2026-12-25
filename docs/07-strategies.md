@@ -3,7 +3,7 @@
 The processor needs 8 to 12 ms for a CIFAR-10 picture with the largest network. What can the logic do with the same integers? This chapter goes step by step from the simplest circuit to the engine of [chapter 8](08-engine.md), and then looks at the opposite idea, a circuit for every layer. All three designs exist as Verilog, as
 HLS C++ ([chapter 18](18-hls.md)), as bitstream, and behind the same Python driver.
 
-<p align="center"><img src="../figures/diagrams/strategies.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/strategies.png" alt="The three strategies side by side, one multiplier, one large engine, one circuit per layer: products per clock, clocks and pictures per second for MNIST, and what another mode or another network takes." width="100%"></p>
 
 ## 7.1 One multiplier: the program in logic
 
@@ -25,7 +25,7 @@ A pointwise layer is four loops: pixels, outputs, inputs, and the sum over the i
 | **pixels** | the weight | two products fit one DSP slice; the feature memory gets wider |
 | **kernel positions** (depthwise) | nothing but the sum | a window of pixels per clock |
 
-<p align="center"><img src="../figures/results/pl_ladder.png" width="100%"></p>
+<p align="center"><img src="../figures/results/pl_ladder.png" alt="From one multiplier to the finished engine in five steps: milliseconds per picture in the logic for a wide and a narrow CIFAR-10 network." width="100%"></p>
 
 **Eight inputs** give a factor of seven. The eight pixel bytes are one word of the memory, the eight weights another one.
 
@@ -42,7 +42,7 @@ Together: 262 times faster than one multiplier, with 304 multipliers. The rest, 
 
 Is 8 inputs × 16 outputs × 2 pixels the right shape? The clock model of this repository equals the simulated Verilog clock for clock, so it can answer for engines that do not exist:
 
-<p align="center"><img src="../figures/results/sweep.png" width="100%"></p>
+<p align="center"><img src="../figures/results/sweep.png" alt="Speed against DSP slices for many shapes of the engine that could have been built; the one of this design and the limit of the chip are marked." width="100%"></p>
 
 Three things can be read off:
 

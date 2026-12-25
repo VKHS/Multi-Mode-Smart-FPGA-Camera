@@ -9,7 +9,7 @@ channel alone, and a **pointwise** step, a 1 × 1 convolution, mixes the channel
 \frac{9\,C + C\,D}{9\,C\,D} = \frac{1}{D} + \frac{1}{9}
 ```
 
-<p align="center"><img src="../figures/diagrams/separable.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/separable.png" alt="A standard convolution beside a depthwise and a pointwise step, and how many products one layer needs with each of them." width="100%"></p>
 
 For 256 output channels this is nearly nine times less work. It also changes what the hardware sees: 97 % of the products of a wide layer are pointwise, a plain matrix product, and only the remaining 3 % need windows of pixels. [Chapter 8](08-engine.md) builds two units of very different size for the two steps.
 
@@ -28,7 +28,7 @@ Nothing is lost for red and green: a 3 × 3 filter has nine weights, so nine dif
 
 ## 3.3 Three networks, four widths, two or three sizes
 
-<p align="center"><img src="../figures/diagrams/network.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/network.png" alt="The networks S, M and L layer by layer, with the channels of the four widths and the sizes of the maps." width="100%"></p>
 
 The channel numbers are multiples of eight, because the memory and the arithmetic work in groups of eight. A narrow profile uses the **first** channels of every layer. That is the decisive detail: the weights of all four widths are the same numbers in the same memory, and a narrow network is a shorter walk through it.
 
@@ -63,7 +63,7 @@ The four widths are the same network on paper. For an engine with a fixed number
 * Groups of sixteen outputs are natural for the array. A layer with eight or twenty-four channels leaves half of it idle for one group.
 * Smaller maps mean the same work per pixel, but the fixed costs of a layer (filling and emptying the pipelines, reading the command) are spread over fewer pixels.
 
-<p align="center"><img src="../figures/results/utilisation.png" width="100%"></p>
+<p align="center"><img src="../figures/results/utilisation.png" alt="Products per clock in every layer of the CIFAR-10 network for four widths, and where the clocks go." width="100%"></p>
 
 The engine does 260 products per clock in the widest CIFAR-10 profile and 137 in the narrowest, of 304 possible. The narrow network is still almost six times faster, but not eleven times, as the number of its products suggests. Whoever compares networks by multiplications alone will be surprised by the
 clock.
@@ -72,14 +72,14 @@ clock.
 
 A width multiplier leaves out whole channels. The other kind of pruning removes single weights, the smallest ones, wherever they are. `experiments/pruning.py` tries it on the finished CIFAR-10 network, with the same share of zeros in every output channel and without training afterwards:
 
-<p align="center"><a href="../experiments/pruning.py"><img src="../figures/results/pruning.png" width="100%"></a></p>
+<p align="center"><a href="../experiments/pruning.py"><img src="../figures/results/pruning.png" alt="Right answers against the products that are left and against the time in the engine: narrower layers and smaller pictures save time, zeros in the weights do not." width="100%"></a></p>
 
 A quarter of the weights can go for 0.3 points. Half of them cost five points, and with more zeros the network breaks down; training afterwards would move this border. The right half shows the real difference. The engine multiplies by a zero as fast as by any other number, so its time does not change at all. To gain something it would have to know where the zeros
 are: an index for every weight, queues in front of the multipliers, and chains that wait for each other, because the zeros stand at different places in every row. A smaller width and a smaller picture make the loops themselves shorter, for nothing. So these two are the knobs of this camera.
 
 ## 3.6 What the layers compute
 
-<p align="center"><img src="../figures/results/maps.png" width="100%"></p>
+<p align="center"><img src="../figures/results/maps.png" alt="Four pictures, one of each dataset, on their way through the accurate network: maps of four layers and the three best answers." width="100%"></p>
 
 Each small square is one channel, the six with the most structure per layer. The first layer finds edges and surfaces; one channel prefers strokes, another the background. Deeper layers trade place for meaning: the maps shrink to 8 × 8 pixels, and their channels answer questions such as "is there a straight upper edge?". The classifier at the end
 only needs to know how much of every answer there is, not where, so it adds up all pixels.

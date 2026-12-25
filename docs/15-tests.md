@@ -42,7 +42,7 @@ pictures with every sum compared, and `--processor` leaves the logic out.
 
 The order is the idea. Each step uses at most three parts more than the steps before it, so **the first step that fails names the culprit**, and the steps that depend on it are not tried:
 
-<p align="center"><img src="../figures/diagrams/smoke.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/smoke.png" alt="The steps of the smoke test, and which parts of the system each of them uses for the first time." width="100%"></p>
 
 Step 6 is the most useful one on a new board. It writes random words into the feature memory and reads them back: no weight, no multiplier and no table takes part, only the DMA, the data port, the buffers. The port is a classic trap, because it has 32 bits after booting, and loading an overlay does not change that. Step 7 is the first
 one with arithmetic, and its answers come from a formula: a [network made by hand](16-synthetic.md#161-networks-whose-answers-are-known) counts dots. If it is right and a later step is not, the weights are to blame and not the chip. Step 10 repeats the central promise of this
@@ -82,11 +82,11 @@ truth. Every demonstration has marks to meet, a certain share of right answers f
 
 **Simple datasets.** Digits of any size, clothes in passing, and three cameras at once. In the last one every frame is a single transfer with three pictures for three networks, each in a mode that is drawn by lot:
 
-<p align="center"><img src="../figures/results/demos_simple.jpg" width="100%"></p>
+<p align="center"><img src="../figures/results/demos_simple.jpg" alt="Nine frames of the demonstrations with simple datasets: digits on paper, clothes on a conveyor belt, three cameras with one chip." width="100%"></p>
 
 **Medium datasets.** The large picture is what the camera sees, the small one what the network gets. A truck in a dark room is no problem as long as somebody turns up the brightness; the bird on the wall and the monarch show the limits of small networks:
 
-<p align="center"><img src="../figures/results/demos_medium.jpg" width="100%"></p>
+<p align="center"><img src="../figures/results/demos_medium.jpg" alt="Nine frames of the demonstrations with photos: a picture on a wall, a room that becomes dark, things of two hundred classes." width="100%"></p>
 
 The simulated chip needs seconds for a frame of the search. So on a PC the processor engine computes every picture, the clocks come from the [clock model](08-engine.md), and every eighth transfer also goes through the Verilog of the overlay, which has to agree in every sum and in the number of clocks. `--witness 1` sends all of them through the Verilog. That takes six minutes; the table
 above comes from such a run, and GitHub repeats it with every push.
@@ -95,12 +95,12 @@ above comes from such a run, and GitHub repeats it with every push.
 
 They were meant to show the camera. First they showed what was wrong with it. The networks were right on their test sets, but a camera does not deliver test pictures. Three weak points came to light, and each got a remedy on the processor side; the numbers are from [`experiments/live.py`](../experiments/live.py).
 
-<p align="center"><img src="../figures/results/live.png" width="100%"></p>
+<p align="center"><img src="../figures/results/live.png" alt="What the camera stands, with and without the steps that prepare a frame: small objects beside the middle, less light, a photo on seven walls." width="100%"></p>
 
 **Small objects, and objects beside the middle (a).** The digits of MNIST fill 20 of 28 pixels around their centre of mass, the clothes of Fashion-MNIST 28 of 28, because the makers of both sets have cut them out. Nobody holds a sheet of paper into a camera like that. A digit of a fifth of the frame's height was read right in <!-- v:live anywhere mnist whole_frame accurate 0 -->21<!-- /v --> %. Now the camera does
 the same as the makers of the datasets, and it is <!-- v:live anywhere mnist cut_out accurate 0 -->100<!-- /v --> %:
 
-<p align="center"><img src="../figures/diagrams/cutout.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/cutout.png" alt="A written seven and a pullover on their way from the frame of the camera to the network: grey, without the ground, cut out, scaled." width="100%"></p>
 
 **Darkness (b).** The datasets hold hardly any dark pictures. At a quarter of the brightness, the accurate CIFAR-10 network fell from <!-- v:live dark cifar10 as_it_is accurate 0 -->89<!-- /v --> to <!-- v:live dark cifar10 as_it_is accurate 2 -->23<!-- /v --> %. Now a dark frame gets a gain, so that its brightest parts reach 220, and the result is <!-- v:live dark cifar10 levelled accurate 2 -->87<!-- /v --> %. The gain is applied while the frame is scaled, on
 the exact sums, so it costs nothing and rounds only once.

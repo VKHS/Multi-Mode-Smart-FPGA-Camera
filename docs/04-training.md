@@ -5,7 +5,7 @@
 Twelve separate networks for CIFAR-10 would have 1.16 million weights, more than four times the weight memory of the chip. Loading another network for another mode would cost a few tenths of a millisecond, and every mode would need its own training. Slimmable networks [[2]](references.md), [[3]](references.md) show another way: train **one** set of weights so that its
 first 25, 50 and 75 % also work alone.
 
-<p align="center"><img src="../figures/diagrams/supernet.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/supernet.png" alt="What the four widths share: a narrow profile uses the upper left part of every weight matrix and keeps constants of its own; beside it, one step of the training." width="100%"></p>
 
 ## 4.2 What cannot be shared
 
@@ -83,7 +83,7 @@ python experiments/accuracy.py cifar10                  # all profiles, 10,000 p
 
 The finished weights are in [`weights/`](../weights), so nobody has to train anything to use the camera.
 
-<p align="center"><img src="../figures/results/learning.png" width="100%"></p>
+<p align="center"><img src="../figures/results/learning.png" alt="Right answers over the epochs of the training, for the largest and the smallest profile of the four datasets; towards the end the rounding is switched on." width="100%"></p>
 
 ---
 [Contents](README.md) · previous: [3 · Networks and profiles](03-networks.md) · next: [5 · Integers](05-integers.md)

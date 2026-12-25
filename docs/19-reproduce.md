@@ -10,7 +10,7 @@ pip install -r requirements.txt
 python reproduce.py mnist               # or fashion-mnist, cifar-10, tiny-imagenet
 ```
 
-<p align="center"><img src="../figures/diagrams/reproduce.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/reproduce.png" alt="What reproduce.py does: the test pictures go through the processor versions, the Verilog, the HLS C++ and the complete system, every sum is compared, and pages, badges and artifacts follow." width="100%"></p>
 
 ## 19.1 What runs
 

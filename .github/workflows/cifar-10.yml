@@ -3,7 +3,7 @@ name: cifar-10
 on:
   push:
     branches: [main]
-    paths: [camnet/**, hls/**, overlay/rtl/**, ps/**, pynq/smartcam.py, reproduce.py, results/cifar-10/**, rtl/**, sim/**, tb/**, weights/cifar10*, .github/workflows/cifar-10.yml, .github/workflows/dataset.yml]
+    paths: [camnet/**, hls/**, overlay/rtl/**, ps/**, pynq/smartcam.py, reproduce.py, rtl/**, sim/**, tb/**, weights/cifar10*, "!**/README.md", results/cifar-10/**, .github/workflows/cifar-10.yml, .github/workflows/dataset.yml]
   workflow_dispatch:
     inputs:
       serial:

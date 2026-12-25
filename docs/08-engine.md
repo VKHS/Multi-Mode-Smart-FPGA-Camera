@@ -2,7 +2,7 @@
 
 One engine for every layer of every profile: that is what makes the modes free. This chapter follows a layer through it.
 
-<p align="center"><img src="../figures/diagrams/engine.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/engine.png" alt="Block diagram of the multi-mode engine: control, feature memory, a front end with 48 and a back end with 256 products per clock." width="100%"></p>
 
 | file | content |
 |---|---|
@@ -21,13 +21,13 @@ A word of the feature memory has 128 bits: eight channels of two neighbouring pi
 The memory holds 8,192 such words, 128 KB. A layer reads one map and writes another, so both have to fit. The compiler puts them alternately at the two ends of the memory. For larger pictures that is not enough, and a trick helps: the result may be written over the input, as long as it stays behind the reading. While output row *y* is
 written, the rows of the input above its window are no longer needed. The compiler computes the smallest safe distance for every layer and solves the chain of conditions for all maps together ([`camnet/program.py`](../camnet/program.py), `place`).
 
-<p align="center"><img src="../figures/diagrams/feature_memory.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/feature_memory.png" alt="Where the input map and the output map of every layer lie in the feature memory, for CIFAR-10 and for Tiny ImageNet at two sizes." width="100%"></p>
 
 ## 8.2 The front end: windows without a line buffer
 
 A circuit that receives its pixels from outside needs a line buffer, because it sees every pixel only once. Here the whole map is on the chip. So the front end simply reads the three rows of a window one after the other:
 
-<p align="center"><img src="../figures/diagrams/front.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/front.png" alt="How the front end reads the three rows of a window one after the other, for steps of one and of two pixels." width="100%"></p>
 
 In one clock it handles one kernel row of two neighbouring windows for eight channels: 3 × 2 × 8 = 48 products in 24 slices. Three clocks later the windows of this group are complete, two requantised pixels leave, and the next group follows. The window moves by two pixels per step; what the next step needs again, three pixels per row and
 group, waits in look-up tables. The border of zeros is a matter of masks: rows above and below the map and pairs beyond its end are replaced by zeros on the way.
@@ -45,7 +45,7 @@ Sixteen outputs are computed at once. Each has a cascade of eight DSP slices for
 
 A cascade has a property that looks like a problem. Its slices add one after the other, so slice *i* needs its operands *i* clocks later than slice 0. The textbook solution is a triangle of delay registers. But operands come from memories, and the memory of every slice position has its own address anyway:
 
-<p align="center"><img src="../figures/diagrams/skew.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/skew.png" alt="Which group of inputs each of the eight slices of a cascade sees in which clock, and how few flip-flops it takes to delay the addresses instead of the data." width="100%"></p>
 
 After `gi` clocks (one per group of eight inputs) the sums of sixteen outputs and two pixels are complete. They leave in two halves through sixteen lanes, eight outputs of two pixels per clock: exactly one word of the feature memory.
 
@@ -59,7 +59,7 @@ t_{front} = 3\,\lceil C/8 \rceil, \qquad t_{back} = \lceil C/8 \rceil \lceil D/1
 
 So the pointwise step sets the pace as soon as a layer has more than 48 outputs. Below that the large array waits:
 
-<p align="center"><img src="../figures/diagrams/timeline.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/timeline.png" alt="When the depthwise and the pointwise half work: a wide layer keeps the large array busy, in a narrow one it waits for pixels." width="100%"></p>
 
 This is where the shape of a network meets the shape of the hardware. Halving the width of a wide layer makes it four times faster. Halving it again makes it only twice as fast, because now the depthwise step decides. `camnet/clocks.py` replays this schedule for every pair of pixels; its prediction equals the simulated Verilog **in every one of the runs**,
 to the clock.
@@ -82,7 +82,7 @@ Place and route is the part of the work in which a good block diagram meets the 
 * **Distance to the processor.** The processing system occupies one corner of the chip, and the wires along its edge are scarce. The first attempts placed the accelerator right beside it, and the router gave up with 20,000 conflicts. The final flow assigns a region to every part ([`overlay/floorplan.txt`](../overlay/floorplan.txt)) and tells
   the placer to leave more space between cells. Then the router converges in <!-- v:build multi rounds -->6<!-- /v --> rounds.
 
-<p align="center"><img src="../figures/diagrams/floorplan.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/floorplan.png" alt="Four designs on the same chip, every used look-up table, flip-flop, memory and DSP slice: one multiplier, the multi-mode engine, the chain for MNIST, the chain for CIFAR-10." width="100%"></p>
 
 <!-- table:timing -->
 | engine after routing, 114 MHz | table outputs used | flip-flops | DSP slices | block memories |
