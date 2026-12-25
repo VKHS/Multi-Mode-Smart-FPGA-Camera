@@ -4,38 +4,38 @@ reference,PS,"Python, NumPy",fast,w50_r24,10000,100000,0,8129,
 reference,PS,"Python, NumPy",balanced,w75_r24,10000,100000,0,8465,
 reference,PS,"Python, NumPy",accurate,w100_r32,10000,100000,0,8962,
 reference,PS,"Python, NumPy",stream,w25_r32,10000,100000,0,8212,
-ps,PS,"C++, plain loops, this PC",eco,w50_r16,40,400,0,35,
-ps,PS,"C++, plain loops, this PC",fast,w50_r24,40,400,0,36,
-ps,PS,"C++, plain loops, this PC",balanced,w75_r24,40,400,0,36,
-ps,PS,"C++, plain loops, this PC",accurate,w100_r32,40,400,0,38,
-ps,PS,"C++, vectors by hand, this PC",eco,w50_r16,40,400,0,35,
-ps,PS,"C++, vectors by hand, this PC",fast,w50_r24,40,400,0,36,
-ps,PS,"C++, vectors by hand, this PC",balanced,w75_r24,40,400,0,36,
-ps,PS,"C++, vectors by hand, this PC",accurate,w100_r32,40,400,0,38,
-ps,PS,"C++, vectors by the compiler, this PC",eco,w50_r16,40,400,0,35,
-ps,PS,"C++, vectors by the compiler, this PC",fast,w50_r24,40,400,0,36,
-ps,PS,"C++, vectors by the compiler, this PC",balanced,w75_r24,40,400,0,36,
-ps,PS,"C++, vectors by the compiler, this PC",accurate,w100_r32,40,400,0,38,
-ps,PS,"C++, plain loops, Cortex-A9 in QEMU",eco,w50_r16,40,400,0,35,
-ps,PS,"C++, plain loops, Cortex-A9 in QEMU",fast,w50_r24,40,400,0,36,
-ps,PS,"C++, plain loops, Cortex-A9 in QEMU",balanced,w75_r24,40,400,0,36,
-ps,PS,"C++, plain loops, Cortex-A9 in QEMU",accurate,w100_r32,40,400,0,38,
-ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",eco,w50_r16,40,400,0,35,
-ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",fast,w50_r24,40,400,0,36,
-ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",balanced,w75_r24,40,400,0,36,
-ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",accurate,w100_r32,40,400,0,38,
-ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",eco,w50_r16,40,400,0,35,
-ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",fast,w50_r24,40,400,0,36,
-ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",balanced,w75_r24,40,400,0,36,
-ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",accurate,w100_r32,40,400,0,38,
-rtl,PL,"Verilog, multi-mode engine",eco,w50_r16,40,400,0,35,7593
-rtl,PL,"Verilog, multi-mode engine",fast,w50_r24,40,400,0,36,15873
-rtl,PL,"Verilog, multi-mode engine",balanced,w75_r24,40,400,0,36,28132
-rtl,PL,"Verilog, multi-mode engine",accurate,w100_r32,40,400,0,38,81449
-serial,PL,"Verilog, one multiplier",eco,w50_r16,4,40,0,4,1518419
-serial,PL,"Verilog, one multiplier",fast,w50_r24,4,40,0,4,3416099
-serial,PL,"Verilog, one multiplier",balanced,w75_r24,4,40,0,3,7036835
-serial,PL,"Verilog, one multiplier",accurate,w100_r32,4,40,0,3,21305875
+ps,PS,"C++, plain loops, this PC",eco,w50_r16,10000,100000,0,7554,
+ps,PS,"C++, plain loops, this PC",fast,w50_r24,10000,100000,0,8129,
+ps,PS,"C++, plain loops, this PC",balanced,w75_r24,10000,100000,0,8465,
+ps,PS,"C++, plain loops, this PC",accurate,w100_r32,10000,100000,0,8962,
+ps,PS,"C++, vectors by hand, this PC",eco,w50_r16,10000,100000,0,7554,
+ps,PS,"C++, vectors by hand, this PC",fast,w50_r24,10000,100000,0,8129,
+ps,PS,"C++, vectors by hand, this PC",balanced,w75_r24,10000,100000,0,8465,
+ps,PS,"C++, vectors by hand, this PC",accurate,w100_r32,10000,100000,0,8962,
+ps,PS,"C++, vectors by the compiler, this PC",eco,w50_r16,10000,100000,0,7554,
+ps,PS,"C++, vectors by the compiler, this PC",fast,w50_r24,10000,100000,0,8129,
+ps,PS,"C++, vectors by the compiler, this PC",balanced,w75_r24,10000,100000,0,8465,
+ps,PS,"C++, vectors by the compiler, this PC",accurate,w100_r32,10000,100000,0,8962,
+ps,PS,"C++, plain loops, Cortex-A9 in QEMU",eco,w50_r16,10000,100000,0,7554,
+ps,PS,"C++, plain loops, Cortex-A9 in QEMU",fast,w50_r24,10000,100000,0,8129,
+ps,PS,"C++, plain loops, Cortex-A9 in QEMU",balanced,w75_r24,10000,100000,0,8465,
+ps,PS,"C++, plain loops, Cortex-A9 in QEMU",accurate,w100_r32,10000,100000,0,8962,
+ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",eco,w50_r16,10000,100000,0,7554,
+ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",fast,w50_r24,10000,100000,0,8129,
+ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",balanced,w75_r24,10000,100000,0,8465,
+ps,PS,"C++, vectors by hand, Cortex-A9 in QEMU",accurate,w100_r32,10000,100000,0,8962,
+ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",eco,w50_r16,10000,100000,0,7554,
+ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",fast,w50_r24,10000,100000,0,8129,
+ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",balanced,w75_r24,10000,100000,0,8465,
+ps,PS,"C++, vectors by the compiler, Cortex-A9 in QEMU",accurate,w100_r32,10000,100000,0,8962,
+rtl,PL,"Verilog, multi-mode engine",eco,w50_r16,10000,100000,0,7554,7593
+rtl,PL,"Verilog, multi-mode engine",fast,w50_r24,10000,100000,0,8129,15873
+rtl,PL,"Verilog, multi-mode engine",balanced,w75_r24,10000,100000,0,8465,28132
+rtl,PL,"Verilog, multi-mode engine",accurate,w100_r32,10000,100000,0,8962,81449
+serial,PL,"Verilog, one multiplier",eco,w50_r16,200,2000,0,156,1518419
+serial,PL,"Verilog, one multiplier",fast,w50_r24,200,2000,0,167,3416099
+serial,PL,"Verilog, one multiplier",balanced,w75_r24,200,2000,0,174,7036835
+serial,PL,"Verilog, one multiplier",accurate,w100_r32,200,2000,0,182,21305875
 stream,PL,"Verilog, one circuit per layer",stream,w25_r32,10000,100000,0,8212,4168
 hls,PL,"HLS C++ with AMD's ap_int, multi-mode engine",eco,w50_r16,200,2000,0,156,
 hls,PL,"HLS C++ with AMD's ap_int, multi-mode engine",fast,w50_r24,200,2000,0,167,
