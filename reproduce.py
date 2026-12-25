@@ -90,9 +90,9 @@ class Case:
             self.small[size] = data.resize(self.x, size)
         return self.small[size]
 
-    def split(self, n, function, chunk):
-        """function(first, last) for pieces of n pictures, several at the same time -> the arrays put together."""
-        pieces = [(a, min(a + chunk, n)) for a in range(0, n, chunk)]
+    def split(self, n, function, chunk, first=0):
+        """function(first, last) for pieces of the pictures from first to n, several at the same time -> the arrays put together."""
+        pieces = [(a, min(a + chunk, n)) for a in range(first, n, chunk)]
         with ThreadPoolExecutor(self.workers) as pool:
             return np.concatenate(list(pool.map(lambda p: function(*p), pieces)))
 
@@ -119,17 +119,17 @@ class Notebook:
         self.path = ROOT / "build" / "reproduce" / case.tag / f"{name}.json"
         self.path.parent.mkdir(parents=True, exist_ok=True)
 
-    def add(self, side, implementation, mode, sums, clocks=None):
+    def add(self, side, implementation, mode, sums, clocks=None, first=0):
         c, n = self.case, len(sums)
-        different = int((sums != c.expected(mode)[:n]).sum())
-        right = int((sums.argmax(1) == c.y[:n]).sum())
+        different = int((sums != c.expected(mode)[first:first + n]).sum())
+        right = int((sums.argmax(1) == c.y[first:first + n]).sum())
         row = dict(part=self.part, side=side, implementation=implementation, mode=mode, profile=c.modes[mode], pictures=n, sums=int(sums.size), different=different, right=right, clocks=clocks)
         now = time.time()
-        self.rows.append(dict(row, seconds=round(now - self.t, 1)))
+        self.rows.append(dict(row, seconds=round(now - self.t, 1), **({"first": first} if first else {})))
         if n == c.n and c.complete:
             self.rows[-1]["sums_sha256"] = digest_of_sums(sums)
         print(f"{c.tag:13s} {side:7s} {implementation:52s} {mode:9s} {n:6,d} pictures, {sums.size:9,d} sums, {different} differ, {100 * right / n:6.2f} % right"
-              + (f", {clocks:,} clocks per picture" if clocks else "") + f"   {now - self.t:.0f} s", flush=True)
+              + (f", {clocks:,} clocks per picture" if clocks else "") + (f", from picture {first:,} on" if first else "") + f"   {now - self.t:.0f} s", flush=True)
         self.t = now
         self.path.write_text(json.dumps(self.rows, indent=1) + "\n")
 
@@ -161,7 +161,7 @@ def ps(case, note, modes, a):
             note.add("PS", f"C++, {text}, Cortex-A9 in QEMU", mode, case.split(case.n, lambda a, b: sums(program, model, case.modes[mode], x[a:b], version, 1), 250))
 
 
-def through(case, mode, exe, pictures, chunk):
+def through(case, mode, exe, pictures, chunk, first=0):
     """Pictures through a simulated accelerator, Verilog or C++. Returns the sums, and the clocks of the first picture alone and of the first chunk."""
     net, name, x = case.net(mode), case.modes[mode], case.pictures(mode)
     prog, clocks = Program([net], {case.task: [name]}), {}
@@ -176,8 +176,8 @@ def through(case, mode, exe, pictures, chunk):
         clocks[a] = single, int(answers[2][-1]) & 0xFFFFFFFF, b - a
         return got
 
-    sums = case.split(min(pictures, case.n), piece, chunk)
-    return sums, clocks[0]
+    sums = case.split(min(pictures, case.n), piece, chunk, first)
+    return sums, clocks[first]
 
 
 def the_same(measured, model, what):
@@ -196,10 +196,13 @@ def rtl_engine(case, note, modes, a):
 
 def rtl_serial(case, note, modes, a):
     exe = rtl.compile_core(name="serial", top="cam_serial")
+    share, shares = a.share
+    n = min(a.serial, case.n)
+    first, last = (share - 1) * n // shares, share * n // shares
     for mode in modes:
         if mode != "stream":
-            sums, (clocks, *_) = through(case, mode, exe, a.serial, 25)
-            note.add("PL", "Verilog, one multiplier", mode, sums, the_same(clocks, serial_clocks(case.net(mode).profiles[case.modes[mode]]), mode))
+            sums, (clocks, *_) = through(case, mode, exe, last, 25, first)
+            note.add("PL", "Verilog, one multiplier", mode, sums, the_same(clocks, serial_clocks(case.net(mode).profiles[case.modes[mode]]), mode), first)
 
 
 def rtl_stream(case, note, modes, a):
@@ -314,11 +317,26 @@ def follows(case):
     return files
 
 
+def joined(rows):
+    """Shares of the same pictures that were computed on several machines (--share) become one row, if together they begin with the first picture and
+    leave no gap. Otherwise the longest piece without a gap from the first picture on counts."""
+    out = {}
+    for r in sorted(rows, key=lambda r: (r.get("first", 0), -r["pictures"])):
+        k = r["implementation"], r["mode"]
+        if k not in out:
+            if r.get("first", 0) == 0:
+                out[k] = dict(r)
+        elif r.get("first", 0) == out[k]["pictures"]:
+            assert r["clocks"] == out[k]["clocks"]
+            out[k].update({f: out[k][f] + r[f] for f in ("pictures", "sums", "different", "right")})
+    return list(out.values())
+
+
 def collect(case, folders, write):
     """Puts the parts together, compares, says what is reproduced. Returns the number of problems."""
     out, home = ROOT / "build" / "reproduce" / case.tag, ROOT / "results" / case.tag
     rows = [r for f in folders for p in sorted(Path(f).rglob("*.json")) if p.name != "summary.json" for r in json.loads(p.read_text())]
-    rows = list({(r["implementation"], r["mode"]): r for r in sorted(rows, key=lambda r: r["pictures"])}.values())          # the run with the most pictures counts
+    rows = joined(rows)                                                       # the run with the most pictures counts
     order = list(case.modes)
     rows.sort(key=lambda r: (PARTS.index(r["part"]), r["implementation"].endswith("QEMU"), "one circuit" in r["implementation"], r["implementation"], order.index(r["mode"])))
     problems = [f"{r['implementation']}, {r['mode']}: {r['different']} sums differ" for r in rows if r["different"]]
@@ -367,6 +385,7 @@ def main():
     ap.add_argument("--modes", nargs="+", choices=["eco", "fast", "balanced", "accurate", "stream"])
     ap.add_argument("--pictures", type=int, help="only the first pictures of the test set")
     ap.add_argument("--serial", type=int, default=1000, help="pictures for the Verilog with one multiplier")
+    ap.add_argument("--share", type=lambda s: tuple(map(int, s.split("/"))), default=(1, 1), metavar="I/N", help="only the I-th of N equal shares of them, for several machines")
     ap.add_argument("--no-amd", dest="amd", action="store_false", help="without the C++ compiled with AMD's number types, which are fetched from GitHub")
     ap.add_argument("--workers", type=int, help="programs at the same time (default: one per processor core)")
     ap.add_argument("--collect", nargs="+", metavar="FOLDER", help="run nothing, put together what is in these folders")

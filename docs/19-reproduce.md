@@ -19,7 +19,7 @@ python reproduce.py mnist               # or fashion-mnist, cifar-10, tiny-image
 | `reference` | PS | Python with NumPy: the definition of the arithmetic | 10,000 |
 | `ps` | PS | C++ three times, plain loops, vectors by the compiler, vectors by hand; on this PC, and as machine code of the board's Cortex-A9 in QEMU | 10,000 |
 | `rtl` | PL | Verilog, multi-mode engine | 10,000 |
-| `serial` | PL | Verilog, one multiplier; up to 24 million clocks per picture, so by default it stops earlier (`--serial 10000` for all) | 1,000 |
+| `serial` | PL | Verilog, one multiplier; up to 24 million clocks per picture, so by default it stops earlier (`--serial 10000` for all, `--share 1/2` and `--share 2/2` for two machines) | 1,000 |
 | `stream` | PL | Verilog, one circuit per layer | 10,000 |
 | `hls` | PL | C++ for Vitis HLS, all three designs, with plain integers; the first 200 pictures (one multiplier: 50) again with AMD's `ap_int` | 10,000 |
 | `system` | PS + PL | the program of the board, DMA and accelerator on a simulated PYNQ-Z2, designs in Verilog and in C++; the Verilog with one multiplier gets 20 pictures | 1,000 |
