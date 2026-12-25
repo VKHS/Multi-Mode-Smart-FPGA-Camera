@@ -1,0 +1,27 @@
+# The one multiplier with all test pictures of CIFAR-10 in the mode accurate, shared among eight machines.
+name: numbers
+on:
+  push:
+    branches: [trial-my-classes]
+permissions:
+  contents: read
+jobs:
+  share:
+    name: cifar-10 / PL · Verilog, one multiplier, accurate, share ${{ matrix.share }} of 8
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
+      - run: python -m camnet.data --test cifar10
+      - run: python -u reproduce.py cifar-10 --parts serial --modes accurate --serial 10000 --share ${{ matrix.share }}/8 --no-collect

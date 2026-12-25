@@ -239,7 +239,7 @@ Right answers in per cent, of {of(done[0])[0]['pictures']:,} test pictures each,
 | `cascade_*.json`, `bits_*.json`, `pruning_*.json`, `design_space.json`, `reconfiguration.json` | [`experiments/`](../experiments/README.md) | Chapters 3, 5, 8, 9 |
 | `ps_profile.json` | [`experiments/ps_profile.py`](../experiments/ps_profile.py) | Chapter 6 |
 | `rtl_*.json`, `hls.json`, `overlay.json`, `faults.json`, `negative.json`, `mutants.json` | [`sim/`](../sim/README.md) | Chapters 12, 15 |
-| `synthesis.json`, `overlay_build.json`, `overlay_cells_*.npz`, `bitstream.json` | [`syn/`](../syn), [`overlay/`](../overlay/README.md) | Chapters 8, 10, 12 |
+| `synthesis.json`, `overlay_build.json`, `overlay_seeds.json`, `overlay_cells_*.npz`, `bitstream.json` | [`syn/`](../syn), [`overlay/`](../overlay/README.md) | Chapters 8, 10, 12 |
 | `synthetic_*`, `accuracy_shapes.json` | [`experiments/synthetic.py`](../experiments/synthetic.py), [`sim/test_known.py`](../sim/test_known.py) | Chapter 16 |
 | `demos.json`, `live.json`, `own_*.json` | [`demo/`](../demo/README.md), [`experiments/`](../experiments/README.md) | Chapters 15, 17 |
 | `amd/` | [`scripts/amd.sh`](../scripts/amd.sh), reports of Vitis HLS and Vivado | nobody has run it yet |

@@ -89,7 +89,7 @@ Layers with stride 2 keep their whole windows. There all windows come in every s
 | chain for MNIST: look-up tables, flip-flops, DSP slices | <!-- v:synth cam_stream_whole -->14,887, 12,930, 76<!-- /v --> | <!-- v:synth cam_stream -->14,237, 10,442, 76<!-- /v --> |
 | chain for CIFAR-10 | <!-- v:synth cam_stream_cifar10_whole -->27,852, 23,332, 82<!-- /v --> | <!-- v:synth cam_stream_cifar10 -->25,487, 15,520, 82<!-- /v --> |
 
-The table does not show the largest gain, because wires are not counted in it. With whole windows the router was still in its second round after eight minutes, and it was stopped there. With windows in parts every wire has found its way after <!-- v:build stream_cifar10 rounds -->12<!-- /v --> rounds, and the chain can run at <!-- v:build stream_cifar10 mhz -->105<!-- /v --> MHz:
+The table does not show the largest gain, because wires are not counted in it. With whole windows the router was still in its second round after eight minutes, and it was stopped there. With windows in parts every wire has found its way after <!-- v:build stream_cifar10 rounds -->15<!-- /v --> rounds, and the chain can run at <!-- v:build stream_cifar10 mhz -->123<!-- /v --> MHz:
 [`smartcam_stream_cifar10.bit`](../overlay/README.md).
 
 The older version is still there for comparison: `python -m camnet.streaming cifar10 --whole-windows --verilog whole.v --hls whole.h`.

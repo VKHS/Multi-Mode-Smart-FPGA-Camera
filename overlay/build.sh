@@ -4,7 +4,8 @@
 #
 #   NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db overlay/build.sh multi|serial|stream|stream_fashion|stream_cifar10 [target MHz] [seed]
 #
-# Writes build/overlay/<design>/<name>.bit and .hwh and compares the bits with the routed design. A quarter to half an hour on one core.
+# Writes build/overlay/<design>/<name>.bit and .hwh and compares the bits with the routed design. A quarter to half an hour on one core. The seed is the
+# beginning of the placer's random numbers. Each design has its own, the best of up to seventeen: from the worst to the best the clock differs by a fifth.
 #
 #   multi             the multi-mode engine                               smartcam.bit
 #   serial            one multiplier                                      smartcam_serial.bit
@@ -24,9 +25,9 @@ export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798200000}         # the date in 
 net=cam_stream_net.v
 case $design in
   multi)   define="";       core=cam_core;   name=smartcam;        freq=${freq:-115}; options="--vopt spread=3.0 --vopt floorplan=overlay/floorplan.txt"
-           files="cam_back cam_chain cam_control cam_core cam_front cam_lane cam_mem" ;;
+           files="cam_back cam_chain cam_control cam_core cam_front cam_lane cam_mem"; seed=${seed:-5} ;;
   serial)  define=-DSERIAL; core=cam_serial; name=smartcam_serial; freq=${freq:-115}; options="--vopt spread=1.6"
-           files="cam_control cam_lane cam_mem cam_serial" ;;
+           files="cam_control cam_lane cam_mem cam_serial"; seed=${seed:-14} ;;
   stream_cifar10) define=-DSTREAM; core=cam_stream; name=smartcam_$design; freq=${freq:-105}; options="--vopt spread=1.6 --vopt anneal=12:4e-6"; net=nets/cifar10.v; seed=${seed:-6} ;;
   stream*) define=-DSTREAM; core=cam_stream; name=smartcam_$design; freq=${freq:-105}; options="--vopt spread=1.6 --vopt floorplan=overlay/floorplan_right.txt --vopt anneal=12:4e-6"
            data=${design#stream_}; [ "$data" = stream ] || net=nets/$data.v ;;       # the circuit of another network, in the place of the one for MNIST
@@ -45,7 +46,7 @@ blocks="*cam_control* *cam_front* *cam_back* *cam_feature* *cam_dma* *cam_serial
 begin=$SECONDS
 # shellcheck disable=SC2086
 "${NEXTPNR:-nextpnr-himbaechel}" --device xc7z020clg400-1 -o xdc=overlay/pynq_z2.xdc --json "$out/top.json" --router router2 --freq "$freq" --seed "${seed:-1}" \
-    --timing-allow-fail --report "$out/report.json" --write "$out/placed.json" -o fasm="$out/top.fasm" $options ${EXTRA:-} > "$out/pnr.log" 2>&1 || { tail -5 "$out/pnr.log"; exit 1; }
+    --timing-allow-fail --report "$out/report.json" --write "$out/placed.json" -o fasm="$out/top.fasm" $options > "$out/pnr.log" 2>&1 || { tail -5 "$out/pnr.log"; exit 1; }
 echo "place and route: $((SECONDS - begin)) s" >> "$out/pnr.log"
 grep -E "Max frequency" "$out/pnr.log" | tail -1
 python3 overlay/bitstream.py write "$out/top.fasm" "$out/$name.bit" --database "$PRJXRAY_DB"

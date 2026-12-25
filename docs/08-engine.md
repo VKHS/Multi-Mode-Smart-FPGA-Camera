@@ -80,18 +80,28 @@ Place and route is the part of the work in which a good block diagram meets the 
 * **Registers belong into the hard blocks.** Every DSP slice uses its input, product and output registers; the cascade stays in its column.
 * **Copies instead of long wires.** Signals that steer all sixteen chains exist sixteen times (`(* keep *)` in `cam_back.v`).
 * **Distance to the processor.** The processing system occupies one corner of the chip, and the wires along its edge are scarce. The first attempts placed the accelerator right beside it, and the router gave up with 20,000 conflicts. The final flow assigns a region to every part ([`overlay/floorplan.txt`](../overlay/floorplan.txt)) and tells
-  the placer to leave more space between cells. Then the router converges in <!-- v:build multi rounds -->7<!-- /v --> rounds.
+  the placer to leave more space between cells. Then the router converges in <!-- v:build multi rounds -->6<!-- /v --> rounds.
 
 <p align="center"><img src="../figures/diagrams/floorplan.png" width="100%"></p>
 
 <!-- table:timing -->
-| engine after routing, 108 MHz | table outputs used | flip-flops | DSP slices | block memories |
+| engine after routing, 114 MHz | table outputs used | flip-flops | DSP slices | block memories |
 |---|---:|---:|---:|---:|
-| DMA and registers | 1,644 | 1,297 |  |  |
-| control | 1,192 | 972 |  |  |
+| DMA and registers | 1,651 | 1,297 |  |  |
+| control | 1,196 | 972 |  |  |
 | feature memory | 0 | 0 |  | 32 |
 | front end | 3,678 | 2,772 | 32 | 12 |
-| back end | 8,363 | 5,302 | 144 | 70 |
+| back end | 8,356 | 5,302 | 144 | 70 |
+<!-- end -->
+
+The rest is luck. The placer begins with random numbers, and the same netlist gives clocks that differ by a fifth from one seed to the next. So [`overlay/build.sh`](../overlay/build.sh) names a seed for each design, the best one of several, and with it the file comes out [the same to the last bit](19-reproduce.md#196-the-bitstreams-from-the-verilog-to-the-last-bit):
+
+<!-- table:seeds -->
+| design | seeds tried | slowest | median | fastest, the one in the file |
+|---|---:|---:|---:|---:|
+| multi-mode engine | 8 | 94 MHz | 109 MHz | 114 MHz (seed 5) |
+| one multiplier | 17 | 93 MHz | 105 MHz | 112 MHz (seed 14) |
+| one circuit per layer, CIFAR-10 | 5 | 97 MHz | 103 MHz | 123 MHz (seed 6) |
 <!-- end -->
 
 ## 8.9 The same engine in HLS C++
