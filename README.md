@@ -21,8 +21,6 @@ Fast or accurate is decided anew for every picture, and nothing is loaded into t
 <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
 </p>
 
-<p align="center"><b>English</b> | <a href="README.zh-CN.md">简体中文</a></p>
-
 Configurable quantized CNN for real-time vision, explained and built twice: first entirely on the processor of the PYNQ-Z2, then in its programmable logic. What you will find here and seldom elsewhere:
 
 * **The whole way, step by step.** Seventeen chapters and five notebooks lead from a Python loop to 304 multiplications per clock and to the bits in the file. Every number in them comes from a script in this repository.
