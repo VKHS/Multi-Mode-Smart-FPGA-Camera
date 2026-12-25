@@ -31,10 +31,10 @@ rtl,PL,"Verilog, multi-mode engine",eco,w75_r32,10000,2000000,0,3248,18721
 rtl,PL,"Verilog, multi-mode engine",fast,w75_r48,10000,2000000,0,3887,38848
 rtl,PL,"Verilog, multi-mode engine",balanced,w100_r48,10000,2000000,0,4218,58924
 rtl,PL,"Verilog, multi-mode engine",accurate,w100_r64,10000,2000000,0,4780,102569
-serial,PL,"Verilog, one multiplier",eco,w75_r32,400,80000,0,128,3718263
-serial,PL,"Verilog, one multiplier",fast,w75_r48,400,80000,0,143,8365223
-serial,PL,"Verilog, one multiplier",balanced,w100_r48,400,80000,0,159,13755431
-serial,PL,"Verilog, one multiplier",accurate,w100_r64,400,80000,0,186,24453559
+serial,PL,"Verilog, one multiplier",eco,w75_r32,10000,2000000,0,3248,3718263
+serial,PL,"Verilog, one multiplier",fast,w75_r48,10000,2000000,0,3887,8365223
+serial,PL,"Verilog, one multiplier",balanced,w100_r48,10000,2000000,0,4218,13755431
+serial,PL,"Verilog, one multiplier",accurate,w100_r64,10000,2000000,0,4780,24453559
 hls,PL,"HLS C++ with AMD's ap_int, multi-mode engine",eco,w75_r32,200,40000,0,69,
 hls,PL,"HLS C++ with AMD's ap_int, multi-mode engine",fast,w75_r48,200,40000,0,73,
 hls,PL,"HLS C++ with AMD's ap_int, multi-mode engine",balanced,w100_r48,200,40000,0,84,

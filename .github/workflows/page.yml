@@ -1,0 +1,79 @@
+# The page for browsers (web/): compiled again, compared with the reference, opened in Chrome, and then published as the website of this repository.
+# In a fork: Settings, Pages, Source "GitHub Actions" once, and your version of the page appears at https://<your name>.github.io/<name of the fork>/
+name: page
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:                                     # after "my classes", with the new network
+permissions:
+  contents: read
+  pages: read
+concurrency:
+  group: page-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: the browser version against the reference, and the page in Chrome
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      website: ${{ steps.website.outputs.on }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator clang-18 lld-18 wasi-libc libc++-18-dev-wasm32 libc++abi-18-dev-wasm32 libclang-rt-18-dev-wasm32
+      - run: pip install -r requirements.txt
+      - name: Sums, maps, clocks, frames and a lesson, in the engine.wasm of the repository
+        run: python sim/test_web.py
+      - name: The same with an engine.wasm compiled just now
+        run: |
+          web/build.sh /tmp/engine.wasm
+          python sim/test_web.py /tmp/engine.wasm
+      - name: The page in Chrome, writing, looking, learning
+        run: |
+          python web/build.py
+          node web/browser.mjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: pictures-of-the-page
+          path: build/web/*.png
+      - name: Is the website switched on?
+        id: website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/$GITHUB_REPOSITORY/pages" > /dev/null 2>&1; then echo "on=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::The website is not switched on. Settings, Pages, Source: GitHub Actions. Then run this workflow again."; fi
+      - uses: actions/upload-pages-artifact@v5
+        if: steps.website.outputs.on == 'yes' && github.ref == 'refs/heads/main'
+        with:
+          path: build/site
+
+  publish:
+    name: publish
+    needs: test
+    if: needs.test.outputs.website == 'yes' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
