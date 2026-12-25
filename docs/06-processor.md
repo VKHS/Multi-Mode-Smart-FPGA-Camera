@@ -2,7 +2,7 @@
 
 Before any logic is designed, the processor gets its chance. It is the honest reference: an accelerator that is compared with a slow program proves little. This chapter goes from a Python loop to code that does not waste a clock, a factor of three thousand on the same silicon.
 
-<p align="center"><img src="../figures/results/ps_ladder.png" width="100%"></p>
+<p align="center"><img src="../figures/results/ps_ladder.png" alt="From loops in Python to NEON by hand on two cores, and the logic: milliseconds per picture for a wide and a narrow CIFAR-10 network." width="100%"></p>
 
 ## 6.1 Python, loop by loop
 
@@ -22,7 +22,7 @@ it reloads values that it needs again, and it widens every byte to 32 bits befor
 
 ## 6.4 Five decisions
 
-<p align="center"><img src="../figures/diagrams/ps_engine.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/ps_engine.png" alt="The engine on the two ARM cores: each core takes half of the rows, computes the depthwise step into one row in its cache and the pointwise step from there." width="100%"></p>
 
 **A border.** A window at the edge of the picture leaves it. Instead of asking at every pixel, the engine stores every map with a frame of zeros.
 
@@ -39,7 +39,7 @@ integers of [chapter 5](05-integers.md) stop there.
 
 The NEON unit of the Cortex-A9 issues one instruction per clock, in order, and the result of a multiplication is ready six clocks later. A loop that asks for it earlier waits. The hand-written loop always has something else to do in the meantime:
 
-<p align="center"><img src="../figures/diagrams/neon.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/neon.png" alt="The inner loop in NEON, clock by clock: loads, multiplications, additions and folds of 128 products fill 32 clocks without a gap." width="100%"></p>
 
 `vmull` and `vmlal` put two products into a 16-bit number, which is safe: $2 \cdot 127 \cdot 128 < 2^{15}$. Then `vpadal` folds pairs of them into 32 bits. 32 clocks, 128 products, no gap. The complete network reaches 2.4 products per clock in the widest profile and 1.2 in the narrowest, because the depthwise step (about one product per clock: every product
 needs its own pixel and its own weight) and the requantisation weigh more there.

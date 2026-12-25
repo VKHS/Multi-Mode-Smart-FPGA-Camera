@@ -5,7 +5,7 @@
 The Verilog of [chapters 7 to 10](07-strategies.md) says what happens in every clock. High-level synthesis starts one floor higher: the circuit is described as a C++ program with loops, and hints beside the loops say what may happen at the same time. All three designs of this project exist in both languages. They read the same words, give the same
 words, and stand behind the same driver, so the two ways of writing hardware can be compared line by line.
 
-<p align="center"><img src="../figures/diagrams/hls.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/hls.png" alt="The three accelerators as C++ programs, with their loops, memories and streams, and the Verilog modules that do the same." width="100%"></p>
 
 | | Verilog | HLS C++ |
 |---|---|---|
@@ -88,7 +88,7 @@ section: every start of a loop costs the depth of its pipeline ([Section 18.5](#
 
 A chain of circuits is where HLS feels most natural. Every part is a function with streams as arguments, and `DATAFLOW` lets all of them run at the same time:
 
-<p align="center"><img src="../figures/diagrams/hls_chain.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/hls_chain.png" alt="The chain in C++: source, windows, depthwise and pointwise parts, total and classes, connected by queues; below, how two pictures overlap in time." width="100%"></p>
 
 ```cpp
 template <int PIXELS, int CI, int CO, int P, int I>
@@ -166,7 +166,7 @@ python pynq/run.py mnist --overlay smartcam_hls.bit --simulate --images 1000
 
 ## 18.8 To the chip
 
-Vitis HLS and Vivado turn the C++ into an overlay. Both are free for this chip, but large, and they were **not** at hand for this repository. So the steps below have been tried with a stand-in that writes down every command, not with the tools, and no resource or clock of the C++ version is quoted anywhere.
+Vitis HLS and Vivado turn the C++ into an overlay. Both cost nothing for this chip ([what they need](../vivado/README.md#before-the-first-run)), but they are large, and they were **not** at hand for this repository. So the steps below have been tried with a stand-in that writes down every command, not with the tools, and no resource or clock of the C++ version is quoted anywhere.
 
 ```bash
 # simulation, synthesis, export; the reports go to results/amd/

@@ -2,7 +2,7 @@
 
 ## 11.1 The overlay
 
-<p align="center"><img src="../figures/diagrams/system.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/system.png" alt="The overlay: Python, ARM cores and memory on the side of the processor, registers, DMA and multi-mode engine in the logic, and the ports between them." width="100%"></p>
 
 The engine has one stream in and one stream out. Around it lie 400 lines of Verilog:
 
@@ -52,11 +52,11 @@ python3 pynq/camera.py                         # then open http://<address of th
 * **Classifying.** The main loop waits for a new frame, prepares it, sends it through the selected mode, and publishes the result.
 * **Showing.** A small web server delivers a page with the picture, the small picture that the network sees, the probabilities, the times, the last hundred answers, and a button for every mode and every network. Pressing one changes the next frame.
 
-<p align="center"><img src="../figures/results/camera.gif" width="90%"></p>
+<p align="center"><img src="../figures/results/camera.gif" alt="The page of the camera during the demonstrations: the picture, what the network sees, the probabilities, and a button for every mode and every network." width="90%"></p>
 
 The frame rate of the system is the rate of the webcam, 30 frames per second. Where does the time of a frame go?
 
-<p align="center"><img src="../figures/results/frame.png" width="100%"></p>
+<p align="center"><img src="../figures/results/frame.png" alt="Where the milliseconds of a frame go, for one look and for fifteen: cutting and scaling, the network on two cores, the network in the logic." width="100%"></p>
 
 For a single look per frame the network is not the problem, with or without the logic. The surprise is the grey part: cutting the middle square out of a frame and averaging it down to 32 × 32 pixels. Written in NumPy, as in the first version of the driver, this step takes 0.3 to 0.6 seconds on the Cortex-A9, a hundred times longer than the network.
 [`ps/frame.h`](../ps/frame.h) does it in C++ in 3.5 to 5.8 ms, with the same whole numbers, so the comparison with the reference stays exact. With 15 looks per frame it is still the larger half. The figure counts one core for it; the driver gives the squares to both. **An accelerator moves the bottleneck; it does not remove it.** The time that Python needs for registers and caches is not in the figure, because it was not simulated; it has to be measured on the board.

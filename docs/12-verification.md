@@ -2,7 +2,7 @@
 
 An accelerator is easy to get almost right. A network forgives small errors: with one wrong bit in a table it still recognises most digits, only a little worse. Accuracy is therefore a bad test. The test used here is **equality**: every version computes the same integers, so every number can be compared.
 
-<p align="center"><img src="../figures/diagrams/checks.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/checks.png" alt="The chain of comparisons: PyTorch, NumPy reference, Verilog, overlay, bitstream, each compared with the one before; beside them the processor engine, the HLS C++, the clock model and the parsers of PYNQ." width="100%"></p>
 
 ## 12.1 What is compared
 

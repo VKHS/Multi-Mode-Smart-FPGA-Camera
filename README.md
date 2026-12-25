@@ -39,7 +39,7 @@ A configurable quantized CNN for real-time vision, explained step by step and bu
 | **one circuit per layer**, for MNIST, Fashion-MNIST, CIFAR-10 | the same driver | [`cam_stream.v`](rtl/cam_stream.v) | [`stream_cam.cpp`](hls/stream_cam.cpp) | [`smartcam_stream.bit`](overlay/smartcam_stream.bit)<br>[`..._fashion.bit`](overlay/smartcam_stream_fashion.bit)<br>[`..._cifar10.bit`](overlay/smartcam_stream_cifar10.bit) |
 | **around them** | camera, notebooks: [`pynq/`](pynq/README.md) | DMA, registers: [`overlay/rtl/`](overlay/rtl) | [`run_hls.tcl`](hls/run_hls.tcl) | open tools: [`build.sh`](overlay/build.sh)<br>AMD's tools: [`amd.sh`](scripts/amd.sh) |
 
-<p align="center"><a href="docs/07-strategies.md"><img src="figures/diagrams/strategies.png" width="100%"></a></p>
+<p align="center"><a href="docs/07-strategies.md"><img src="figures/diagrams/strategies.png" alt="The three strategies side by side, one multiplier, one large engine, one circuit per layer: products per clock, clocks and pictures per second for MNIST, and what another mode or another network takes." width="100%"></a></p>
 
 ## Results, dataset by dataset
 
@@ -60,7 +60,7 @@ pip install -r requirements.txt
 python reproduce.py mnist                # the same on your computer, compared bit for bit
 ```
 
-<p align="center"><a href="results/cifar-10/README.md"><img src="figures/results/dataset_cifar10.png" width="100%"></a></p>
+<p align="center"><a href="results/cifar-10/README.md"><img src="figures/results/dataset_cifar10.png" alt="CIFAR-10 at a glance: the surest right answers, the surest mistakes, which class is taken for which, and right answers against pictures per second on the processor and in the logic." width="100%"></a></p>
 
 ## What you will find here and seldom elsewhere
 
@@ -105,11 +105,11 @@ python -m camnet.teach photos/ mine.npz         # seconds: only the classifier l
 python3 pynq/camera.py --network mine.npz       # the same bitstream, your classes
 ```
 
-<p align="center"><img src="figures/diagrams/overview.png" width="100%"></p>
+<p align="center"><img src="figures/diagrams/overview.png" alt="A frame of the webcam on its way through processor and logic to the answer, and what the four modes change: size of the picture, width, products, time, right answers." width="100%"></p>
 
 The web page that the board itself serves, here with four of the demonstrations on the simulated chip: digits on paper, clothes on a belt, a photo somewhere on a wall, and a room that gets dark. The bars show who had the last word, the fast network (blue) or the accurate one (orange):
 
-<p align="center"><a href="docs/15-tests.md"><img src="figures/results/camera.gif" width="90%"></a></p>
+<p align="center"><a href="docs/15-tests.md"><img src="figures/results/camera.gif" alt="The page of the camera during the demonstrations: the picture, what the network sees, the probabilities, and a button for every mode and every network." width="90%"></a></p>
 
 ## Results at a glance
 
@@ -129,7 +129,7 @@ The web page that the board itself serves, here with four of the demonstrations 
 Accuracies are those of the integer networks on the complete test sets. Clocks come from the cycle-accurate simulation of the Verilog, processor times from a model of the Cortex-A9 that executes the real machine code. No board was available: the bitstreams have been [read back into gates and simulated](docs/12-verification.md#124-the-bits-themselves) with the driver, but
 not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doing so.
 
-<p align="center"><a href="docs/13-results.md"><img src="figures/results/pareto.png" width="100%"></a></p>
+<p align="center"><a href="docs/13-results.md"><img src="figures/results/pareto.png" alt="Right answers against milliseconds per picture in the logic, every profile on the four datasets; the four modes are marked." width="100%"></a></p>
 
 ## Step by step: from one digit to a live camera
 
@@ -143,7 +143,7 @@ not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doi
 | 5 | computed pictures, no download | are the numbers right, and how good could the answers be? | [`5_synthetic_data.ipynb`](pynq/notebooks/5_synthetic_data.ipynb), `pynq/run.py shapes` |
 | 6 | your own things | what can it learn from a few photos? | [the page in the browser](web/README.md), [`camnet/teach.py`](docs/17-your-classes.md), `pynq/camera.py --network mine.npz` |
 
-<p align="center"><a href="docs/01-task.md#13-from-simple-to-medium"><img src="figures/results/samples.png" width="100%"></a></p>
+<p align="center"><a href="docs/01-task.md#13-from-simple-to-medium"><img src="figures/results/samples.png" alt="Pictures of MNIST, Fashion-MNIST, CIFAR-10 and Tiny ImageNet, and the sizes at which the profiles read them." width="100%"></a></p>
 
 ## Contents
 
@@ -176,53 +176,53 @@ not yet loaded into a chip. [Chapter 14](docs/14-board.md) is the recipe for doi
 
 The reference that the logic has to beat is not a slow program. From a Python loop to NEON code in which no clock is wasted lies a factor of three thousand:
 
-<p align="center"><a href="docs/06-processor.md"><img src="figures/results/ps_ladder.png" width="100%"></a></p>
-<p align="center"><a href="docs/06-processor.md#65-the-inner-loop-clock-by-clock"><img src="figures/diagrams/neon.png" width="100%"></a></p>
+<p align="center"><a href="docs/06-processor.md"><img src="figures/results/ps_ladder.png" alt="From loops in Python to NEON by hand on two cores, and the logic: milliseconds per picture for a wide and a narrow CIFAR-10 network." width="100%"></a></p>
+<p align="center"><a href="docs/06-processor.md#65-the-inner-loop-clock-by-clock"><img src="figures/diagrams/neon.png" alt="The inner loop in NEON, clock by clock: loads, multiplications, additions and folds of 128 products fill 32 clocks without a gap." width="100%"></a></p>
 
 ### Three strategies for the logic
 
 What each kind of parallelism is worth, for a wide and for a narrow network:
 
-<p align="center"><a href="docs/07-strategies.md#72-which-loop-to-unroll"><img src="figures/results/pl_ladder.png" width="100%"></a></p>
+<p align="center"><a href="docs/07-strategies.md#72-which-loop-to-unroll"><img src="figures/results/pl_ladder.png" alt="From one multiplier to the finished engine in five steps: milliseconds per picture in the logic for a wide and a narrow CIFAR-10 network." width="100%"></a></p>
 
 ### One engine for every layer of every profile
 
-<p align="center"><a href="docs/08-engine.md"><img src="figures/diagrams/engine.png" width="100%"></a></p>
+<p align="center"><a href="docs/08-engine.md"><img src="figures/diagrams/engine.png" alt="Block diagram of the multi-mode engine: control, feature memory, a front end with 48 and a back end with 256 products per clock." width="100%"></a></p>
 
 Two products share one DSP slice, exactly:
 
-<p align="center"><a href="docs/05-integers.md#53-two-products-in-one-dsp-slice"><img src="figures/diagrams/dsp_packing.png" width="100%"></a></p>
+<p align="center"><a href="docs/05-integers.md#53-two-products-in-one-dsp-slice"><img src="figures/diagrams/dsp_packing.png" alt="Two products in one DSP slice: two pixels and a weight in the ports of the slice, the sum of eight slices, and the sum modulo 8 beside them that separates the two results again." width="100%"></a></p>
 
 ### The same in C++
 
-<p align="center"><a href="docs/18-hls.md"><img src="figures/diagrams/hls.png" width="100%"></a></p>
+<p align="center"><a href="docs/18-hls.md"><img src="figures/diagrams/hls.png" alt="The three accelerators as C++ programs, with their loops, memories and streams, and the Verilog modules that do the same." width="100%"></a></p>
 
 ### Modes
 
 Changing the mode means sending other commands. The alternative, another circuit, costs milliseconds:
 
-<p align="center"><a href="docs/09-modes.md"><img src="figures/diagrams/modes.png" width="100%"></a></p>
-<p align="center"><a href="docs/09-modes.md#93-the-alternative-reconfiguring-the-fpga"><img src="figures/results/switching.png" width="100%"></a></p>
+<p align="center"><a href="docs/09-modes.md"><img src="figures/diagrams/modes.png" alt="The four modes as lists of commands in the memory, and on the wire: the layers of a new mode follow the last word of the old one without a gap." width="100%"></a></p>
+<p align="center"><a href="docs/09-modes.md#93-the-alternative-reconfiguring-the-fpga"><img src="figures/results/switching.png" alt="What a change costs, from nothing to milliseconds: another mode, a guest mode, another task, another circuit in a part of the chip or in the whole chip." width="100%"></a></p>
 
 So the camera can decide within a frame: the fast network answers, and the accurate one is asked only when the fast one is not sure.
 
-<p align="center"><a href="docs/09-modes.md#94-the-adaptive-mode"><img src="figures/results/cascade.png" width="100%"></a></p>
+<p align="center"><a href="docs/09-modes.md#94-the-adaptive-mode"><img src="figures/results/cascade.png" alt="Right answers against the mean time per picture: the adaptive mode for every limit of the confidence, beside the four modes, on the four datasets." width="100%"></a></p>
 
 ### On the chip
 
-<p align="center"><a href="docs/08-engine.md#88-to-100-mhz"><img src="figures/diagrams/floorplan.png" width="100%"></a></p>
+<p align="center"><a href="docs/08-engine.md#88-to-100-mhz"><img src="figures/diagrams/floorplan.png" alt="Four designs on the same chip, every used look-up table, flip-flop, memory and DSP slice: one multiplier, the multi-mode engine, the chain for MNIST, the chain for CIFAR-10." width="100%"></a></p>
 
 ### What a camera meets
 
 Test pictures are cut out, bright and in the middle. The world is not. [Chapter 15](docs/15-tests.md) lets the camera look at films, finds three weak points, and repairs them:
 
-<p align="center"><a href="docs/15-tests.md#153-what-the-demonstrations-have-found"><img src="figures/results/live.png" width="100%"></a></p>
+<p align="center"><a href="docs/15-tests.md#153-what-the-demonstrations-have-found"><img src="figures/results/live.png" alt="What the camera stands, with and without the steps that prepare a frame: small objects beside the middle, less light, a photo on seven walls." width="100%"></a></p>
 
 ### How good could the answers be?
 
 For photographs nobody can say. For computed pictures it is known to the last pixel, and [Chapter 16](docs/16-synthetic.md) makes use of it: networks whose sums follow from a formula check the reference that everything else is compared with, and a dataset with a best possible observer shows what each mode leaves on the table. The label in the corner marks everything that comes from synthetic data.
 
-<p align="center"><a href="docs/16-synthetic.md#165-how-far-from-the-best"><img src="figures/results/synthetic_limit.png" width="100%"></a></p>
+<p align="center"><a href="docs/16-synthetic.md#165-how-far-from-the-best"><img src="figures/results/synthetic_limit.png" alt="Fainter and fainter shapes in the same noise: right answers of the four modes below the line of the best possible observer, and the contrast that each of them needs." width="100%"></a></p>
 
 ## The repository
 

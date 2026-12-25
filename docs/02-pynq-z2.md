@@ -3,7 +3,7 @@
 The PYNQ-Z2 carries a Zynq-7000 XC7Z020: two ARM Cortex-A9 cores (the *processing system*, PS) and an FPGA of the Artix-7 generation (the *programmable logic*, PL) on one piece of silicon. PYNQ is a Linux for this board in which Python can load a
 configuration into the logic, called an *overlay*, and talk to it.
 
-<p align="center"><img src="../figures/diagrams/zynq.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/zynq.png" alt="The PYNQ-Z2: two processor cores with their caches, the memory, the programmable logic with its four resources, and the ports between them." width="100%"></p>
 
 ## 2.1 Budgets
 

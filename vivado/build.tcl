@@ -60,7 +60,8 @@ if {$hls} {
 set rst [create_bd_cell -type ip -vlnv xilinx.com:ip:proc_sys_reset rst]
 set ctl [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect control]
 set dat [create_bd_cell -type ip -vlnv xilinx.com:ip:smartconnect data]
-set irq [create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat irq]
+# Two interrupts into one port. From 2025.1 on Vivado has ilconcat for it and is giving up xlconcat, which is all that the older versions know.
+if {[catch {create_bd_cell -type inline_hdl -vlnv xilinx.com:inline_hdl:ilconcat:1.0 irq}]} { create_bd_cell -type ip -vlnv xilinx.com:ip:xlconcat irq }
 set_property -dict {CONFIG.NUM_SI 1 CONFIG.NUM_MI 1} $ctl
 set_property -dict {CONFIG.NUM_SI 2 CONFIG.NUM_MI 1} $dat
 

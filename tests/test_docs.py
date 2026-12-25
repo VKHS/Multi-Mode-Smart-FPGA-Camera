@@ -43,6 +43,12 @@ def test_links():
     assert not bad, "\n".join(bad)
 
 
+def test_every_figure_is_described():
+    """For those who cannot see it, and for the search engines."""
+    without = [f"{p.relative_to(ROOT)}: {tag}" for p in DOCS for tag in re.findall(r"<img\b[^>]*>|!\[\]\([^)]*\)", prose(p)) if not re.search(r'alt="[^"]+"', tag)]
+    assert not without, "\n".join(without)
+
+
 def test_every_figure_is_used():
     text = "".join(p.read_text() for p in DOCS)
     assert not [f.name for f in (ROOT / "figures").glob("*/*.*") if f.suffix in (".png", ".jpg", ".gif") and f.name not in text]
