@@ -65,7 +65,7 @@ The second one showed in the same way, with one multiplier in the chip. Its weig
 16,384 × 2 bits. On a board both errors would have looked the same: plausible times, senseless answers, and nothing that points to a memory.
 
 <!-- table:bitstream -->
-| read back from | closed switches | look-up tables | flip-flops | DSP slices | BRAMs | sums | errors |
+| read back from | switches | look-up tables | flip-flops | DSPs | block RAMs | sums | errors |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | `smartcam.bit` | 257,371 | 10,633 | 10,343 | 176 | 114 | 720 | 0 |
 | `smartcam_serial.bit` | 108,818 | 4,100 | 2,977 | 2 | 114 | 80 | 0 |

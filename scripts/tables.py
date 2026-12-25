@@ -255,7 +255,7 @@ def bitstream():
             raise Missing(f"bitstream.json, {n}")
         v, c = d[n], d[n]["cells"]
         rows.append([f"`{n}.bit`", f"{v['switches']:,}", f"{c['LUT']:,}", f"{c['flip-flop']:,}", c.get("DSP48E1", 0), f"{c.get('RAMB18', 0) / 2:g}", f"{sum(r['sums'] for r in v['rows']):,}", v["errors"]])
-    return table(["read back from", "closed switches", "look-up tables", "flip-flops", "DSP slices", "BRAMs", "sums", "errors"], rows, ["---"] + ["---:"] * 7)
+    return table(["read back from", "switches", "look-up tables", "flip-flops", "DSPs", "block RAMs", "sums", "errors"], rows, ["---"] + ["---:"] * 7)
 
 
 # ------------------------------------------------------------------ chapters 13 and 14
