@@ -1,11 +1,14 @@
-"""The HLS C++ engine (hls/smart_cam.cpp) in C simulation against the NumPy reference: the same programs and words as sim/test_rtl.py.
+"""The three accelerators in C++ (hls/) in C simulation against the NumPy reference: the same programs and words as for the Verilog.
 
-    python sim/test_hls.py                     # random networks of all tasks, native numbers and numbers that check their width
-    python sim/test_hls.py --keep build/hls.bin      # writes the words of one picture per task for Vitis HLS (hls/run_hls.tcl)
+    python sim/test_hls.py                           # random networks of all tasks, every word of every layer
+    python sim/test_hls.py --numbers native checked  # without AMD's number types, which are fetched from GitHub
+    python sim/test_hls.py --keep build/hls          # writes words for Vitis HLS (hls/run_hls.tcl): <design>.bin and the right answers
+
+Each case runs with native integers; the smaller ones once more with integers that check their width and memories that check their ports, and with AMD's
+own ap_int.
 """
 import argparse
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -13,60 +16,105 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import rtl
+import test_stream
+from hls import DESIGNS, NUMBERS, compile_hls, counts
 from test_rtl import ODD, compare
 from vectors import ROOT, random_network, random_pictures
 
-from camnet.nets import tagged
+from camnet import streaming
+from camnet.clocks import frame_clocks, serial_clocks
+from camnet.integers import Network
+from camnet.nets import TASKS, tagged
 from camnet.program import Program
 
 
-def compile_hls(checked=False):
-    out = ROOT / "build" / "hls_checked" if checked else ROOT / "build" / "hls_native"
-    files = [ROOT / "hls" / f for f in ("smart_cam.cpp", "tb_smart_cam.cpp")]
-    newest = max(p.stat().st_mtime for p in (ROOT / "hls").rglob("*.*"))
-    if not out.exists() or out.stat().st_mtime < newest:
-        out.parent.mkdir(exist_ok=True)
-        r = subprocess.run(["g++", "-O2", "-std=c++14", "-Wall", "-Wno-unknown-pragmas", "-Wno-unused-label", "-I", str(ROOT / "hls"), "-I", str(ROOT / "hls" / "csim"), *(["-DCHECK_WIDTHS"] if checked else []),
-                            *map(str, files), "-o", str(out)], capture_output=True, text=True)
-        if r.returncode:
-            raise RuntimeError(r.stderr[:3000])
-    return out
+def cases(tasks):
+    """(design, network, profile, largest number of products for the slow kinds of numbers)"""
+    for task in tasks:
+        nets = [random_network(task, seed=bits, bits=bits) for bits in (8, 4)]
+        nets += [random_network(task, seed=size, names=[f"w50_r{size}"], sizes=(size,)) for size in ODD[task]]            # maps with an odd number of columns
+        for net in nets:
+            for name in net.profiles:
+                yield "smart", net, name
+    for task in tasks:
+        size = min(TASKS[task]["sizes"])
+        for bits in (8, 4):
+            net = random_network(task, seed=bits, bits=bits, sizes=(size, size - 4), names=[f"w{w}_r{r}" for w, r in ((25, size), (50, size), (25, size - 4))])
+            for name in net.profiles:
+                yield "serial", net, name
+
+
+def chains():
+    """Chains of circuits made for random networks: (network, clocks per picture)"""
+    for task, width, size, clocks in (("mnist", .25, 32, 1089), ("mnist", .25, 16, 300), ("fashion", .5, 16, 600), ("cifar10", .25, 16, 1024), ("cifar10", .25, 32, 4096)):
+        yield test_stream.random_net(task, width, size, round(100 * width) + size), clocks
+
+
+def keep(folder):
+    """One picture of every trained network: the words for the test bench of Vitis HLS, and the answers as (word, last) pairs from the native program."""
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    pictures = dict(smart=[("mnist", "w25_r16"), ("cifar10", "w50_r16")], serial=[("mnist", "w25_r16")], stream=[("mnist", "w25_r32")] * 2,
+                    stream_fashion=[("fashion", "w25_r32")] * 2, stream_cifar10=[("cifar10", "w25_r32")] * 2)
+    for design, cases in pictures.items():
+        stream, ends, chain = [], 0, {}
+        for task, name in cases:
+            net = Network.load(task if "stream" not in design else f"{task}_stream")
+            p = Program([net], {task: [name]})
+            picture = random_pictures(task, net.profiles[name].size, 1, 3 + ends)[0]
+            stream += [p.tables, p.frame(task, name, picture)]
+            ends += 1
+        np.concatenate(stream + [np.array([ends], np.uint64)]).tofile(folder / f"{design}.bin")
+        if "stream" in design:
+            chain = dict(net=net, clocks=streaming.CLOCKS[task], name=f"stream_{task}")
+        answers, _ = rtl.run(np.concatenate(stream), ends, compile_hls(design.split("_")[0], **chain))
+        np.concatenate([np.stack([a, np.arange(len(a)) == len(a) - 1], 1).astype(np.uint64) for a in answers]).tofile(folder / f"{design}.expected")
+        print(folder / f"{design}.bin", sum(map(len, stream)), "words in,", sum(map(len, answers)), "words out")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--keep", help="only write the test words to this file")
+    ap.add_argument("--keep", help="only write test words to this folder")
     ap.add_argument("--tasks", nargs="+", default=tagged("real"))
+    ap.add_argument("--numbers", nargs="+", default=list(NUMBERS), choices=NUMBERS)
     a = ap.parse_args()
     if a.keep:
-        stream = []
-        for task in a.tasks:
-            net = random_network(task, seed=8, names=["w25_r32"])
-            p = Program([net], {task: ["w25_r32"]})
-            stream += [p.tables, p.frame(task, "w25_r32", random_pictures(task, 32, 1, 3)[0])]
-        Path(a.keep).parent.mkdir(exist_ok=True)
-        np.concatenate(stream + [np.array([len(a.tasks)], np.uint64)]).tofile(a.keep)
-        print(a.keep)
-        return 0
-    native, checked = compile_hls(), compile_hls(True)
-    rows, total, wrong = [], 0, 0
-    for task in a.tasks:
-        nets = [(bits, random_network(task, seed=bits, bits=bits)) for bits in (8, 4)]
-        nets += [(8, random_network(task, seed=size, names=[f"w50_r{size}"], sizes=(size,))) for size in ODD[task]]          # maps with an odd number of columns
-        for bits, net in nets:
-            for name, p in net.profiles.items():
-                small = p.macs < 2e6
-                prog, x = Program([net], {task: [name]}), random_pictures(task, p.size, 1, 3)
-                n, bad, _ = compare(net, prog, name, x, native)
-                if small:
-                    m, worse, _ = compare(net, prog, name, x, checked)
-                    n, bad = n + m, bad + worse
-                # loop iterations of one picture: the difference of two runs, so that the tables do not count
-                once = rtl.run(np.concatenate([prog.tables, prog.frame(task, name, x[0])]), 1, native)[1]
-                twice = rtl.run(np.concatenate([prog.tables, prog.frame(task, name, x[0]), prog.frame(task, name, x[0])]), 2, native)[1]
-                total, wrong = total + n, wrong + bad
-                rows.append(dict(task=task, profile=name, bits=bits, words=n, different=bad, iterations=twice - once, checked=small))
-                print(f"{task:13s} {name:9s} {bits} bits {n:8,d} words, {bad} differ, {twice - once:9,d} loop iterations per picture" + (", widths checked" if small else ""), flush=True)
+        return keep(a.keep)
+    rows = []
+
+    def note(design, net, name, numbers, words, bad, **more):
+        p = net.profiles[name]
+        rows.append(dict(design=design, task=net.task, profile=name, bits=net.bits[-1], numbers=numbers, words=words, different=bad, **more))
+        print(f"{DESIGNS[design]:21s} {net.task:13s} {name:9s} {net.bits[-1]} bits  {numbers:8s} {words:9,d} words, {bad} differ"
+              + (f", {more['iterations']:9,d} iterations and {more['starts']:6,d} starts per picture, {more['clocks']:9,d} clocks in Verilog" if "iterations" in more else ""), flush=True)
+        return p
+
+    for design, net, name in cases(a.tasks):
+        p, prog = net.profiles[name], Program([net], {net.task: [name]})
+        x = random_pictures(net.task, p.size, 1, 3)
+        for numbers in a.numbers:
+            if numbers != "native" and p.macs > 1.2e6:
+                continue
+            exe = compile_hls(design, numbers)
+            words, bad, _ = compare(net, prog, name, x, exe)
+            more = {}
+            if numbers == "native":                                 # one picture: the difference of two runs, so that the tables do not count
+                one, two = (counts(np.concatenate([prog.tables] + [prog.frame(net.task, name, x[0])] * n), n, exe) for n in (1, 2))
+                more = dict(iterations=two[0] - one[0], starts=two[1] - one[1], clocks=frame_clocks(p)[0] if design == "smart" else serial_clocks(p))
+            note(design, net, name, numbers, words, bad, **more)
+    for net, clocks in chains():
+        if net.task not in a.tasks:
+            continue
+        (name, p), = net.profiles.items()
+        for numbers in a.numbers:
+            exe = compile_hls("stream", numbers, net, clocks, f"stream_{net.task}_{name}")
+            words, bad, *_ = test_stream.compare(net, exe, random_pictures(net.task, p.size, 6, 3))
+            more = {}
+            if numbers == "native":
+                iterations, starts = counts(Program([net]).frame(net.task, name, random_pictures(net.task, p.size, 1, 3)[0]), 1, exe)
+                more = dict(iterations=iterations, starts=starts, clocks=streaming.pace(p, clocks))
+            note("stream", net, name, numbers, words, bad, **more)
+    total, wrong = sum(r["words"] for r in rows), sum(r["different"] for r in rows)
     print(f"{total:,} words compared, {wrong} differ")
     (ROOT / "results" / "hls.json").write_text(json.dumps(rows, indent=1) + "\n")
     return wrong != 0

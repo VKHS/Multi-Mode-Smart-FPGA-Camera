@@ -12,7 +12,6 @@ logic writes reaches the driver only after invalidate(). A real cache may let th
 import mmap
 import os
 import subprocess
-import sys
 from pathlib import Path
 
 import numpy as np
@@ -23,17 +22,19 @@ BASE, REGISTERS = 0x10000000, 0x40400000
 SETTINGS = dict(width=1, bad_read=2, bad_write=3, sleep=4, latency=5, duty=6, silence=7)
 
 
-def compile_overlay(sources=None, name="overlay", defines=()):
-    """Verilator model of the overlay with the PS7 block replaced by tb/ps7_model.v. defines: ["-DSERIAL"] or ["-DSTREAM"] for the other accelerators."""
+def compile_overlay(sources=None, name="overlay", defines=(), more=()):
+    """Verilator model of the overlay with the PS7 block replaced by tb/ps7_model.v. defines: ["-DSERIAL"] or ["-DSTREAM"] for the other accelerators.
+    more: C++ files and options, for an accelerator in C++."""
     out = ROOT / "build" / "rtl" / name
     exe = out / "tb_overlay"
     sources = [str(p) for p in sources or [*sorted((ROOT / "rtl").glob("cam_*.v")), *sorted((ROOT / "overlay" / "rtl").glob("*.v"))]]
     bench = [str(ROOT / "tb" / "ps7_model.v"), str(ROOT / "tb" / "tb_overlay.cpp")]
-    if not exe.exists() or exe.stat().st_mtime < max(Path(p).stat().st_mtime for p in sources + bench):
+    own = [p for x in more for p in ([x] if x.endswith((".cpp", ".h")) else [])]
+    if not exe.exists() or exe.stat().st_mtime < max(Path(p).stat().st_mtime for p in sources + bench + own):
         out.mkdir(parents=True, exist_ok=True)
         r = subprocess.run(["verilator", "--cc", "--exe", "--build", "-j", "2", "-O3", "-CFLAGS", "-O3 -march=native -std=c++17", "--prefix", "Vtop", "--x-assign", "fast",
                             "--x-initial", "fast", "--noassert", "-Wno-fatal", "-Wno-WIDTHEXPAND", "-Wno-WIDTHTRUNC", "-Wno-BLKSEQ", "-Wno-DECLFILENAME",
-                            "-Wno-SELRANGE", *defines, "--Mdir", str(out), "--top-module", "cam_overlay", *sources, *bench, "-o", "tb_overlay"],
+                            "-Wno-SELRANGE", *defines, "--Mdir", str(out), "--top-module", "cam_overlay", *sources, *bench, *[x for x in more if not x.endswith(".h")], "-o", "tb_overlay"],
                            capture_output=True, text=True, cwd=ROOT / "rtl")
         if r.returncode:
             raise RuntimeError("\n".join(l for l in (r.stdout + r.stderr).splitlines() if "rror" in l)[:3000])
@@ -57,23 +58,33 @@ class Buffer(np.ndarray):
         np.asarray(self).view(np.uint8).reshape(-1)[:] = self.dram
 
 
+def compile_overlay_hls(design="smart", task="mnist"):
+    """The same overlay around an accelerator in C++: hls/<design>_cam.cpp takes the place of the Verilog module (tb/hls_block.sv). task: network of the chain."""
+    macro, module = {"smart": ([], "cam_core"), "serial": (["-DSERIAL"], "cam_serial"), "stream": (["-DSTREAM"], "cam_stream")}[design]
+    hls = ROOT / "hls"
+    sources = [ROOT / "tb" / "hls_block.sv", *sorted((ROOT / "overlay" / "rtl").glob("*.v"))]
+    flags, name = f"-I{hls} -I{hls / 'csim'} -DTOP={design}_cam", f"overlay_{design}_hls"
+    if task != "mnist":
+        flags, name = f"{flags} -DNET_{task.upper()}", f"overlay_{design}_{task}_hls"
+    return compile_overlay(sources, name, [*macro, f"-DHLS_BLOCK={module}"],
+                           [str(hls / f"{design}_cam.cpp"), str(ROOT / "tb" / "hls_block.cpp"), "-CFLAGS", flags, *map(str, sorted(hls.rglob("*.h")))])
+
+
 def model_of(bitfile):
-    """The Verilog behind one of the overlays, by the name of its file."""
+    """What stands behind one of the overlays, by the name of its file. *_hls: the accelerator in C++."""
     name = Path(bitfile).stem
+    if name in ("smartcam_hls", "smartcam_serial_hls"):
+        return compile_overlay_hls("smart" if name == "smartcam_hls" else "serial")
+    if name.startswith("smartcam_stream") and name.endswith("_hls"):
+        return compile_overlay_hls("stream", name[len("smartcam_stream"):-len("_hls")].strip("_") or "mnist")
     if name == "smartcam_serial":
         return compile_overlay(name="overlay_serial", defines=["-DSERIAL"])
     if name == "smartcam_stream":
         return compile_overlay(name="overlay_stream", defines=["-DSTREAM"])
-    if name == "smartcam_stream_fashion":
-        sys.path.insert(0, str(ROOT))
-        from camnet.integers import Network
-        from camnet.streaming import verilog
-
-        net, text = ROOT / "build" / "cam_stream_fashion.v", verilog(Network.load("fashion_stream"), 1089)[0]
-        if not net.exists() or net.read_text() != text:
-            net.write_text(text)
+    if name.startswith("smartcam_stream_"):                              # the circuit of another network
+        task = name[len("smartcam_stream_"):]
         files = [p for p in sorted((ROOT / "rtl").glob("cam_*.v")) if p.name != "cam_stream_net.v"]
-        return compile_overlay([*files, net, *sorted((ROOT / "overlay" / "rtl").glob("*.v"))], "overlay_stream_fashion", ["-DSTREAM"])
+        return compile_overlay([*files, ROOT / "rtl" / "nets" / f"{task}.v", *sorted((ROOT / "overlay" / "rtl").glob("*.v"))], f"overlay_stream_{task}", ["-DSTREAM"])
     return compile_overlay(name="overlay_multi")
 
 
