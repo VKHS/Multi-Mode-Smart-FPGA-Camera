@@ -1,0 +1,128 @@
+# One dataset through every implementation: Python, C++ and ARM code on the processor's side, three accelerators in Verilog and in C++ for Vitis HLS, and
+# the complete system with the driver of the board. Everything is compared with results/<dataset>/ in this repository. The jobs share the work; the last
+# one puts it together. mnist.yml, fashion-mnist.yml, cifar-10.yml and tiny-imagenet.yml call this file, so every dataset has a tag and a history of its own.
+name: dataset
+on:
+  workflow_call:
+    inputs:
+      dataset:
+        type: string
+        required: true
+      serial:
+        description: pictures for the Verilog with one multiplier, in each mode
+        type: string
+        default: "1000"
+permissions:
+  contents: read
+env:
+  DATASET: ${{ inputs.dataset }}
+
+jobs:
+  pictures:
+    name: test pictures, compared by SHA-256
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-${{ inputs.dataset }}-1
+      - uses: actions/setup-python@v6
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+      - name: Download
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -r requirements.txt
+          case "$DATASET" in
+            mnist) name=mnist ;; fashion-mnist) name=fashion ;; cifar-10) name=cifar10 ;; tiny-imagenet) name=tinyimagenet ;;
+          esac
+          timeout 900 python -m camnet.data --test $name || (git clone -q --depth 1 https://github.com/seshuad/IMagenet /tmp/tiny && python -m camnet.data --test --tiny /tmp/tiny/tiny-imagenet-200 $name)
+
+  run:
+    name: ${{ matrix.name }}
+    needs: pictures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: "PS · Python, C++, Cortex-A9 code", id: ps, parts: "reference ps", packages: "qemu-user g++-arm-linux-gnueabihf"}
+          - {name: "PL · Verilog, engine, eco and fast", id: rtl-1, parts: rtl, modes: "eco fast", packages: verilator}
+          - {name: "PL · Verilog, engine, balanced", id: rtl-2, parts: rtl, modes: balanced, packages: verilator}
+          - {name: "PL · Verilog, engine, accurate", id: rtl-3, parts: rtl, modes: accurate, packages: verilator}
+          - {name: "PL · Verilog, one multiplier, eco and fast", id: serial-1, parts: serial, modes: "eco fast", packages: verilator}
+          - {name: "PL · Verilog, one multiplier, balanced", id: serial-2, parts: serial, modes: balanced, packages: verilator}
+          - {name: "PL · Verilog, one multiplier, accurate", id: serial-3, parts: serial, modes: accurate, packages: verilator}
+          - {name: "PL · Verilog, one circuit per layer; HLS C++, three designs", id: others, parts: "stream hls", packages: verilator}
+          - {name: "PS + PL · driver, DMA, accelerators", id: system, parts: system, packages: verilator}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-${{ inputs.dataset }}-1
+          fail-on-cache-miss: true
+      - uses: ./.github/actions/apt
+        with:
+          install: ${{ matrix.packages }}
+      - run: pip install -r requirements.txt
+      - name: Run, compare every sum
+        env:
+          MODES: ${{ matrix.modes }}
+          SERIAL: ${{ inputs.serial }}
+        run: python -u reproduce.py "$DATASET" --parts ${{ matrix.parts }} ${MODES:+--modes $MODES} --serial "$SERIAL" --no-collect
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: part-${{ matrix.id }}
+          path: build/reproduce/
+          retention-days: 7
+
+  together:
+    name: together, against the repository
+    needs: run
+    if: always() && needs.run.result != 'cancelled'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-${{ inputs.dataset }}-1
+          fail-on-cache-miss: true
+      - uses: ./.github/actions/apt
+        with:
+          install: fonts-liberation
+      - run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: part-*
+          path: parts
+      - name: Is it reproduced?
+        run: |
+          set -o pipefail
+          python reproduce.py "$DATASET" --collect parts | tee report.txt
+      - name: Everything about this dataset in one folder
+        if: always()
+        run: python scripts/pack.py --dataset "$DATASET" --results build/reproduce/"$DATASET" --report report.txt
+      - name: The report on the page of this run
+        if: always()
+        run: |
+          { echo '```'; cat report.txt; echo '```'; python scripts/pages.py --absolute "$DATASET"; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ inputs.dataset }}
+          path: build/package/

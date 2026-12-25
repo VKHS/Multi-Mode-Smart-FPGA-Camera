@@ -1,0 +1,17 @@
+# The exact versions behind the results in this repository: Python 3.12 on Ubuntu 24.04. requirements.txt names the oldest ones that work.
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+matplotlib==3.11.2
+pytest==9.2.0
+contourpy==1.4.0
+cycler==0.12.1
+fonttools==4.69.1
+iniconfig==2.3.1
+kiwisolver==1.5.1
+packaging==26.4
+pluggy==1.7.0
+pygments==2.21.1
+pyparsing==3.3.4
+python-dateutil==4.0.0
+tzdata==2026.6
