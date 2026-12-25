@@ -15,8 +15,8 @@ One more is only for [`experiments/own.py`](../experiments/own.py): `trashnet.zi
 Every dataset has a tag in [`camnet/nets.py`](../camnet/nets.py): `real` or `synthetic`. Results that come from computed pictures say so in their files and figures.
 
 ```bash
-python -m camnet.data mnist fashion cifar10              # everything, for training
-python -m camnet.data --test mnist fashion cifar10       # the test pictures, for accuracy and for the board
+python -m camnet.data mnist fashion cifar10          # everything, for training
+python -m camnet.data --test mnist fashion cifar10   # test pictures, for results and board
 ```
 
 The two grey sets get a black border of two pixels, so every simple picture is 32 × 32. If the server in Stanford does not answer, the folder also exists on GitHub:

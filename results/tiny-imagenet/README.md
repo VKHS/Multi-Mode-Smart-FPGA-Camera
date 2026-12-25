@@ -13,13 +13,13 @@ python reproduce.py tiny-imagenet        # runs all of this again and compares, 
 
 ## Accuracy
 
-| mode | network | products | right, of 10,000 | accuracy | 95 % interval | right among the first five | clocks per picture | pictures per second at 100 MHz |
+| mode | network | products | right, of 10,000 | right, % | 95 % interval | in the first five, % | clocks per picture | per second at 100 MHz |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `eco` | width 0.75, 32 × 32 pixels | 3.68 M | 3,248 | **32.48 %** | 31.57 to 33.40 % | 59.60 % | 18,721 | 5,342 |
-| `fast` | width 0.75, 48 × 48 pixels | 8.28 M | 3,887 | **38.87 %** | 37.92 to 39.83 % | 65.88 % | 38,848 | 2,574 |
-| `balanced` | width 1, 48 × 48 pixels | 13.65 M | 4,218 | **42.18 %** | 41.22 to 43.15 % | 69.54 % | 58,924 | 1,697 |
-| `accurate` | width 1, 64 × 64 pixels | 24.26 M | 4,780 | **47.80 %** | 46.82 to 48.78 % | 74.35 % | 102,569 | 975 |
-| `auto` | `fast`, and `accurate` for 94 % of the pictures |  | 4,781 | **47.81 %** | 46.83 to 48.79 % |  | 135,058 | 740 |
+| `eco` | width 0.75, 32&nbsp;×&nbsp;32 | 3.68 M | 3,248 | **32.48** | 31.57 to 33.40 | 59.60 | 18,721 | 5,342 |
+| `fast` | width 0.75, 48&nbsp;×&nbsp;48 | 8.28 M | 3,887 | **38.87** | 37.92 to 39.83 | 65.88 | 38,848 | 2,574 |
+| `balanced` | width 1, 48&nbsp;×&nbsp;48 | 13.65 M | 4,218 | **42.18** | 41.22 to 43.15 | 69.54 | 58,924 | 1,697 |
+| `accurate` | width 1, 64&nbsp;×&nbsp;64 | 24.26 M | 4,780 | **47.80** | 46.82 to 48.78 | 74.35 | 102,569 | 975 |
+| `auto` | `fast`, and `accurate` for 94 % of the pictures |  | 4,781 | **47.81** | 46.83 to 48.79 |  | 135,058 | 740 |
 
 `auto` asks `fast` first, and `accurate` as well when the confidence stays below 0.8. There is no `stream` here: the design with one circuit per layer has room for small networks only, and two hundred classes need a large one.
 

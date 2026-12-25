@@ -128,4 +128,7 @@ jobs:
       - uses: devcontainers/ci@v0.3
         with:
           push: never
-          runCmd: python pynq/smoke.py --simulate
+          runCmd: |
+            set -e
+            for tool in g++ verilator iverilog qemu-arm arm-linux-gnueabihf-g++ node ruff; do echo "$tool: $(command -v $tool)"; command -v $tool > /dev/null; done
+            python pynq/smoke.py --simulate

@@ -103,8 +103,12 @@ cam.select(mode="accurate")              # no transfer, no waiting
 a = cam(frame)
 a = cam.adaptive(frame, limit=0.8)       # fast first; a.mode says who answered
 p = cam.many(tiles)                      # several views of one frame in one transfer
-a, place = cam.find(frame)               # what stands out in the frame, and where: the fast network searches, the accurate one decides
-three = cam.mixed([("mnist", "eco", one), ("fashion", "accurate", two), ("cifar10", "fast", three)])      # three networks, one transfer
+a, place = cam.find(frame)               # the fast network searches, the accurate decides
+
+# three pictures, three networks, one transfer
+three = cam.mixed([("mnist", "eco", one),
+                   ("fashion", "accurate", two),
+                   ("cifar10", "fast", three)])
 ```
 
 `find` is explained in [Section 15.3](15-tests.md#153-what-the-demonstrations-have-found), `mixed` drives the three cameras of [Section 15.2](15-tests.md#152-demonstrations-that-are-tests).

@@ -13,14 +13,14 @@ python reproduce.py fashion-mnist        # runs all of this again and compares, 
 
 ## Accuracy
 
-| mode | network | products | right, of 10,000 | accuracy | 95 % interval | clocks per picture | pictures per second at 100 MHz |
+| mode | network | products | right, of 10,000 | right, % | 95 % interval | clocks per picture | per second at 100 MHz |
 |---|---|---:|---:|---:|---:|---:|---:|
-| `eco` | width 0.25, 16 × 16 pixels | 0.10 M | 8,657 | **86.57 %** | 85.89 to 87.22 % | 1,678 | 59,595 |
-| `fast` | width 0.75, 16 × 16 pixels | 0.47 M | 8,859 | **88.59 %** | 87.95 to 89.20 % | 3,146 | 31,786 |
-| `balanced` | width 0.5, 32 × 32 pixels | 0.93 M | 8,952 | **89.52 %** | 88.90 to 90.11 % | 6,872 | 14,552 |
-| `accurate` | width 1, 32 × 32 pixels | 3.04 M | 9,240 | **92.40 %** | 91.86 to 92.90 % | 14,584 | 6,857 |
-| `auto` | `fast`, and `accurate` for 31 % of the pictures |  | 9,223 | **92.23 %** | 91.69 to 92.74 % | 7,685 | 13,012 |
-| `stream` | width 0.25, 32 × 32 pixels, 4 bits | 0.40 M | 8,875 | **88.75 %** | 88.12 to 89.35 % | 1,089 | 91,827 |
+| `eco` | width 0.25, 16&nbsp;×&nbsp;16 | 0.10 M | 8,657 | **86.57** | 85.89 to 87.22 | 1,678 | 59,595 |
+| `fast` | width 0.75, 16&nbsp;×&nbsp;16 | 0.47 M | 8,859 | **88.59** | 87.95 to 89.20 | 3,146 | 31,786 |
+| `balanced` | width 0.5, 32&nbsp;×&nbsp;32 | 0.93 M | 8,952 | **89.52** | 88.90 to 90.11 | 6,872 | 14,552 |
+| `accurate` | width 1, 32&nbsp;×&nbsp;32 | 3.04 M | 9,240 | **92.40** | 91.86 to 92.90 | 14,584 | 6,857 |
+| `auto` | `fast`, and `accurate` for 31 % of the pictures |  | 9,223 | **92.23** | 91.69 to 92.74 | 7,685 | 13,012 |
+| `stream` | width 0.25, 32&nbsp;×&nbsp;32, 4 bits | 0.40 M | 8,875 | **88.75** | 88.12 to 89.35 | 1,089 | 91,827 |
 
 `auto` asks `fast` first, and `accurate` as well when the confidence stays below 0.8. `stream` is the design with one circuit per layer; its network has four bits everywhere and was trained on its own.
 

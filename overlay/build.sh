@@ -22,19 +22,24 @@ out=build/overlay/$design
 mkdir -p "$out"
 net=cam_stream_net.v
 case $design in
-  multi)   define="";       core=cam_core;   name=smartcam;        freq=${freq:-115}; options="--vopt spread=3.0 --vopt floorplan=overlay/floorplan.txt" ;;
-  serial)  define=-DSERIAL; core=cam_serial; name=smartcam_serial; freq=${freq:-115}; options="--vopt spread=1.6" ;;
+  multi)   define="";       core=cam_core;   name=smartcam;        freq=${freq:-115}; options="--vopt spread=3.0 --vopt floorplan=overlay/floorplan.txt"
+           files="cam_back cam_chain cam_control cam_core cam_front cam_lane cam_mem" ;;
+  serial)  define=-DSERIAL; core=cam_serial; name=smartcam_serial; freq=${freq:-115}; options="--vopt spread=1.6"
+           files="cam_control cam_lane cam_mem cam_serial" ;;
   stream_cifar10) define=-DSTREAM; core=cam_stream; name=smartcam_$design; freq=${freq:-105}; options="--vopt spread=1.6 --vopt anneal=12:4e-6"; net=nets/cifar10.v ;;
   stream*) define=-DSTREAM; core=cam_stream; name=smartcam_$design; freq=${freq:-105}; options="--vopt spread=1.6 --vopt floorplan=overlay/floorplan_right.txt --vopt anneal=12:4e-6"
            data=${design#stream_}; [ "$data" = stream ] || net=nets/$data.v ;;       # the circuit of another network, in the place of the one for MNIST
   *) echo "unknown design $design"; exit 1 ;;
 esac
-sources=$(cd rtl && ls ./*.v | grep -v cam_stream_net.v | tr '\n' ' ')
+# only the files of this design: any other one would change the numbers that Yosys gives to its cells, and with them the bits
+[ "$core" = cam_stream ] && files="cam_lane cam_stream ${net%.v}"
+sources=$(printf '%s.v ' $files)
+overlay=$(printf '../overlay/rtl/%s.v ' cam_dma cam_overlay cam_pl cam_regs)
 # the large blocks keep their borders: their cells keep their names, which the floorplan needs. In the chains the stations are such blocks. There Yosys gives
 # many flip-flops a reset gate of their own, all with the same inputs; merged, they save an eighth of the look-up tables, and the flip-flops fit together
 blocks="*cam_control* *cam_front* *cam_back* *cam_feature* *cam_dma* *cam_serial* *cam_stream*"; merge=""
 [ "$core" = cam_stream ] && blocks="$blocks *st_window* *st_fold* *st_layer* *st_classes*" && merge="opt_merge -share_all t:LUT*; opt_clean; opt_merge -share_all t:LUT* t:FD*; opt_clean;"
-(cd rtl && yosys -q -l "../$out/synth.log" -p "read_verilog $define $sources $net ../overlay/rtl/*.v; hierarchy -top cam_overlay; setattr -mod -set keep_hierarchy 1 $blocks;
+(cd rtl && yosys -q -l "../$out/synth.log" -p "read_verilog $define $sources $overlay; hierarchy -top cam_overlay; setattr -mod -set keep_hierarchy 1 $blocks;
     synth_xilinx -family xc7 -top cam_overlay -flatten; $merge tee -o ../$out/stat.txt stat; write_json ../$out/top.json" > "../$out/yosys_messages.log" 2>&1)
 begin=$SECONDS
 # shellcheck disable=SC2086

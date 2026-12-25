@@ -18,7 +18,10 @@ All three have the ports of two AXI streams with 64 bits. The words: [Section 9.
 The code is plain Verilog-2005 without vendor primitives. Multipliers, cascades and memories are written so that synthesis finds the hard blocks. The same three designs in C++: [`hls/`](../hls/README.md).
 
 ```bash
-python sim/test_rtl.py                 # needs Verilator
-iverilog -g2005 -s tb_smartcam -o build/sim rtl/*.v tb/tb_smartcam.v && vvp build/sim          # any simulator: a test bench in plain Verilog with real digits
-python syn/synth.py                    # needs Yosys
+# every word of every layer; needs Verilator
+python sim/test_rtl.py
+# a test bench in plain Verilog with real digits, for any simulator
+iverilog -g2005 -s tb_smartcam -o build/sim rtl/*.v tb/tb_smartcam.v && vvp build/sim
+# look-up tables, flip-flops, DSP slices; needs Yosys
+python syn/synth.py
 ```

@@ -36,8 +36,10 @@ Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next
 
 ```bash
 export NEXTPNR=/path/to/nextpnr-himbaechel PRJXRAY_DB=/path/to/prjxray-db
-overlay/build.sh multi                     # also: serial, stream, stream_fashion, stream_cifar10
-python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRAY_DB            # simulate what is in the file
+# also: serial, stream, stream_fashion, stream_cifar10
+overlay/build.sh multi
+# simulate what is in the file
+python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRAY_DB
 ```
 
 | tool | version | what for |
@@ -49,12 +51,13 @@ python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRA
 ```bash
 git clone --recursive https://github.com/YosysHQ/nextpnr && cd nextpnr
 git checkout 0989c9d && git apply /path/to/this/repository/overlay/nextpnr.patch
-cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx -DHIMBAECHEL_PRJXRAY_DB=$PRJXRAY_DB -DHIMBAECHEL_XILINX_DEVICES=xc7z020
+cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx \
+      -DHIMBAECHEL_PRJXRAY_DB=$PRJXRAY_DB -DHIMBAECHEL_XILINX_DEVICES=xc7z020
 cmake --build build -j2
 ```
 
 The patch adds four things: the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others; a file with regions of the chip for parts of the design (`floorplan`);
 a factor for the space that the placer gives to every cell (`spread`); and a warmer start for the annealing that ends the placement (`anneal`). The last one matters where a design fills half of the chip. There the step that puts every cell into a legal place tears neighbours apart, and an annealing that takes only improvements within three tiles does not bring them
-together again. When it begins with moves over twelve tiles and accepts some that are worse, the wires of the CIFAR-10 chain get 38 % shorter. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
+together again. When it begins with moves over twelve tiles and accepts some that are worse, the wires of the CIFAR-10 chain get 38 % shorter, and that decides whether there is a file at all: with the same netlist and the same seed the router finished after twelve rounds, and without the option it still had 1,442 wires in use twice after eleven, more than after six. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
 
 Yosys 0.33 connects the parity inputs of a block memory with 72 data bits wrongly ([Section 12.4](../docs/12-verification.md#124-the-bits-themselves)). The design avoids that shape, so the version does not matter. The same holds for 36 Kb memories with a single data bit, for which nextpnr leaves out configuration bits.

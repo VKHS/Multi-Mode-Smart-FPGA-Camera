@@ -1,5 +1,6 @@
 """The processor engine against the NumPy reference: all versions, one and two threads, as a program for the PC and as machine code of the
-Cortex-A9 in QEMU.
+Cortex-A9 in QEMU. And twice more on the PC with a compiler that watches: one program stops at the first undefined operation and at the first access outside of
+an array, the other one at the first number that two threads use at the same time.
 
     python sim/test_ps.py                 # random networks and every trained network in weights/
 """
@@ -19,14 +20,15 @@ from camnet.integers import WEIGHTS, Network, run
 from camnet.nets import tagged
 
 ARM = ["arm-linux-gnueabihf-g++", "-O3", "-mcpu=cortex-a9", "-mfpu=neon", "-mfloat-abi=hard", "-marm", "-static", "-Wno-psabi"]
+WATCHED = {"PC, undefined": ["-O1", "-g", "-fsanitize=undefined,address", "-fno-sanitize-recover=all"], "PC, races": ["-O1", "-g", "-fsanitize=thread"]}
 
 
-def build(arm):
-    out = ROOT / "build" / "ps" / ("camps_arm" if arm else "camps")
+def build(arm, watch=None):
+    out = ROOT / "build" / "ps" / ("camps_arm" if arm else "camps" if watch is None else "camps_" + watch.split()[-1])
     src = [ROOT / "ps" / f for f in ("engine.cpp", "main.cpp")]
     if not out.exists() or out.stat().st_mtime < max(p.stat().st_mtime for p in (ROOT / "ps").glob("*.*")):
         out.parent.mkdir(parents=True, exist_ok=True)
-        subprocess.run([*(ARM if arm else ["g++", "-O3", "-march=native"]), "-std=c++17", "-Wall", "-pthread", *map(str, src), "-o", str(out)], check=True)
+        subprocess.run([*(ARM if arm else ["g++", *(WATCHED[watch] if watch else ["-O3"]), "-march=native"]), "-std=c++17", "-Wall", "-pthread", *map(str, src), "-o", str(out)], check=True)
     return [shutil.which("qemu-arm") or "qemu-arm", "-cpu", "cortex-a9", str(out)] if arm else [str(out)]
 
 
@@ -40,7 +42,7 @@ def sums(program, model, name, pictures, version, threads):
 
 def main():
     total = wrong = 0
-    programs = {"PC": build(False)}
+    programs = {"PC": build(False)} | {name: build(False, name) for name in WATCHED}
     if shutil.which("qemu-arm") and shutil.which(ARM[0]):
         programs["Cortex-A9"] = build(True)
     nets = [("random", random_network(t, 1)) for t in tagged("real")]
@@ -53,7 +55,7 @@ def main():
             row = []
             for machine, program in programs.items():
                 for version, threads in (("plain", 1), ("compiler", 1), ("neon", 1), ("neon", 2)):
-                    if machine != "PC" and version == "plain" and p.macs > 8e6:
+                    if machine != "PC" and version == "plain" and p.macs > 8e6 or machine == "PC, races" and threads == 1:
                         continue
                     got = sums(program, model, name, x, version, threads)
                     bad = int((got != expected).sum())

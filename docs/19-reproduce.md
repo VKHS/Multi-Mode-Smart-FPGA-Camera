@@ -5,8 +5,9 @@
 Yes, and not only similar ones: the same integers, bit for bit. One command takes a dataset through every implementation of this project and compares.
 
 ```bash
-pip install -r requirements.txt && sudo apt-get install -y g++ verilator qemu-user g++-arm-linux-gnueabihf
-python reproduce.py mnist               # or fashion-mnist, cifar-10, tiny-imagenet; make mnist does the same
+sudo apt-get install -y g++ verilator qemu-user g++-arm-linux-gnueabihf
+pip install -r requirements.txt
+python reproduce.py mnist               # or fashion-mnist, cifar-10, tiny-imagenet
 ```
 
 <p align="center"><img src="../figures/diagrams/reproduce.png" width="100%"></p>
@@ -23,7 +24,7 @@ python reproduce.py mnist               # or fashion-mnist, cifar-10, tiny-image
 | `hls` | PL | C++ for Vitis HLS, all three designs, with plain integers; the first 200 pictures (one multiplier: 50) again with AMD's `ap_int` | 10,000 |
 | `system` | PS + PL | the program of the board, DMA and accelerator on a simulated PYNQ-Z2, designs in Verilog and in C++; the Verilog with one multiplier gets 20 pictures | 1,000 |
 
-`--parts` and `--modes` choose, `--pictures 200` gives a quick look at everything in two minutes (`make quick`). A part whose tools are missing says so and is left out.
+`--parts` and `--modes` choose, `--pictures 200` gives a quick look at everything in four minutes on two cores (`make quick`). A part whose tools are missing says so and is left out.
 
 ## 19.2 What is compared
 
@@ -42,12 +43,12 @@ The verdict stands in the last line: `reproduced`, or `NOT reproduced` with the 
 Every dataset has a tag, and under this name everything that belongs to it: a page with the results, a workflow that runs all of the above on GitHub's processors, a badge, and an artifact.
 
 <!-- table:datasets -->
-| dataset, page | tag, last run | `eco` | `fast` | `balanced` | `accurate` | `stream` | implementations | sums compared |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| **[MNIST](../results/mnist/README.md)** | [![mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml?query=branch%3Amain) | 97.89 % | 98.55 % | 98.94 % | 99.48 % | 98.73 % | 22 | 4,852,800, 0 differ |
-| **[Fashion-MNIST](../results/fashion-mnist/README.md)** | [![fashion-mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml?query=branch%3Amain) | 86.57 % | 88.59 % | 89.52 % | 92.40 % | 88.75 % | 22 | 4,852,800, 0 differ |
-| **[CIFAR-10](../results/cifar-10/README.md)** | [![cifar-10](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml?query=branch%3Amain) | 75.54 % | 81.29 % | 84.65 % | 89.62 % | 82.12 % | 22 | 1,664,160, 0 differ |
-| **[Tiny ImageNet](../results/tiny-imagenet/README.md)** | [![tiny-imagenet](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml?query=branch%3Amain) | 32.48 % | 38.87 % | 42.18 % | 47.80 % |  | 17 | 82,936,000, 0 differ |
+| dataset,&nbsp;tag,&nbsp;last&nbsp;run | `eco` % | `fast` % | `balanced` % | `accurate` % | `stream` % | sums compared, all equal |
+|---|---:|---:|---:|---:|---:|---:|
+| **[MNIST](../results/mnist/README.md)**<br>[![mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml?query=branch%3Amain) | 97.89 | 98.55 | 98.94 | 99.48 | 98.73 | 4,852,800 |
+| **[Fashion-MNIST](../results/fashion-mnist/README.md)**<br>[![fashion-mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml?query=branch%3Amain) | 86.57 | 88.59 | 89.52 | 92.40 | 88.75 | 4,852,800 |
+| **[CIFAR-10](../results/cifar-10/README.md)**<br>[![cifar-10](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml?query=branch%3Amain) | 75.54 | 81.29 | 84.65 | 89.62 | 82.12 | 1,664,160 |
+| **[Tiny ImageNet](../results/tiny-imagenet/README.md)**<br>[![tiny-imagenet](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml?query=branch%3Amain) | 32.48 | 38.87 | 42.18 | 47.80 |  | 82,936,000 |
 <!-- end -->
 
 | under the tag, for example `cifar-10` | what it is |
@@ -64,9 +65,12 @@ The tags `synthetic` and `real` stand above them: `synthetic` for computed pictu
 The simulations of this project use Verilator, driven from Python. Whoever has another simulator can do without both: [`tb/tb_smartcam.v`](../tb/tb_smartcam.v) is a test bench in plain Verilog that reads its words from memory files and judges itself.
 
 ```bash
-iverilog -g2005 -s tb_smartcam -o build/sim rtl/*.v tb/tb_smartcam.v && vvp build/sim                                    # Icarus
-xvlog rtl/*.v tb/tb_smartcam.v && xelab tb_smartcam -s sim && xsim sim -R                                 # Vivado
-vlog rtl/*.v tb/tb_smartcam.v && vsim -c tb_smartcam -do "run -all; quit"                                 # ModelSim, Questa
+# Icarus Verilog
+iverilog -g2005 -s tb_smartcam -o build/sim rtl/*.v tb/tb_smartcam.v && vvp build/sim
+# Vivado
+xvlog rtl/*.v tb/tb_smartcam.v && xelab tb_smartcam -s sim && xsim sim -R
+# ModelSim, Questa
+vlog rtl/*.v tb/tb_smartcam.v && vsim -c tb_smartcam -do "run -all; quit"
 ```
 
 | files in [`tb/vectors/`](../tb/vectors) | accelerator | pictures |
@@ -77,7 +81,7 @@ vlog rtl/*.v tb/tb_smartcam.v && vsim -c tb_smartcam -do "run -all; quit"       
 | `mnist_stream_...` | one circuit per layer, `-DSTREAM` | the first three digits, one behind the other |
 | `fashion_stream_...`, `cifar10_stream_...` | the same with `rtl/nets/fashion.v` or `cifar10.v` in the place of `rtl/cam_stream_net.v` | the first two garments, the first two photos |
 
-`+gaps` makes sender and receiver pause at random, `+vcd` writes the waves of the ports. [`sim/test_plain.py`](../sim/test_plain.py) writes the files and runs all of them with Icarus and Verilator.
+`+gaps` makes sender and receiver pause at random, `+vcd` writes the waves of the ports. [`sim/test_plain.py`](../sim/test_plain.py) writes the files and runs all of them with Icarus and Verilator, in Verilator also with random numbers in all registers and memories before the reset.
 
 The second simulator has paid for itself. The first run in Icarus gave wrong sums in every layer, although Verilator, Yosys and the gates in the bitstream agreed. A sum with 20 bits was connected to a port with 25; Icarus 12 fills the missing bits of such an expression with zeros, the others with its sign, as the standard asks. One line with an
 explicit width ended the argument, and now a warning about a width counts as an error.
@@ -93,7 +97,8 @@ from camnet.integers import Network, run
 
 net, maps = Network.load("mnist"), []
 x = data.load("mnist", "test").x_test[:1]
-sums = run(net, "w100_r32", x, maps)            # maps[0]: behind the depthwise step of layer 1, maps[1]: behind the pointwise step, and so on
+sums = run(net, "w100_r32", x, maps)
+# maps[0]: behind the depthwise step of layer 1, maps[1]: behind the pointwise step, ...
 ```
 
 ## 19.6 What is not the same everywhere

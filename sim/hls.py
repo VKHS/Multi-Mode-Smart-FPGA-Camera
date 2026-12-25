@@ -12,6 +12,8 @@ The second argument chooses the numbers:
     native    plain integers, as fast as the machine
     checked   integers that stop the program at the first value that does not fit into its declared width, and memories that stop it at the first iteration
               in which a port would have to serve two addresses
+    watched   plain integers, compiled so that the program stops at the first operation that C++ leaves undefined (an overflow, a shift by too much) and at the
+              first access outside of an array: a synthesis tool may make anything of those
     amd       AMD's own ap_int and ap_uint, the open part of Vitis HLS, fetched once and checked by its SHA-256
 """
 import hashlib
@@ -25,7 +27,7 @@ import rtl
 from camnet import data, streaming
 
 DESIGNS = {"smart": "multi-mode engine", "serial": "one multiplier", "stream": "one circuit per layer"}
-NUMBERS = {"native": [], "checked": ["-DCHECK_WIDTHS"], "amd": ["-DVITIS", "-w"]}
+NUMBERS = {"native": [], "checked": ["-DCHECK_WIDTHS"], "watched": ["-g", "-fsanitize=undefined,address", "-fno-sanitize-recover=all"], "amd": ["-DVITIS", "-w"]}
 AMD = f"{data.RAW}/Xilinx/HLS_arbitrary_Precision_Types/200a9aecaadf471592558540dc5a88256cbf880f/include"
 AMD_FILES = ["ap_common.h", "ap_decl.h", "ap_int.h", "ap_int_base.h", "ap_int_ref.h", "ap_int_special.h", "ap_fixed.h", "ap_fixed_base.h", "ap_fixed_ref.h", "ap_fixed_special.h",
              "etc/ap_private.h"]

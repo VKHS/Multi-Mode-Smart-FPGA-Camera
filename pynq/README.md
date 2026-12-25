@@ -13,11 +13,11 @@
 ```python
 from smartcam import SmartCamera, open_board
 
-cam = SmartCamera(open_board())                # loads overlay/smartcam.bit, three networks with four modes each
+cam = SmartCamera(open_board())     # overlay/smartcam.bit, three networks, four modes each
 cam.select("cifar10", "fast")
-print(cam(picture))                            # truck (91 %), mode fast, 0.17 ms in the logic
-print(cam.adaptive(picture))                   # asks the accurate network when the fast one is not sure
-print(cam.find(frame))                         # what stands out in a large frame, and where
+print(cam(picture))                 # truck (91 %), mode fast, 0.17 ms in the logic
+print(cam.adaptive(picture))        # asks the accurate network if the fast one is not sure
+print(cam.find(frame))              # what stands out in a large frame, and where
 ```
 
 Classes of your own come from a file: `SmartCamera(open_board(), nets={"mine": Network.load("mine.npz")})`, or `python3 pynq/camera.py --network mine.npz` ([chapter 17](../docs/17-your-classes.md)).

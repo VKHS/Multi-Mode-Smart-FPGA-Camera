@@ -3,7 +3,7 @@
     python3 pynq/smoke.py                      # on the PYNQ-Z2, in a terminal of its Jupyter page, or as root with PYNQ's environment
     python3 pynq/smoke.py --simulate           # on a PC: the same steps on the simulated chip
     python3 pynq/smoke.py --processor          # only what works without the logic
-    python3 pynq/smoke.py --all                # also Tiny ImageNet and the three other overlays
+    python3 pynq/smoke.py --all                # also Tiny ImageNet and the four other overlays
     python3 pynq/smoke.py --soak 10            # afterwards ten minutes of mixed pictures, every sum compared
 
 Each step uses one more part of the system than the step before it, so the first one that fails names the culprit, and those that depend on it are not
@@ -367,7 +367,7 @@ class Smoke:
         return f"{n} pictures, the right sums in the expected clocks"
 
     def others(self):
-        "the three other overlays"
+        "the four other overlays"
         if not self.everything:
             raise Skip("only with --all")
         from camnet.integers import Network

@@ -38,7 +38,7 @@ def interval(right, n, z=1.959964):
     """Wilson's 95 % interval of a proportion, in per cent."""
     p = right / n
     middle, half = (p + z * z / (2 * n)) / (1 + z * z / n), z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
-    return f"{100 * (middle - half):.2f} to {100 * (middle + half):.2f} %"
+    return f"{100 * (middle - half):.2f} to {100 * (middle + half):.2f}"
 
 
 def badge(tag):
@@ -66,12 +66,12 @@ def accuracy(s):
             a = s["modes"][mode]
             c = a["clocks"].get("engine") or a["clocks"].get("chain")
             bits = f", {a['bits_of_activations']} bits" if a["bits_of_activations"] != 8 else ""
-            about, products = f"width {a['width']:g}, {a['input']} × {a['input']} pixels{bits}", f"{a['macs'] / 1e6:.2f} M"
+            about, products = f"width {a['width']:g}, {a['input']}&nbsp;×&nbsp;{a['input']}{bits}", f"{a['macs'] / 1e6:.2f} M"
         else:
             continue
-        row = [f"`{mode}`", about, products, f"{a['right']:,}", f"**{100 * a['right'] / n:.2f} %**", interval(a["right"], n)]
-        rows.append(row + ([f"{100 * a['right_in_top5'] / n:.2f} %" if "right_in_top5" in a else ""] if top5 else []) + [f"{c:,}" if c else "", f"{1e8 / c:,.0f}" if c else ""])
-    return table(["mode", "network", "products", f"right, of {n:,}", "accuracy", "95 % interval"] + (["right among the first five"] if top5 else []) + ["clocks per picture", "pictures per second at 100 MHz"], rows,
+        row = [f"`{mode}`", about, products, f"{a['right']:,}", f"**{100 * a['right'] / n:.2f}**", interval(a["right"], n)]
+        rows.append(row + ([f"{100 * a['right_in_top5'] / n:.2f}" if "right_in_top5" in a else ""] if top5 else []) + [f"{c:,}" if c else "", f"{1e8 / c:,.0f}" if c else ""])
+    return table(["mode", "network", "products", f"right, of {n:,}", "right, %", "95 % interval"] + (["in the first five, %"] if top5 else []) + ["clocks per picture", "per second at 100 MHz"], rows,
                  ["---", "---"] + ["---:"] * (6 + top5))
 
 
@@ -213,8 +213,8 @@ def overview():
     for tag in done:
         s, r = of(tag)
         n, m = s["pictures"], s["modes"]
-        pc = lambda a: f"{100 * a['right'] / n:.2f} %"
-        rows.append([f"**[{s['dataset']}]({tag}/README.md)**", badge(tag), *(pc(m[k]) for k in ("eco", "fast", "balanced", "accurate")), pc(s["auto"]), pc(m["stream"]) if "stream" in m else ""])
+        pc = lambda a: f"{100 * a['right'] / n:.2f}"
+        rows.append([f"**[{s['dataset']}]({tag}/README.md)**<br>{badge(tag)}", *(pc(m[k]) for k in ("eco", "fast", "balanced", "accurate")), pc(s["auto"]), pc(m["stream"]) if "stream" in m else ""])
         more.append([f"[{s['dataset']}]({tag}/README.md)", len({q["implementation"] for q in r}), f"{sum(int(q['pictures']) for q in r):,}", f"{sum(int(q['sums']) for q in r):,}", sum(int(q["different"]) for q in r)])
     return f"""<!-- Written by scripts/pages.py. Do not edit. -->
 # Results
@@ -223,9 +223,9 @@ def overview():
 
 Every dataset has a folder with a page of its own: accuracy, every single answer, confusions, clocks, and how many pictures each implementation has computed.
 
-{table(['dataset', 'tag, last run', '`eco`', '`fast`', '`balanced`', '`accurate`', '`auto`', '`stream`'], rows, ['---', '---'] + ['---:'] * 6)}
+{table(['dataset,&nbsp;tag,&nbsp;last&nbsp;run', '`eco` %', '`fast` %', '`balanced` %', '`accurate` %', '`auto` %', '`stream` %'], rows, ['---'] + ['---:'] * 6)}
 
-Accuracy on {of(done[0])[0]['pictures']:,} test pictures each, with the integers that the logic computes. The same integers come out of all implementations, in Python, C++, Verilog and HLS C++:
+Right answers in per cent, of {of(done[0])[0]['pictures']:,} test pictures each, with the integers that the logic computes. The same integers come out of all implementations, in Python, C++, Verilog and HLS C++:
 
 {table(['dataset', 'implementations', 'pictures computed', 'sums compared', 'differ'], more, ['---'] + ['---:'] * 4)}
 

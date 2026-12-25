@@ -4,11 +4,11 @@ The reference is `camnet/integers.py`, a few dozen lines of NumPy. Everything el
 
 | script | compares with the reference |
 |---|---|
-| `test_ps.py` | the C++ engine of the processor: plain loops, compiler, NEON; on the PC and as ARM code in QEMU |
+| `test_ps.py` | the C++ engine of the processor: plain loops, compiler, NEON; on the PC, as ARM code in QEMU, and in programs that stop at undefined operations and at races between threads |
 | `test_rtl.py` | the Verilog engine: every word of every feature map, random and trained networks; `--serial` for the one with one multiplier |
 | `test_stream.py` | the design with one circuit per layer, for random networks and for the three of this repository |
-| `test_hls.py` | the three designs in HLS C++, with plain integers, with integers that check their width, and with AMD's `ap_int` |
-| `test_plain.py` | the test bench in plain Verilog, `tb/tb_smartcam.v`, with real pictures from memory files; for any simulator |
+| `test_hls.py` | the three designs in HLS C++, with plain integers, with integers that check their width, in a program that stops at undefined operations, and with AMD's `ap_int` |
+| `test_plain.py` | the test bench in plain Verilog, `tb/tb_smartcam.v`, with real pictures from memory files; for any simulator; registers and memories begin with zeros, random or unknown values |
 | `test_overlay.py` | the board program on the overlay: registers, DMA, accelerator, with a fast and with a slow memory |
 | `test_bitstream.py` | the same program on the gates that are read back from a `.bit` file |
 | `test_negative.py` | does the comparison see a single wrong bit? |
