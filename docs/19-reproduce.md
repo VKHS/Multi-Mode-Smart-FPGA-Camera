@@ -19,7 +19,7 @@ python reproduce.py mnist               # or fashion-mnist, cifar-10, tiny-image
 | `reference` | PS | Python with NumPy: the definition of the arithmetic | 10,000 |
 | `ps` | PS | C++ three times, plain loops, vectors by the compiler, vectors by hand; on this PC, and as machine code of the board's Cortex-A9 in QEMU | 10,000 |
 | `rtl` | PL | Verilog, multi-mode engine | 10,000 |
-| `serial` | PL | Verilog, one multiplier; up to 24 million clocks per picture, so by default it stops earlier (`--serial 10000` for all, `--share 1/2` and `--share 2/2` for two machines) | 1,000 |
+| `serial` | PL | Verilog, one multiplier; up to 24 million clocks per picture, so by default it stops earlier (`--serial 10000` for all, `--share 1/2` and `--share 2/2` for two machines; the pages in [`results/`](../results/README.md) have all) | 1,000 |
 | `stream` | PL | Verilog, one circuit per layer | 10,000 |
 | `hls` | PL | C++ for Vitis HLS, all three designs, with plain integers; the first 200 pictures (one multiplier: 50) again with AMD's `ap_int` | 10,000 |
 | `system` | PS + PL | the program of the board, DMA and accelerator on a simulated PYNQ-Z2, designs in Verilog and in C++; the Verilog with one multiplier gets 20 pictures | 1,000 |
@@ -48,7 +48,7 @@ Every dataset has a tag, and under this name everything that belongs to it: a pa
 | **[MNIST](../results/mnist/README.md)**<br>[![mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/mnist.yml?query=branch%3Amain) | 97.89 | 98.55 | 98.94 | 99.48 | 98.73 | 4,852,800 |
 | **[Fashion-MNIST](../results/fashion-mnist/README.md)**<br>[![fashion-mnist](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/fashion-mnist.yml?query=branch%3Amain) | 86.57 | 88.59 | 89.52 | 92.40 | 88.75 | 4,852,800 |
 | **[CIFAR-10](../results/cifar-10/README.md)**<br>[![cifar-10](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/cifar-10.yml?query=branch%3Amain) | 75.54 | 81.29 | 84.65 | 89.62 | 82.12 | 4,852,800 |
-| **[Tiny ImageNet](../results/tiny-imagenet/README.md)**<br>[![tiny-imagenet](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml?query=branch%3Amain) | 32.48 | 38.87 | 42.18 | 47.80 |  | 82,936,000 |
+| **[Tiny ImageNet](../results/tiny-imagenet/README.md)**<br>[![tiny-imagenet](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml/badge.svg?branch=main)](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/actions/workflows/tiny-imagenet.yml?query=branch%3Amain) | 32.48 | 38.87 | 42.18 | 47.80 |  | 90,616,000 |
 <!-- end -->
 
 | under the tag, for example `cifar-10` | what it is |

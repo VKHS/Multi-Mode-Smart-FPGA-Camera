@@ -26,7 +26,7 @@ python reproduce.py tiny-imagenet        # runs all of this again and compares, 
 ## The same integers everywhere
 
 The tables say how many test pictures an implementation has worked on. For every one of them the sums of all 200 classes are equal to the reference, so the answers are, too:
-**17 implementations, 82,936,000 sums compared, 0 differ.**
+**17 implementations, 90,616,000 sums compared, 0 differ.**
 
 ### On the processor (PS)
 
@@ -45,7 +45,7 @@ The tables say how many test pictures an implementation has worked on. For every
 | implementation | code | `eco` | `fast` | `balanced` | `accurate` |
 |---|---|---:|---:|---:|---:|
 | Verilog, multi-mode engine | [`rtl/cam_core.v`](../../rtl/cam_core.v) | 10,000 | 10,000 | 10,000 | 10,000 |
-| Verilog, one multiplier | [`rtl/cam_serial.v`](../../rtl/cam_serial.v) | 400 | 400 | 400 | 400 |
+| Verilog, one multiplier | [`rtl/cam_serial.v`](../../rtl/cam_serial.v) | 10,000 | 10,000 | 10,000 | 10,000 |
 | HLS C++ with AMD's ap_int, multi-mode engine | [`hls/smart_cam.cpp`](../../hls/smart_cam.cpp) | 200 | 200 | 200 | 200 |
 | HLS C++ with AMD's ap_int, one multiplier | [`hls/serial_cam.cpp`](../../hls/serial_cam.cpp) | 50 | 50 | 50 | 50 |
 | HLS C++, multi-mode engine | [`hls/smart_cam.cpp`](../../hls/smart_cam.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
