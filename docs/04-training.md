@@ -45,7 +45,7 @@ At the end `train/export.py` folds normalisation and steps into integers. The ac
 Two variants show what fewer bits cost:
 
 * `cifar10_w4`: four bits for the pointwise weights behind the first layer, eight for the rest, all twelve profiles. It continues from the floating-point weights.
-* `mnist_stream`, `fashion_stream`: four bits for **all** weights and **all** activations, one narrow profile, trained alone, for the circuit of [chapter 10](10-streaming.md).
+* `mnist_stream`, `fashion_stream`, `cifar10_stream`: four bits for **all** weights and **all** activations, one narrow profile, trained alone, for the circuit of [chapter 10](10-streaming.md).
 
 With four bits it no longer makes sense to spread the largest weight to the last step: cutting off a few large weights lets the many small ones keep more of their differences. For every channel the training tries seven clipping points and takes the one with the smallest squared error.
 

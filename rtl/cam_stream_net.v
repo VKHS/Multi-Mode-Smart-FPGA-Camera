@@ -9,7 +9,7 @@ module cam_stream_net (
     wire [71:0] a0;  wire av0, ar0;
     st_window #(.N(32), .W(8), .S(1), .C(6), .Q(0)) u_window0 (.clk(clk), .rst(rst), .d(p), .dv(pv), .dr(pr), .q(a0), .qv(av0), .qr(ar0));
     wire [31:0] b0;  wire bv0, br0;
-    st_layer #(.DEPTHWISE(1), .SHARED(1), .P(8), .F(1), .I(9), .G(1), .AI(8), .AO(4), .WB(4), .SB(16), .XW(72),
+    st_layer #(.DEPTHWISE(1), .SHARED(1), .FOLDED(0), .P(8), .F(1), .I(9), .G(1), .AI(8), .AO(4), .WB(4), .SB(16), .XW(72),
         .WEIGHTS(288'hd17d2311d2bd9b3e5317643a4e96495739ec7203aa5c09cf274659b44aeffc92e95cea92),
         .CONSTANTS(384'h1f9ddbfffffe1ea20e00011c23a68dfffda11e3fc20003841fc62c00015c1e740dffff8f1fc50200029b1ef25200038f)) u_depth0 (.clk(clk), .rst(rst), .x(a0), .xv(av0), .xr(ar0), .y(b0), .yv(bv0), .yr(br0));
     wire [31:0] c0;  wire cv0, cr0;
@@ -20,7 +20,7 @@ module cam_stream_net (
     wire [287:0] a1;  wire av1, ar1;
     st_window #(.N(32), .W(32), .S(2), .C(6), .Q(4)) u_window1 (.clk(clk), .rst(rst), .d(c0), .dv(cv0), .dr(cr0), .q(a1), .qv(av1), .qr(ar1));
     wire [31:0] b1;  wire bv1, br1;
-    st_layer #(.DEPTHWISE(1), .SHARED(0), .P(2), .F(4), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(288),
+    st_layer #(.DEPTHWISE(1), .SHARED(0), .FOLDED(0), .P(2), .F(4), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(288),
         .WEIGHTS(288'hf9e9f6375119563565a9e4c950b037003027575242ef031f75f42f320573264aeeccbb9e),
         .CONSTANTS(384'he6d7e00000d0e4bb60000070e6048000044137bcdffffe20e2997ffffd313cd8600002613d99e00000a133b5c00010e)) u_depth1 (.clk(clk), .rst(rst), .x(a1), .xv(av1), .xr(ar1), .y(b1), .yv(bv1), .yr(br1));
     wire [31:0] c1;  wire cv1, cr1;
@@ -28,10 +28,10 @@ module cam_stream_net (
         .WEIGHTS(256'h4dc0117e0fb6c0797fc227d24700fde4d4ce64990029403d76dcfce99590a96e),
         .CONSTANTS(384'hf9c9400002d1328ac0000c10f57bdffffd60ab769fffff60e2e8c00006c0aa9940000260e47940000700eb11e000081)) u_point1 (.clk(clk), .rst(rst), .x(b1), .xv(bv1), .xr(br1), .y(c1), .yv(cv1), .yr(cr1));
     // layer 3: 8 -> 16 channels, 16 x 16 -> 16 x 16, 18 + 32 multipliers
-    wire [287:0] a2;  wire av2, ar2;
-    st_window #(.N(16), .W(32), .S(1), .C(5), .Q(0)) u_window2 (.clk(clk), .rst(rst), .d(c1), .dv(cv1), .dr(cr1), .q(a2), .qv(av2), .qr(ar2));
+    wire [71:0] a2;  wire av2, ar2;
+    st_fold #(.N(16), .C(8), .P(2), .A(4)) u_window2 (.clk(clk), .rst(rst), .d(c1), .dv(cv1), .dr(cr1), .q(a2), .qv(av2), .qr(ar2));
     wire [31:0] b2;  wire bv2, br2;
-    st_layer #(.DEPTHWISE(1), .SHARED(0), .P(2), .F(4), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(288),
+    st_layer #(.DEPTHWISE(1), .SHARED(0), .FOLDED(1), .P(2), .F(4), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(72),
         .WEIGHTS(288'h521e259d1545e9041009974556431f7254100556473d9ab1fe1037652525755012a27147),
         .CONSTANTS(384'hf2f9e0000260f6f9dfffffa0e6cb20000240eef25ffffbd0e9173ffffef0ea99e00003013dae9ffffce0e3c97ffffc3)) u_depth2 (.clk(clk), .rst(rst), .x(a2), .xv(av2), .xr(ar2), .y(b2), .yv(bv2), .yr(br2));
     wire [63:0] c2;  wire cv2, cr2;
@@ -42,7 +42,7 @@ module cam_stream_net (
     wire [575:0] a3;  wire av3, ar3;
     st_window #(.N(16), .W(64), .S(2), .C(5), .Q(4)) u_window3 (.clk(clk), .rst(rst), .d(c2), .dv(cv2), .dr(cr2), .q(a3), .qv(av3), .qr(ar3));
     wire [63:0] b3;  wire bv3, br3;
-    st_layer #(.DEPTHWISE(1), .SHARED(0), .P(1), .F(16), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(576),
+    st_layer #(.DEPTHWISE(1), .SHARED(0), .FOLDED(0), .P(1), .F(16), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(576),
         .WEIGHTS(576'h3656752546fbfcd9ad9cfbe0e10b9d9b090330acdb99c22f64e73e745ce211114367566199aec90eb66277132dcec9a99dfd27fe0edcf2726735325357273f167376374e99ea9fba),
         .CONSTANTS(768'h126fcc0000100e6cf20000600e7fd600007113d66e00009c12610c0000f2134f9a00000a0ae725ffffec0e54a200000613adbc00009a0e723000000b133a1400008f0f9cca0000040e0e2e000016132832000017123ffbffffc90e4fd2000097)) u_depth3 (.clk(clk), .rst(rst), .x(a3), .xv(av3), .xr(ar3), .y(b3), .yv(bv3), .yr(br3));
     wire [63:0] c3;  wire cv3, cr3;
@@ -50,10 +50,10 @@ module cam_stream_net (
         .WEIGHTS(1024'h70df46f55ed0910254f09607ef13d32b61030f0d0fb2dbe99932c0e0c0b254919f2a5b3f0d1c4a4f0f13f2f30ff307f09c1c1cd52ed3e70573175919b92c01b396e05b1ced400312012eb9d19e62b939e391bad9519fbd0b5d12f9fcf2cfd050fef022f4c6bf70212193a5ffbef10b12d901c3e937d02b44aa2909e2d2f12023),
         .CONSTANTS(768'heca21ffffd80ee7c1fffffd0f3c4e00005c0e4dae0000660e435000004e0f0d63fffff40ed8dc00002a0f1e5dfffff90ebd240000200ee3120000860e2fdc0000c20f31e20000280ed5500000050e866e0000690ed06400003f0f4cec000046)) u_point3 (.clk(clk), .rst(rst), .x(b3), .xv(bv3), .xr(br3), .y(c3), .yv(cv3), .yr(cr3));
     // layer 5: 16 -> 32 channels, 8 x 8 -> 8 x 8, 9 + 32 multipliers
-    wire [575:0] a4;  wire av4, ar4;
-    st_window #(.N(8), .W(64), .S(1), .C(4), .Q(0)) u_window4 (.clk(clk), .rst(rst), .d(c3), .dv(cv3), .dr(cr3), .q(a4), .qv(av4), .qr(ar4));
+    wire [35:0] a4;  wire av4, ar4;
+    st_fold #(.N(8), .C(16), .P(1), .A(4)) u_window4 (.clk(clk), .rst(rst), .d(c3), .dv(cv3), .dr(cr3), .q(a4), .qv(av4), .qr(ar4));
     wire [63:0] b4;  wire bv4, br4;
-    st_layer #(.DEPTHWISE(1), .SHARED(0), .P(1), .F(16), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(576),
+    st_layer #(.DEPTHWISE(1), .SHARED(0), .FOLDED(1), .P(1), .F(16), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(36),
         .WEIGHTS(576'h31634733fc0f3215473a0ec59c2e2d0ec376ad9ce0f37be2d57e3bbff0254717426075333c0e91bb336b73c1aa9d93ec4159d0164ebb51a7f960e9eac3e152ef011072d24591f451),
         .CONSTANTS(768'hefc95ffffda0ee9b20000010f25d60000500ffccbffffff0f145000003b0fc31a0000060ee6f3ffffd713d647ffffc80ed8b80000850ebebbffffff0f206c0000360ab49800001d0e5ae200000a0a67520000180a54c3fffff10fbbd9ffffeb)) u_depth4 (.clk(clk), .rst(rst), .x(a4), .xv(av4), .xr(ar4), .y(b4), .yv(bv4), .yr(br4));
     wire [127:0] c4;  wire cv4, cr4;
@@ -61,10 +61,10 @@ module cam_stream_net (
         .WEIGHTS(2048'h2dff49457f01b62ed7f65320124dd04c71100134ed01f5fd2da9f1f24c3ffccc6b300fb7aa2cfd5112339efec43f95c32743e4fac0fedc9170291e10cdee000001454510d7103d50c7c0d50e41fff02cc222dacf0fd097fcec241c3553d44d9005f50f9302fdd0eb776e531dfe614b0ded04dd917f0fc7d9fe0e02fe2110e95d3e29beb242b0e36e9a031cba54434a31763def5fb92ff7a377994539f4f1405fe2dccaf37022ef1defd0ed536b32d2f9f7bc3202329f49ddd32011cefad929dd47291f4dc3def0e794dd051d41f02333f2ef2c0b33d57de67e0020340e0fec117611dee9e40ef5f0b402a4d43e57c341e7fbd249ecf352c2d915d79cf3df49d1),
         .CONSTANTS(1536'ha4e7dffffdb0fc431ffffea0b3b37fffff30f70bc00001c0f88ba0000190f30b200001b0f73ac0000070a43f80000110a2cd9ffffcd0f4f180000030ee8e7ffffee0fecc7ffffe00b15220000040f0a9fffffc00f6869ffffda0aa9fa0000090fe45c0000040fd5a1ffffdd0f0827fffff90ea749ffffe40a77c20000000aa69bffffef0f523e0000170a09be00003f0a608e00000d0f7245ffffcf0a3de7ffffdc0ae29e00000c0f1757ffffdb0fb69dffffd60a109a00000d0a2862000030)) u_point4 (.clk(clk), .rst(rst), .x(b4), .xv(bv4), .xr(br4), .y(c4), .yv(cv4), .yr(cr4));
     // layer 6: 32 -> 32 channels, 8 x 8 -> 8 x 8, 18 + 64 multipliers
-    wire [1151:0] a5;  wire av5, ar5;
-    st_window #(.N(8), .W(128), .S(1), .C(4), .Q(0)) u_window5 (.clk(clk), .rst(rst), .d(c4), .dv(cv4), .dr(cr4), .q(a5), .qv(av5), .qr(ar5));
+    wire [71:0] a5;  wire av5, ar5;
+    st_fold #(.N(8), .C(32), .P(2), .A(4)) u_window5 (.clk(clk), .rst(rst), .d(c4), .dv(cv4), .dr(cr4), .q(a5), .qv(av5), .qr(ar5));
     wire [127:0] b5;  wire bv5, br5;
-    st_layer #(.DEPTHWISE(1), .SHARED(0), .P(2), .F(16), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(1152),
+    st_layer #(.DEPTHWISE(1), .SHARED(0), .FOLDED(1), .P(2), .F(16), .I(9), .G(1), .AI(4), .AO(4), .WB(4), .SB(16), .XW(72),
         .WEIGHTS(1152'hddacdace9ddda0caf9abcdf97763122147379ba9bcee0719eeb9e7734521443327414557915f33147335e0399974764734c53943e45d9dabecbdbcebe10bd9735425320645735626725726537323223327715734d259c920e314655cf2ca9aebcedab9c32024637fd90eded01fb22931b746747557c9b99e9adce0fefab9715505627ceeafb9dccfe0fd009de9debbdc),
         .CONSTANTS(1536'heb3860000670f74560000750f79e40000160aad57ffffc80f2eda0000590a09e00000180fd49dfffff30f7319ffffdc0eaf6fffffca0b27adffffef06be07fffff50fa097ffffe20f3bba0000570b1c340000320b1361ffffed0fce17ffffdc0e6f25ffffa90fc12bfffff40edd35ffffd30b5e7bffffff0a1203fffff70fcda60000470f94a1ffffdc0b5b240000280aca3c0000150eebbfffffd40eef3e0000550edf280000760a06dfffffea0fda6400004e0a81400000350f14fe000068)) u_depth5 (.clk(clk), .rst(rst), .x(a5), .xv(av5), .xr(ar5), .y(b5), .yv(bv5), .yr(br5));
     wire [127:0] c5;  wire cv5, cr5;

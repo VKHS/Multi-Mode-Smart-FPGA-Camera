@@ -5,8 +5,28 @@
   "pictures": 500,
   "sums": 5010,
   "different": 0,
-  "clocks_per_picture": 1091.46,
-  "clocks_single": 2319,
+  "clocks_per_picture": 1089.0,
+  "clocks_single": 2317,
+  "interrupted": false
+ },
+ {
+  "task": "fashion",
+  "profile": "w25_r32",
+  "pictures": 500,
+  "sums": 5010,
+  "different": 0,
+  "clocks_per_picture": 1089.0,
+  "clocks_single": 2317,
+  "interrupted": false
+ },
+ {
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "pictures": 200,
+  "sums": 2010,
+  "different": 0,
+  "clocks_per_picture": 4168.0,
+  "clocks_single": 7772,
   "interrupted": false
  }
 ]

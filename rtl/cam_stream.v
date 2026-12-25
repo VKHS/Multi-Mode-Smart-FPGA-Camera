@@ -100,12 +100,100 @@ module st_window #(parameter N = 32, parameter W = 8, parameter S = 1, parameter
     endgenerate
 endmodule
 
+// The same windows, folded, for a layer that computes P of its C channels per clock. The last layers have many channels and few pixels, so their depthwise
+// step takes one or two channels per clock, and a window of all channels would be thousands of registers and wires for nothing. Here only the two lines
+// above have the full width; the two columns to the left lie in a small memory, one word for every part of the channels. For stride 1.
+//
+// Row 0 is only stored, a pixel per clock. From row 1 on a pixel takes F = C / P clocks, one per part: the three pixels at column c complete the windows
+// around column c - 1. At the start of a row there is no such window; instead the last one of the row before leaves, with zeros at its right. Row N has
+// no pixels, zeros take their place, and one position behind it the last window leaves: N + (N N + 1) F clocks for a picture.
+module st_fold #(parameter N = 8, parameter C = 64, parameter P = 1, parameter A = 4) (
+    input  wire             clk, rst,
+    input  wire [C*A-1:0]   d, input wire dv, output wire dr,
+    output reg  [9*P*A-1:0] q, output reg qv, input wire qr          // position k = 3 row + column in bits P A k ...
+);
+    localparam F = C / P, B = $clog2(N + 1), FB = $clog2(F), W = P*A;
+    reg  [B-1:0]     r, c;
+    reg  [FB-1:0]    f;
+    (* ram_style = "distributed" *) reg [2*C*A-1:0] line [0:(1<<B)-1];   // {row r - 2, row r - 1} for every column
+    (* ram_style = "distributed" *) reg [6*W-1:0]   old  [0:(1<<FB)-1];  // {column c - 1, column c - 2} for every part, each {row r, row r - 1, row r - 2}
+    wire             store = r == 0, tail = c == N, need = r != N, lastf = store || f == F - 1;
+    wire             give  = r > 1 || (r == 1 && c != 0);
+    wire             step  = (dv || !need) && (!give || !qv || qr);
+    assign dr = step && need && lastf;
+    wire [2*C*A-1:0] up   = line[c];
+    wire [9:0]       part = f;
+    wire [W-1:0]     n0, n1, n2;                                     // one part of the new column: rows r - 2, r - 1, r
+    st_pick #(W, F) u_n2 (.all(d), .k(part), .y(n2));
+    st_pick #(W, F) u_n1 (.all(up[0 +: C*A]), .k(part), .y(n1));
+    st_pick #(W, F) u_n0 (.all(up[C*A +: C*A]), .k(part), .y(n0));
+    wire [3*W-1:0]   now  = {need ? n2 : {W{1'b0}}, n1, r > 1 ? n0 : {W{1'b0}}};
+    wire [6*W-1:0]   was  = old[f];
+    wire             edge_ = c == 0 || tail;                         // the window at the right border of the row before, or of the last row
+    wire [3*W-1:0]   right = edge_ ? {3*W{1'b0}} : now, middle = was[3*W +: 3*W], left = c == 1 ? {3*W{1'b0}} : was[0 +: 3*W];
+    always @(posedge clk) begin
+        if (qr) qv <= 1'b0;
+        if (step) begin
+            if (lastf && need) line[c] <= {up[0 +: C*A], d};
+            old[f] <= {now, middle};
+            if (give) begin
+                q  <= {right[2*W +: W], middle[2*W +: W], left[2*W +: W], right[W +: W], middle[W +: W], left[W +: W], right[0 +: W], middle[0 +: W], left[0 +: W]};
+                qv <= 1'b1;
+            end
+            f <= lastf ? 0 : f + 1'b1;
+            if (lastf) begin
+                c <= tail || (c == N - 1 && need) ? 0 : c + 1'b1;
+                if (tail) r <= 0;
+                else if (c == N - 1 && need) r <= r + 1'b1;
+            end
+        end
+        if (rst) begin
+            r <= 0;   c <= 0;   f <= 0;   qv <= 1'b0;
+        end
+    end
+endmodule
+
+// Colour pictures arrive as bytes, red, green, blue. Three of them become one pixel.
+module st_pixel (
+    input  wire        clk, rst,
+    input  wire [7:0]  d, input wire dv, output wire dr,
+    output reg  [23:0] q, output reg qv, input wire qr
+);
+    reg [1:0] n;
+    assign dr = !qv || qr;
+    always @(posedge clk) begin
+        if (qr) qv <= 1'b0;
+        if (dv && dr) begin
+            q  <= {d, q[23:8]};
+            n  <= n == 2'd2 ? 2'd0 : n + 2'd1;
+            qv <= n == 2'd2;
+        end
+        if (rst) begin
+            n  <= 2'd0;
+            qv <= 1'b0;
+        end
+    end
+endmodule
+
+// The channels of the first layer read the colours RGBRGBRG, group after group, as in the other designs. This is only wiring.
+module st_colours #(parameter C = 24) (input wire [9*24-1:0] a, output wire [9*8*C-1:0] x);
+    genvar n, c;
+    generate
+        for (n = 0; n < 9; n = n + 1) begin : position
+            for (c = 0; c < C; c = c + 1) begin : channel
+                assign x[(n*C + c)*8 +: 8] = a[(n*3 + (c % 8) % 3)*8 +: 8];
+            end
+        end
+    endgenerate
+endmodule
+
 // Sums of products, folded: F = channels of the result / P parts, G groups of I inputs per part. In every clock P sums of I products grow.
 //   pointwise: the input is one pixel of G I channels. depthwise: I = 9, G = 1, and every part sees its own P channels of the window.
 // Then offset, multiplication and shift (cam_lane.v) bring every sum back to AO bits.
 module st_layer #(
     parameter DEPTHWISE = 0, parameter P = 4, parameter F = 4, parameter I = 8, parameter G = 1, parameter AI = 4, parameter AO = 4, parameter WB = 4, parameter SB = 20,
     parameter SHARED = 0,                                          // depthwise: all channels read the same input (the first layer of a grey picture)
+    parameter FOLDED = 0,                                          // depthwise: the windows come from st_fold, one part of the channels after the other
     parameter XW = 32,                                             // bits of the input word
     parameter QA = 4,                                              // the queue behind the lanes holds 2^QA pixels
     parameter [F*G*P*I*WB-1:0] WEIGHTS = 0, parameter [F*P*48-1:0] CONSTANTS = 0
@@ -121,7 +209,7 @@ module st_layer #(
     wire          lastg = g == G - 1, lastf = f == F - 1;
     wire          go    = xv && (f != 0 || g != 0 || room != 0);
     wire          take  = yv && yr;
-    assign xr = go && lastg && lastf;
+    assign xr = FOLDED ? go : go && lastg && lastf;
     always @(posedge clk) begin
         if (go) begin
             g <= lastg ? 0 : g + 1'b1;
@@ -132,7 +220,9 @@ module st_layer #(
             f <= 0;   g <= 0;   room <= 1 << QA;
         end
     end
-    // clock 1: operands. clock 2: products. clock 3: sum of the products. clock 4: running sum
+    // clock 1: operands. clock 2: products. clock 3: sum of the products. clock 4: running sum.
+    // More than sixteen products are a long way for one clock: then sums of eight come first, and everything behind them one clock later
+    localparam E  = I > 16 ? 1 : 0;
     localparam CW = XW / 9;                                        // depthwise: bits of one position of the window
     wire [P*I*WB-1:0] w;
     wire [P*I*AI-1:0] xs;
@@ -140,22 +230,24 @@ module st_layer #(
     reg  [P*I*WB-1:0] w1;
     reg  [P*I*AI-1:0] x1;
     reg  [P*48-1:0]   kr;
-    reg  [3:0]        v, first, last;
-    reg  [FB-1:0]     f1, f2, f3;
+    reg  [3+E:0]      v, first, last;
+    reg  [FB-1:0]     f1, f2, f3, f4;
+    wire [9:0]  part_f = f, part_sum = E ? f4 : f3, group = g, row = f*G + g;    // the addresses of st_pick have ten bits
     genvar q, n;
     generate
-        st_pick #(P*I*WB, F*G) u_weights (.all(WEIGHTS), .k(f*G + g), .y(w));
-        st_pick #(P*48, F) u_constants (.all(CONSTANTS), .k(f3), .y(k));
+        st_pick #(P*I*WB, F*G) u_weights (.all(WEIGHTS), .k(row), .y(w));
+        st_pick #(P*48, F) u_constants (.all(CONSTANTS), .k(part_sum), .y(k));
         if (DEPTHWISE) begin : window
             for (n = 0; n < 9; n = n + 1) begin : position
                 wire [P*AI-1:0] c;
                 if (SHARED) assign c = {P{x[n*AI +: AI]}};
-                else st_pick #(P*AI, F) u_channels (.all(x[n*CW +: CW]), .k(f), .y(c));
+                else if (FOLDED) assign c = x[n*CW +: CW];
+                else st_pick #(P*AI, F) u_channels (.all(x[n*CW +: CW]), .k(part_f), .y(c));
                 for (q = 0; q < P; q = q + 1) assign xs[(q*9 + n)*AI +: AI] = c[q*AI +: AI];
             end
         end else begin : pixel
             wire [I*AI-1:0] c;
-            st_pick #(I*AI, G) u_inputs (.all(x), .k(g), .y(c));
+            st_pick #(I*AI, G) u_inputs (.all(x), .k(group), .y(c));
             assign xs = {P{c}};
         end
     endgenerate
@@ -163,10 +255,10 @@ module st_layer #(
         w1    <= w;
         x1    <= xs;
         kr    <= k;
-        v     <= rst ? 4'd0 : {v[2:0], go};
-        first <= {first[2:0], g == 0};
-        last  <= {last[2:0], lastg};
-        f1 <= f;   f2 <= f1;   f3 <= f2;
+        v     <= rst ? 0 : {v[2+E:0], go};
+        first <= {first[2+E:0], g == 0};
+        last  <= {last[2+E:0], lastg};
+        f1 <= f;   f2 <= f1;   f3 <= f2;   f4 <= f3;
     end
     wire [P*8-1:0] b;
     generate
@@ -174,10 +266,28 @@ module st_layer #(
             reg signed [AI+WB-1:0] m [0:I-1];
             reg signed [SB-1:0]    t, s;
             reg signed [SB-1:0]    c;
-            integer j;
-            always @(*) begin
-                c = 0;
-                for (j = 0; j < I; j = j + 1) c = c + m[j];
+            if (E) begin : two_steps
+                reg signed [SB-1:0] eight [0:(I + 7)/8 - 1];
+                for (n = 0; n < (I + 7)/8; n = n + 1) begin : some
+                    reg signed [SB-1:0] a;
+                    integer j;
+                    always @(*) begin
+                        a = 0;
+                        for (j = 8*n; j < 8*n + 8 && j < I; j = j + 1) a = a + m[j];
+                    end
+                    always @(posedge clk) eight[n] <= a;
+                end
+                integer i;
+                always @(*) begin
+                    c = 0;
+                    for (i = 0; i < (I + 7)/8; i = i + 1) c = c + eight[i];
+                end
+            end else begin : one_step
+                integer j;
+                always @(*) begin
+                    c = 0;
+                    for (j = 0; j < I; j = j + 1) c = c + m[j];
+                end
             end
             for (n = 0; n < I; n = n + 1) begin : product
                 wire signed [WB-1:0] wn = w1[(q*I + n)*WB +: WB];
@@ -187,7 +297,7 @@ module st_layer #(
             end
             always @(posedge clk) begin
                 t <= c;
-                s <= t + (first[2] ? {SB{1'b0}} : s);
+                s <= t + (first[2+E] ? {SB{1'b0}} : s);
             end
             cam_lane u_lane (.clk(clk), .a({{(25-SB){s[SB-1]}}, s}), .b(kr[48*q +: 25]), .m(kr[48*q + 25 +: 17]), .s(kr[48*q + 42 +: 4]), .y(b[8*q +: 8]));
         end
@@ -205,7 +315,7 @@ module st_layer #(
         end
     endgenerate
     always @(posedge clk) begin
-        d  <= rst ? 8'd0 : {d[6:0], v[3] && last[3]};
+        d  <= rst ? 8'd0 : {d[6:0], v[3+E] && last[3+E]};
         zv <= 1'b0;
         if (d[6]) begin
             for (h = 0; h < F; h = h + 1) if (e == h) z[h*P*AO +: P*AO] <= now;
@@ -254,8 +364,9 @@ module st_classes #(parameter PIXELS = 64, parameter CH = 32, parameter K = 10, 
     reg  signed [T:0]    a;
     reg  signed [T+8:0]  m;
     reg  signed [31:0]   s, r, top;
-    st_pick #(8, K*CH) u_weights (.all(WEIGHTS), .k(k*CH + c), .y(wk));
-    st_pick #(32, K) u_offsets (.all(OFFSETS), .k(k3), .y(ok));
+    wire [9:0]           at = k*CH + c, at3 = k3;
+    st_pick #(8, K*CH) u_weights (.all(WEIGHTS), .k(at), .y(wk));
+    st_pick #(32, K) u_offsets (.all(OFFSETS), .k(at3), .y(ok));
     always @(posedge clk) begin
         done <= 1'b0;
         if (evalid && eready) evalid <= 1'b0;
@@ -287,7 +398,7 @@ module st_classes #(parameter PIXELS = 64, parameter CH = 32, parameter K = 10, 
             done <= k4 == 4'd15;
         end
         if (rst) begin
-            n <= 0;   c <= 0;   k <= 4'd0;   busy <= 1'b0;   evalid <= 1'b0;   v <= 4'd0;   done <= 1'b0;
+            n <= 0;   c <= 0;   k <= 4'd0;   busy <= 1'b0;   evalid <= 1'b0;   v <= 4'd0;   done <= 1'b0;   best <= 16'd0;
         end
     end
 endmodule
@@ -308,7 +419,7 @@ module cam_stream (
     reg  [1:0]  state;
     reg  [23:0] count;
     reg  [63:0] word;
-    reg  [3:0]  left;                             // pixels of the word that still wait
+    reg  [3:0]  left;                             // bytes of the word that still wait
     reg  [9:0]  flight;                           // pictures between the first pixel and the last class
     reg         busy;
     reg  [31:0] clocks;
@@ -338,10 +449,10 @@ module cam_stream (
         end
         case (state)
             HEAD: if (beat) begin
-                count <= s_tdata[3:0] == 4'd1 ? s_tdata[55:32] : s_tdata[3:0] == 4'd2 ? {10'd0, s_tdata[47:34]} : 24'd3;
+                count <= s_tdata[3:0] == 4'd1 ? s_tdata[55:32] : s_tdata[3:0] == 4'd2 ? {10'd0, s_tdata[47:34]} + (s_tdata[4] ? {9'd0, s_tdata[47:34], 1'b0} : 24'd0) : 24'd3;
                 case (s_tdata[3:0])
                     4'd1, 4'd3: state <= SKIP;    // tables and layers: this circuit has its own
-                    4'd2:       state <= IMAGE;   // grey, eight pixels per word
+                    4'd2:       state <= IMAGE;   // eight bytes per word: grey pixels, or red, green and blue in turn
                     4'd5:       state <= STOP;
                     default:    state <= HEAD;
                 endcase
