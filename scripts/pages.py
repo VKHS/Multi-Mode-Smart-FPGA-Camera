@@ -213,8 +213,8 @@ def overview():
     for tag in done:
         s, r = of(tag)
         n, m = s["pictures"], s["modes"]
-        pc = lambda a: f"{100 * a['right'] / n:.2f} %"
-        rows.append([f"**[{s['dataset']}]({tag}/README.md)**", badge(tag), *(pc(m[k]) for k in ("eco", "fast", "balanced", "accurate")), pc(s["auto"]), pc(m["stream"]) if "stream" in m else ""])
+        pc = lambda a: f"{100 * a['right'] / n:.2f}"
+        rows.append([f"**[{s['dataset']}]({tag}/README.md)**<br>{badge(tag)}", *(pc(m[k]) for k in ("eco", "fast", "balanced", "accurate")), pc(s["auto"]), pc(m["stream"]) if "stream" in m else ""])
         more.append([f"[{s['dataset']}]({tag}/README.md)", len({q["implementation"] for q in r}), f"{sum(int(q['pictures']) for q in r):,}", f"{sum(int(q['sums']) for q in r):,}", sum(int(q["different"]) for q in r)])
     return f"""<!-- Written by scripts/pages.py. Do not edit. -->
 # Results
@@ -223,9 +223,9 @@ def overview():
 
 Every dataset has a folder with a page of its own: accuracy, every single answer, confusions, clocks, and how many pictures each implementation has computed.
 
-{table(['dataset', 'tag, last run', '`eco`', '`fast`', '`balanced`', '`accurate`', '`auto`', '`stream`'], rows, ['---', '---'] + ['---:'] * 6)}
+{table(['dataset,&nbsp;tag,&nbsp;last&nbsp;run', '`eco` %', '`fast` %', '`balanced` %', '`accurate` %', '`auto` %', '`stream` %'], rows, ['---'] + ['---:'] * 6)}
 
-Accuracy on {of(done[0])[0]['pictures']:,} test pictures each, with the integers that the logic computes. The same integers come out of all implementations, in Python, C++, Verilog and HLS C++:
+Right answers in per cent, of {of(done[0])[0]['pictures']:,} test pictures each, with the integers that the logic computes. The same integers come out of all implementations, in Python, C++, Verilog and HLS C++:
 
 {table(['dataset', 'implementations', 'pictures computed', 'sums compared', 'differ'], more, ['---'] + ['---:'] * 4)}
 
