@@ -2,8 +2,10 @@
 #   tclsh stand_in.tcl <script> <file for the calls> [arguments of the script]
 proc unknown {name args} {
     puts $::log [linsert $args 0 $name]
+    if {[info exists ::env(OLD_VIVADO)] && "inline_hdl" in $args} { error "Illegal value 'inline_hdl' specified for argument '-type'" }
     switch -glob $name {
         get_board_parts { return "" }
+        get_parts       { return [expr {[info exists ::env(UNKNOWN_CHIP)] ? "" : [lindex $args end]}] }
         get_property    { return [expr {[lindex $args 0] eq "PROGRESS" ? "100%" : [lindex $args 0] eq "SLACK" ? 0.7 : ""}] }
         get_bd_* - get_runs - get_ports - get_files - current_* - create_bd_cell { return [lindex $args end] }
         launch_runs     {                                       ;# what the implementation would leave behind

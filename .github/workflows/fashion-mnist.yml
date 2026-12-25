@@ -3,7 +3,7 @@ name: fashion-mnist
 on:
   push:
     branches: [main]
-    paths: [camnet/**, hls/**, overlay/rtl/**, ps/**, pynq/smartcam.py, reproduce.py, results/fashion-mnist/**, rtl/**, sim/**, tb/**, weights/fashion*, .github/workflows/fashion-mnist.yml, .github/workflows/dataset.yml]
+    paths: [camnet/**, hls/**, overlay/rtl/**, ps/**, pynq/smartcam.py, reproduce.py, rtl/**, sim/**, tb/**, weights/fashion*, "!**/README.md", results/fashion-mnist/**, .github/workflows/fashion-mnist.yml, .github/workflows/dataset.yml]
   workflow_dispatch:
     inputs:
       serial:

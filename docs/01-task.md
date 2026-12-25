@@ -6,7 +6,7 @@ first **entirely on the processor**, then with the neural network **in programma
 The second half of the title is *multi-mode*. A single network is a single compromise between speed and accuracy. A camera that watches an empty corridor should spend little; the moment something appears, it should look carefully. So the camera carries
 several networks, called **profiles**, and changes between them from one frame to the next, without loading anything into the chip.
 
-<p align="center"><img src="../figures/diagrams/overview.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/overview.png" alt="A frame of the webcam on its way through processor and logic to the answer, and what the four modes change: size of the picture, width, products, time, right answers." width="100%"></p>
 
 ## 1.1 Image classification in five steps
 
@@ -37,7 +37,7 @@ the accurate one is asked when the fast one is not sure.
 
 A system with a processor, a DMA, an accelerator and a trained network has many places for an error. So the difficulty rises step by step. Every step uses the same programs; only the pictures change.
 
-<p align="center"><img src="../figures/results/samples.png" width="100%"></p>
+<p align="center"><img src="../figures/results/samples.png" alt="Pictures of MNIST, Fashion-MNIST, CIFAR-10 and Tiny ImageNet, and the sizes at which the profiles read them." width="100%"></p>
 
 | step | dataset | why |
 |---|---|---|

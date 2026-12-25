@@ -20,7 +20,7 @@ A computed picture has no secrets. It is known to the last pixel how it was made
 
 [`camnet/known.py`](../camnet/known.py) builds networks by hand that fit the architectures, modes and commands of this project. One of them **counts white pixels**, another one finds the **direction of a line**, a third only **moves bytes** from one place to another.
 
-<p align="center"><img src="../figures/diagrams/known_networks.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/known_networks.png" alt="Two networks made by hand with the maps after their layers: one counts white pixels, the other finds the direction of a line." width="100%"></p>
 
 The counting network turns every white pixel into the value $A = 15$. A step of two adds the four pixels of a square, so the sum over a map stays the same through all layers: $A \cdot n$ for $n$ white pixels. The classifier gives class $c$ the weight $k \cdot (c - m)$ in each of its $C$ channels and the offset $-ACk \cdot c^2/2$. Its score is
 
@@ -44,7 +44,7 @@ Step 7 of the [smoke test](15-tests.md#151-the-smoke-test) is this network. It i
 
 The trained networks have no formula, but they can be pushed to the edges of the arithmetic. [`stimuli()`](../camnet/synthetic.py) draws pictures that no camera takes: black, white, checks, a single white pixel in each corner, every byte in a row.
 
-<p align="center"><img src="../figures/diagrams/stimuli.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/stimuli.png" alt="Pictures at the edges of the arithmetic: black, white, checks, lines, single pixels, every byte, slopes, noise and pure colours." width="100%"></p>
 
 For small profiles there is a judge of its own, `by_the_book()`: the network once more in two dozen lines of plain Python, with loops and Python's unlimited integers, written from the text of Chapter 5 and not from the NumPy code.
 
@@ -91,7 +91,7 @@ All ten are found, each by at least one of the four judges. The last column show
 
 `shapes` is a dataset like the others, with a network, four modes and 60,000 + 10,000 pictures, only that [`camnet/synthetic.py`](../camnet/synthetic.py) computes it in three seconds instead of downloading it. Ten shapes of the same area appear in a random place, size and angle, more or less bright, in more or less noise:
 
-<p align="center"><img src="../figures/diagrams/shapes.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/shapes.png" alt="The computed dataset: ten shapes of the same area, fainter from row to row in the same noise, and how often the best possible observer is right." width="100%"></p>
 
 The generator uses whole numbers only: random numbers from a counter, noise from a table of the normal distribution, edges from 4 × 4 points per pixel. So every machine produces the same bytes, tried with NumPy 1.17 to 2.5 on a PC and as 32-bit ARM code, and a checksum says so, as for the downloaded sets. Any factor can be held, and everything else stays as it is, down to the noise of each pixel:
 
@@ -128,7 +128,7 @@ The accuracy appears twice. *Counted* is the usual way: compare the answers with
 
 Now one factor changes: the shapes become fainter, in the same places and in the same noise.
 
-<p align="center"><img src="../figures/results/synthetic_limit.png" width="100%"></p>
+<p align="center"><img src="../figures/results/synthetic_limit.png" alt="Fainter and fainter shapes in the same noise: right answers of the four modes below the line of the best possible observer, and the contrast that each of them needs." width="100%"></p>
 
 The accurate mode needs <!-- v:observer behind accurate -->3.5<!-- /v --> dB more contrast than the best possible observer to give 75 % right answers, a factor of <!-- v:observer factor accurate -->1.5<!-- /v -->; the mode `eco` needs <!-- v:observer behind eco -->7.9<!-- /v --> dB, a factor of <!-- v:observer factor eco -->2.5<!-- /v -->. The short bars are 95 % intervals. Two things are visible here that no real dataset shows:
 
@@ -141,7 +141,7 @@ For comparison: the accurate mode knows the ten shapes by 35,448 weights of one 
 
 For every picture the true probability of every answer is known. So the claim of a network can be compared with the truth itself, not only with the share of right answers among many pictures:
 
-<p align="center"><img src="../figures/results/synthetic_truth.png" width="100%"></p>
+<p align="center"><img src="../figures/results/synthetic_truth.png" alt="The confidence that the modes claim against the true probability, and what the second looks of the adaptive mode correct, repeat and spoil." width="100%"></p>
 
 **The networks are too modest.** Where they claim 75 %, more than 90 % of their answers are right. About half of that is wanted: the training softens its labels ([Chapter 4](04-training.md)), so that even a certain answer should claim only 91 %. For the adaptive mode it means that its limit of 80 % is in truth one of about 95 %. So only <!-- v:looks all sure and wrong -->0.3<!-- /v --> % of the pictures get an answer that is sure and wrong, and the price is a second look for <!-- v:looks all asked -->64<!-- /v --> % of them.
 
@@ -151,7 +151,7 @@ On pictures with **nothing but noise** the networks for shapes are honest: they 
 
 ## 16.7 One factor at a time
 
-<p align="center"><img src="../figures/results/synthetic_factors.png" width="100%"></p>
+<p align="center"><img src="../figures/results/synthetic_factors.png" alt="Right answers of the four modes while one factor changes and the others are held: noise, size, place and angle of the shape." width="100%"></p>
 
 Everything else is held, so each panel shows the effect of one factor alone:
 
@@ -164,15 +164,15 @@ Everything else is held, so each panel shows the effect of one factor alone:
 
 In this section the pictures are real, and only what happens to them is computed: nine disturbances in known steps, from *not at all* to *ruined*, one at a time.
 
-<p align="center"><img src="../figures/diagrams/disturbances.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/disturbances.png" alt="One photo under nine disturbances in seven steps each: less light, less contrast, noise, out of focus, off the middle, turned, farther away, partly covered, half in shadow." width="100%"></p>
 
 The first 2,000 test pictures of every dataset went through all modes at every step. For CIFAR-10:
 
-<p align="center"><img src="../figures/results/synthetic_robust.png" width="100%"></p>
+<p align="center"><img src="../figures/results/synthetic_robust.png" alt="Right answers of the four modes on CIFAR-10 under each of the nine disturbances, from not at all to ruined." width="100%"></p>
 
 And for all four datasets, where the accurate mode is *not* the best one, which is better, and by how many points:
 
-<p align="center"><img src="../figures/results/synthetic_choice.png" width="100%"></p>
+<p align="center"><img src="../figures/results/synthetic_choice.png" alt="For every disturbance and every step, on four datasets: where the accurate mode is the best one, and where a smaller one is better and by how many points." width="100%"></p>
 
 * **In noise and out of focus, a smaller picture wins.** With noise of 32 grey levels the fast mode still reads <!-- v:stands mnist fast 32 noise -->59<!-- /v --> % of the digits, the accurate one <!-- v:stands mnist accurate 32 noise -->11<!-- /v --> %, which is guessing. For CIFAR-10 half as much noise is enough: `eco` <!-- v:stands cifar10 eco 16 noise -->61<!-- /v --> %, `accurate` <!-- v:stands cifar10 accurate 16 noise -->18<!-- /v --> %. Averaging makes the difference: a pixel of the small picture is the mean of several, which removes noise, and the fine details that a blur destroys were never part of it.
 * **Far away and in the shade, the large picture wins,** as one would expect. An object of half the size has a quarter of the pixels.
@@ -184,7 +184,7 @@ A webcam delivers far less noise than this at the input of the network, because 
 
 **A matter of training.** Is this the network, its few weights, its eight bits? The same MNIST network was trained once more with the same settings, except that every second training picture was darker, paler, blurred or noisy (`train/train.py mnist --sturdy`):
 
-<p align="center"><img src="../figures/results/synthetic_sturdy.png" width="100%"></p>
+<p align="center"><img src="../figures/results/synthetic_sturdy.png" alt="MNIST with less light, less contrast, noise and blur: the network that learned from clean pictures, and the one for which every second training picture was disturbed." width="100%"></p>
 
 <!-- table:sturdy -->
 | MNIST | `fast` | `fast`, sturdy | `accurate` | `accurate`, sturdy |

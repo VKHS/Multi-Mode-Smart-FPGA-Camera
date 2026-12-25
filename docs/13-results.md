@@ -6,7 +6,7 @@ This chapter compares. The numbers of a single dataset, with every answer, the c
 
 ## 13.1 Accuracy against time
 
-<p align="center"><img src="../figures/results/pareto.png" width="100%"></p>
+<p align="center"><img src="../figures/results/pareto.png" alt="Right answers against milliseconds per picture in the logic, every profile on the four datasets; the four modes are marked." width="100%"></p>
 
 Every point is a network that the chip can compute at any moment. The grey lines connect the four widths at one input size; the four modes are the points worth having.
 
@@ -80,7 +80,7 @@ pictures per second, but knows only one network each ([Section 10.5](10-streamin
 
 ## 13.3 Resources
 
-<p align="center"><img src="../figures/results/resources.png" width="100%"></p>
+<p align="center"><img src="../figures/results/resources.png" alt="Look-up tables, flip-flops, DSP slices and block memories of four designs, and their share of the chip." width="100%"></p>
 
 <!-- table:resources -->
 | block | module | look-up tables | flip-flops | DSP slices | block memories |

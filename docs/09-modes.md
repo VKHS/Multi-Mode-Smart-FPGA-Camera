@@ -4,13 +4,13 @@
 
 To run a layer, the engine needs to know how large it is, where its data lie, and how its numbers are scaled. The first two fit four words of 64 bits; the scales lie in a table, and the command says where.
 
-<p align="center"><img src="../figures/diagrams/words.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/words.png" alt="The fields of the commands RUN, LOAD and IMAGE: four words of 64 bits hold everything that the engine needs to know about a layer." width="100%"></p>
 
 Nothing about a network is built into the logic: not the number of layers, not the widths, the strides, the input size, the bits of the weights, or the number of classes. A profile is a list of seven or eight such commands.
 
 The DMA sends one continuous stream: the header of the picture, its pixels, the commands of the layers, the end. The engine does not know that "modes" exist. It executes what comes next:
 
-<p align="center"><img src="../figures/diagrams/modes.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/modes.png" alt="The four modes as lists of commands in the memory, and on the wire: the layers of a new mode follow the last word of the old one without a gap." width="100%"></p>
 
 For every mode there is one buffer in the external memory. Its commands are written once, when the program starts; per picture only the pixels change. `select("fast")` in Python stores a name. The next picture then goes into another buffer, and the DMA gets another start address. The change costs **zero clocks in the logic** and nothing is
 written into any table.
@@ -25,7 +25,7 @@ written into any table.
 | constants (offset, multiplier, shift) | own ones for every profile, 48 bits per channel |
 | commands | own ones, 33 words per picture |
 
-<p align="center"><img src="../figures/diagrams/tables.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/tables.png" alt="How full the four tables of the chip are with three networks and twelve modes: weights once per network, constants once per mode." width="100%"></p>
 
 The table of the weights is full: MNIST, Fashion-MNIST and CIFAR-10 together need exactly its 2,048 rows. The tables of the constants have 512 rows, and twelve modes would need 681. So the compiler lets three modes be *guests*: their constants travel with every picture, 776 to 1,520 words, which is 2 to 5 % of their time. It chooses the
 guests so that there are as few as possible. A camera with only one or two tasks has no guests.
@@ -38,7 +38,7 @@ An FPGA can load another circuit while it runs. Would it be better to have a spe
 
 The configuration of the XC7Z020 has 4.05 MB. The port through which the processor writes it takes 400 MB/s at most, and 145 MB/s have been measured with the usual driver [[20]](references.md). During that time the logic does nothing.
 
-<p align="center"><img src="../figures/results/switching.png" width="100%"></p>
+<p align="center"><img src="../figures/results/switching.png" alt="What a change costs, from nothing to milliseconds: another mode, a guest mode, another task, another circuit in a part of the chip or in the whole chip." width="100%"></p>
 
 <!-- table:switching -->
 | change to | what has to be loaded | time |
@@ -61,7 +61,7 @@ mode because *this* frame looks difficult may change with every frame. For it, o
 
 Since a change costs nothing, it can happen inside a frame:
 
-<p align="center"><img src="../figures/diagrams/adaptive.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/adaptive.png" alt="The adaptive mode: the fast network answers first, and only below the limit of the confidence the accurate one looks at the same frame." width="100%"></p>
 
 The sums of the classes become probabilities with a softmax, scaled by a constant that the training provides. The largest probability is the confidence. Below a limit, the same frame goes through the accurate network:
 
@@ -69,7 +69,7 @@ The sums of the classes become probabilities with a softmax, scaled by a constan
 \bar t = t_{fast} + q\,t_{accurate}, \qquad q = \text{share of pictures below the limit}
 ```
 
-<p align="center"><img src="../figures/results/cascade.png" width="100%"></p>
+<p align="center"><img src="../figures/results/cascade.png" alt="Right answers against the mean time per picture: the adaptive mode for every limit of the confidence, beside the four modes, on the four datasets." width="100%"></p>
 
 <!-- table:cascade -->
 | dataset | `fast` | `accurate` | adaptive, limit 0.8 | pictures with a second look |
@@ -88,7 +88,7 @@ The method is old; cascades of classifiers are known from face detection and hav
 
 It only works if the confidence means something. The figure compares it with the share of correct answers: all networks are a little *too modest*. They were trained with smoothed labels [[9]](references.md), which forbid complete certainty. That costs a few unnecessary second looks, but no wrong answers.
 
-<p align="center"><img src="../figures/results/calibration.png" width="100%"></p>
+<p align="center"><img src="../figures/results/calibration.png" alt="Confidence against the share of right answers, fast and accurate mode on the four datasets." width="100%"></p>
 
 ## 9.5 In Python
 

@@ -11,7 +11,7 @@ Activations are bytes, 0 to 255. Weights are signed, −127 to 127 (or −7 to 7
 y = \mathrm{clamp}\left(\left\lfloor \frac{(a+b)\,m}{2^{s}} \right\rfloor,\ 0,\ 255\right)
 ```
 
-<p align="center"><img src="../figures/diagrams/arithmetic.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/arithmetic.png" alt="From a sum to the next activation: add an offset, multiply by a scale, shift to the right, limit to 0 to 255. Addition and multiplication fit one DSP slice." width="100%"></p>
 
 In the trained network three things stand between the sum and the next activation: the normalisation $`(a' - \mu)\,\gamma/\sigma + \beta`$, the ReLU, and the division by the step of the next activation. All of them are linear or a clamp, so they collapse into one scale and one offset per channel, $`y = \mathrm{round}(c\,(a + d))`$, and
 
@@ -44,7 +44,7 @@ The multiplier of a DSP slice takes 25 × 18 bits. One product of two bytes uses
 
 Eight slices form a cascade: each adds its product to the sum of the slice below, over dedicated wires. At the end there is one 48-bit number with both sums in it, and here a problem appears. The lower sum $S_0$ has up to 19 bits, not 16, so it runs into the field of the upper one.
 
-<p align="center"><img src="../figures/diagrams/dsp_packing.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/dsp_packing.png" alt="Two products in one DSP slice: two pixels and a weight in the ports of the slice, the sum of eight slices, and the sum modulo 8 beside them that separates the two results again." width="100%"></p>
 
 The usual answers cost a lot: separate the fields after every product (and add in look-up tables), or use bits 18 apart (then $x_1$ no longer fits the 25-bit port). The answer here costs six look-up tables per product. What the upper field contains is $S_1 + k$ with $k = \lfloor S_0 / 2^{16} \rfloor$, a number between −4 and 3.
 Three bits are enough to say which one. So a second, tiny column beside the cascade computes $S_1$ once more, **modulo 8**: three bits of each factor, three bits of sum. The difference of the two is $k$:
@@ -59,7 +59,7 @@ With it both sums are exact. Nothing is approximated, and `tests/test_arithmetic
 
 The command of a layer has a flag for four-bit weights. They halve the memory of a layer; the clocks stay the same. Which layers tolerate it? `experiments/bits.py` coarsens one section of the finished CIFAR-10 network at a time, without training:
 
-<p align="center"><a href="../experiments/bits.py"><img src="../figures/results/bits.png" width="100%"></a></p>
+<p align="center"><a href="../experiments/bits.py"><img src="../figures/results/bits.png" alt="Right answers with fewer bits for the weights of the finished CIFAR-10 network: in all sections together, and in one section at a time." width="100%"></a></p>
 
 In the accurate mode seven bits everywhere cost almost nothing, six cost two points, and with four the network falls from 90 to 71 %. The right half shows why: nearly all of the loss comes from the depthwise weights. They are 4 % of all weights, but a filter has only nine of them, and an error in one of the nine stays in every value of its channel. A
 pointwise layer adds up hundreds of products, and their rounding errors cancel each other: four bits cost 0.2 to 1 point, and the two largest layers, two thirds of all weights, only 0.5 and 0.2. **The bits belong where nine numbers decide, and can be saved where hundreds are added.**

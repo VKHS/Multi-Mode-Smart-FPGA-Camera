@@ -26,7 +26,7 @@ python sim/test_hls.py                   # random networks, every word of every 
 python reproduce.py mnist --parts hls    # all test pictures of MNIST, all modes
 ```
 
-With Vitis HLS and Vivado (2022.1 or later; the part `xc7z020clg400-1` needs no licence):
+With Vitis HLS and Vivado, 2022.1 or later. [What they need](../vivado/README.md#before-the-first-run) is little: the devices of the Zynq-7000 family, and from 2026.1 on a licence file that costs nothing.
 
 ```bash
 # simulation, synthesis and export of all designs; reports in results/amd/

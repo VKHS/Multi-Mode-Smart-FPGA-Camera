@@ -20,7 +20,7 @@ python3 pynq/camera.py --network mine.npz
 
 [The page](../web/README.md) takes pictures as long as a button is held, eight per second. Two things are enough to begin with, and one of them can be the empty table. *Learn* takes less than a second, and from then on the page names what it sees. *Save mine.npz* writes the network for the board.
 
-<p align="center"><img src="../figures/lesson.jpg" width="100%"></p>
+<p align="center"><img src="../figures/lesson.jpg" alt="The page while it learns from the webcam: three things with their pictures, the button Learn, and the answer for what is in front of the camera." width="100%"></p>
 
 The pictures never leave the browser. What the page keeps of each is not even the picture, only the 896 numbers that the four modes have seen in it.
 
@@ -50,7 +50,7 @@ A fork is public. For photos that are not for everybody, take one of the other t
 
 ## 17.4 What learns, and why that is enough
 
-<p align="center"><img src="../figures/diagrams/lesson.png" width="100%"></p>
+<p align="center"><img src="../figures/diagrams/lesson.png" alt="What learns: the photos go through seven layers that stay as they are, and only the classifier with its 256 weights per class is new." width="100%"></p>
 
 The network for Tiny ImageNet had to tell 200 things apart, so its layers have learned to see what things have in common and what sets them apart. The last map, added up over the picture, is a description of the photo in 256 numbers, $s$. For ten classes or two hundred, the rest is one multiplication. In mode $m$ with $C_m$ channels:
 
@@ -72,7 +72,7 @@ Only the weights $W$ and the offsets $b_m$ have to be learned. That is a softmax
 
 A hard case, with photos that nobody of this project has taken: [TrashNet](https://github.com/garythung/trashnet) by Gary Thung and Mindy Yang, 2,527 photos of glass, paper, cardboard, plastic, metal and other waste. Glass and clear plastic look alike to people too. For every number of photos, ten lessons with photos drawn by lot. A fifth of each class, photos that follow one another, is never in the lesson and judges it ([`experiments/own.py`](../experiments/own.py)).
 
-<p align="center"><img src="../figures/results/own_classes.png" width="100%"></p>
+<p align="center"><img src="../figures/results/own_classes.png" alt="Six kinds of waste after lessons with five photos of each kind and more: right answers of the four modes, and what the network expects of itself against the exam." width="100%"></p>
 
 Left: the mean of ten lessons, the bands are one standard deviation wide on each side; the open marks are from [Section 17.6](#176-all-layers-learn-on), one lesson each. Right: the accurate mode, every single lesson. The means in per cent:
 
