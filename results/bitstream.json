@@ -137,17 +137,17 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 255342,
+  "switches": 257371,
   "cells": {
-   "LUT": 10618,
    "flip-flop": 10343,
+   "LUT": 10633,
    "CARRY4": 859,
-   "MUXF7/F8": 237,
+   "MUXF7/F8": 229,
    "LUT as shift register": 438,
    "LUT as memory": 880,
    "DSP48E1": 176,
    "RAMB18": 228,
-   "clock buffer": 9
+   "clock buffer": 7
   },
   "processor_inputs": {
    "constant 0": 1553,
@@ -188,12 +188,12 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 229177,
+  "switches": 230799,
   "cells": {
-   "LUT": 19057,
+   "LUT": 19007,
    "CARRY4": 1481,
    "flip-flop": 11751,
-   "MUXF7/F8": 1166,
+   "MUXF7/F8": 1169,
    "LUT as memory": 1960,
    "LUT as shift register": 53,
    "DSP48E1": 76,
@@ -238,14 +238,14 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 227973,
+  "switches": 225256,
   "cells": {
-   "LUT": 18760,
+   "LUT": 18896,
    "flip-flop": 11670,
    "CARRY4": 1469,
-   "MUXF7/F8": 1184,
-   "LUT as shift register": 57,
+   "MUXF7/F8": 1167,
    "LUT as memory": 1960,
+   "LUT as shift register": 57,
    "DSP48E1": 70,
    "clock buffer": 7
   },
@@ -321,17 +321,17 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 107899,
+  "switches": 108818,
   "cells": {
-   "LUT": 4209,
+   "LUT": 4100,
    "flip-flop": 2977,
    "CARRY4": 251,
-   "MUXF7/F8": 309,
-   "LUT as memory": 224,
+   "MUXF7/F8": 323,
    "LUT as shift register": 16,
+   "LUT as memory": 224,
    "DSP48E1": 2,
    "RAMB18": 228,
-   "clock buffer": 7
+   "clock buffer": 9
   },
   "processor_inputs": {
    "constant 0": 1552,
@@ -372,14 +372,14 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 408854,
+  "switches": 411083,
   "cells": {
-   "LUT": 29571,
-   "MUXF7/F8": 2201,
-   "flip-flop": 16829,
+   "LUT": 29462,
    "CARRY4": 1850,
-   "LUT as shift register": 113,
+   "flip-flop": 16829,
+   "MUXF7/F8": 2196,
    "LUT as memory": 4384,
+   "LUT as shift register": 113,
    "DSP48E1": 82,
    "clock buffer": 7
   },

@@ -53,7 +53,7 @@ A test that never fails proves nothing. So single bits were changed on purpose, 
 
 ## 12.4 The bits themselves
 
-The bitstreams of this repository are not made by AMD's tools but by open-source ones: Yosys, nextpnr, and a writer for the bit file in [`overlay/bitstream.py`](../overlay/bitstream.py) that uses the database of Project X-Ray. That is one more reason for a test that goes to the end.
+The bitstreams of this repository are not made by AMD's tools but by open-source ones: Yosys, nextpnr, and a writer for the bit file in [`overlay/bitstream.py`](../overlay/bitstream.py) that uses the database of Project X-Ray. From the same Verilog they come out [the same to the last bit](19-reproduce.md#196-the-bitstreams-from-the-verilog-to-the-last-bit), here and on GitHub's processors. But equal is not yet right, and that is one more reason for a test that goes to the end.
 
 [`overlay/readback.py`](../overlay/readback.py) reads a `.bit` file and turns it back into a circuit: every configuration bit that is set becomes a switch, a truth table, a flip-flop, a memory, or a DSP slice. It uses no file of the synthesis or the placement. The result is Verilog, and it goes into the same simulation as the original, with the
 same Python driver.
@@ -65,13 +65,13 @@ The second one showed in the same way, with one multiplier in the chip. Its weig
 16,384 × 2 bits. On a board both errors would have looked the same: plausible times, senseless answers, and nothing that points to a memory.
 
 <!-- table:bitstream -->
-| read back from | closed switches | look-up tables | flip-flops | DSP slices | block RAMs | sums | errors |
+| read back from | closed switches | look-up tables | flip-flops | DSP slices | BRAMs | sums | errors |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `smartcam.bit` | 255,342 | 10,618 | 10,343 | 176 | 114 | 720 | 0 |
-| `smartcam_serial.bit` | 107,899 | 4,209 | 2,977 | 2 | 114 | 80 | 0 |
-| `smartcam_stream.bit` | 229,177 | 19,057 | 11,751 | 76 | 0 | 60 | 0 |
-| `smartcam_stream_fashion.bit` | 227,973 | 18,760 | 11,670 | 70 | 0 | 60 | 0 |
-| `smartcam_stream_cifar10.bit` | 408,854 | 29,571 | 16,829 | 82 | 0 | 60 | 0 |
+| `smartcam.bit` | 257,371 | 10,633 | 10,343 | 176 | 114 | 720 | 0 |
+| `smartcam_serial.bit` | 108,818 | 4,100 | 2,977 | 2 | 114 | 80 | 0 |
+| `smartcam_stream.bit` | 230,799 | 19,007 | 11,751 | 76 | 0 | 60 | 0 |
+| `smartcam_stream_fashion.bit` | 225,256 | 18,896 | 11,670 | 70 | 0 | 60 | 0 |
+| `smartcam_stream_cifar10.bit` | 411,083 | 29,462 | 16,829 | 82 | 0 | 60 | 0 |
 <!-- end -->
 
 The files hold more look-up tables than the netlists in [Section 13.3](13-results.md#133-resources), because some of them only pass a signal on to a carry chain or a flip-flop.

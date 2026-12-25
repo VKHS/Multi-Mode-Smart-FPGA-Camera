@@ -12,6 +12,7 @@ The first complete version: one circuit for a whole family of quantized networks
 * Three strategies for the logic with one driver: one multiplier, one large engine, one circuit per layer. Each of them in Verilog and in HLS C++, and the same networks on the two ARM cores with NEON.
 * `python reproduce.py <dataset>` takes all 10,000 test pictures through every implementation and compares every sum with the published ones.
 * A test bench in plain Verilog with real pictures, for any simulator; scripts for Vitis HLS and Vivado; a container with fixed versions.
+* Five bitstreams from open tools. GitHub's processors build them again from the Verilog, the same to the last bit.
 * Your own classes on the same bitstream, taught in the browser, on a PC, or in a fork on GitHub's processors.
 * [A page](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/blob/main/web/README.md) that computes the same integers in a browser.
 * Nineteen [chapters](https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/blob/main/docs/README.md) and five notebooks; every number in them comes from a script.

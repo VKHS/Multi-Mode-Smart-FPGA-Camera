@@ -14,11 +14,11 @@ Each `.bit` is a complete configuration of the XC7Z020-1CLG400C. The `.hwh` next
 <!-- table:overlays -->
 | file | look-up tables | flip-flops | DSP slices | block memories | possible clock | clock used |
 |---|---:|---:|---:|---:|---:|---:|
-| `smartcam.bit` | 10,376 (20 %) | 10,343 (10 %) | 176 (80 %) | 114 (81 %) | 108 MHz | 100 MHz |
-| `smartcam_serial.bit` | 3,515 (7 %) | 2,977 (3 %) | 2 (1 %) | 114 (81 %) | 109 MHz | 100 MHz |
-| `smartcam_stream.bit` | 15,448 (29 %) | 11,751 (11 %) | 76 (35 %) | 0 (0 %) | 144 MHz | 100 MHz |
-| `smartcam_stream_fashion.bit` | 15,389 (29 %) | 11,670 (11 %) | 70 (32 %) | 0 (0 %) | 124 MHz | 100 MHz |
-| `smartcam_stream_cifar10.bit` | 27,316 (51 %) | 16,829 (16 %) | 82 (37 %) | 0 (0 %) | 105 MHz | 100 MHz |
+| `smartcam.bit` | 10,379 (20 %) | 10,343 (10 %) | 176 (80 %) | 114 (81 %) | 114 MHz | 100 MHz |
+| `smartcam_serial.bit` | 3,473 (7 %) | 2,977 (3 %) | 2 (1 %) | 114 (81 %) | 112 MHz | 100 MHz |
+| `smartcam_stream.bit` | 15,424 (29 %) | 11,751 (11 %) | 76 (35 %) | 0 (0 %) | 134 MHz | 100 MHz |
+| `smartcam_stream_fashion.bit` | 15,371 (29 %) | 11,670 (11 %) | 70 (32 %) | 0 (0 %) | 136 MHz | 100 MHz |
+| `smartcam_stream_cifar10.bit` | 27,293 (51 %) | 16,829 (16 %) | 82 (37 %) | 0 (0 %) | 123 MHz | 100 MHz |
 <!-- end -->
 
 | file | content |
@@ -42,6 +42,8 @@ overlay/build.sh multi
 python sim/test_bitstream.py build/overlay/multi/smartcam.bit --database $PRJXRAY_DB
 ```
 
+With the tools below the files come out with the SHA-256 in `SHA256SUMS`. The workflow [`bitstreams`](../.github/workflows/bitstreams.yml) shows it on GitHub's processors, and [Section 19.6](../docs/19-reproduce.md#196-the-bitstreams-from-the-verilog-to-the-last-bit) says what had to be arranged for it.
+
 | tool | version | what for |
 |---|---|---|
 | [Yosys](https://github.com/YosysHQ/yosys) | 0.33 | synthesis |
@@ -56,8 +58,10 @@ cmake . -B build -DARCH=himbaechel -DHIMBAECHEL_UARCH=xilinx \
 cmake --build build -j2
 ```
 
-The patch adds four things: the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others; a file with regions of the chip for parts of the design (`floorplan`);
-a factor for the space that the placer gives to every cell (`spread`); and a warmer start for the annealing that ends the placement (`anneal`). The last one matters where a design fills half of the chip. There the step that puts every cell into a legal place tears neighbours apart, and an annealing that takes only improvements within three tiles does not bring them
+The patch does five things. It adds the timing of the processing system's ports GP0 and HP0, taken from the same database, so that paths to and from the processor are optimised and reported like all others, a file with regions of the chip for parts of the design (`floorplan`),
+a factor for the space that the placer gives to every cell (`spread`), and a warmer start for the annealing that ends the placement (`anneal`). And it lets the router work on the parts of the chip one after the other. As threads they meet at long wires that reach into two parts, and then two runs can give two circuits.
+
+The warmer start matters where a design fills half of the chip. There the step that puts every cell into a legal place tears neighbours apart, and an annealing that takes only improvements within three tiles does not bring them
 together again. When it begins with moves over twelve tiles and accepts some that are worse, the wires of the CIFAR-10 chain get 38 % shorter, and that decides whether there is a file at all: with the same netlist and the same seed the router finished after twelve rounds, and without the option it still had 1,442 wires in use twice after eleven, more than after six. `bitstream.py` is written from the description of the file format in AMD's configuration guide [UG470](https://docs.amd.com/r/en-US/ug470_7Series_Config).
 
 Yosys 0.33 connects the parity inputs of a block memory with 72 data bits wrongly ([Section 12.4](../docs/12-verification.md#124-the-bits-themselves)). The design avoids that shape, so the version does not matter. The same holds for 36 Kb memories with a single data bit, for which nextpnr leaves out configuration bits.

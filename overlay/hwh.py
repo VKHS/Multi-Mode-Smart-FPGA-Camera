@@ -6,6 +6,7 @@ PYNQ reads from it the clock of the logic, the names and addresses of the blocks
 a block design; this overlay is described in Verilog (overlay/rtl), so the file comes from the tables below.
 """
 import argparse
+import os
 import time
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
@@ -59,6 +60,7 @@ def registers(indent):
 
 
 def hwh(mhz=100.0, core="cam_core", stamp=None):
+    stamp = stamp or time.asctime(time.gmtime(int(os.environ["SOURCE_DATE_EPOCH"])) if "SOURCE_DATE_EPOCH" in os.environ else time.localtime())
     d0, d1 = divisors(mhz)
     real = IO_PLL / d0 / d1
     port = lambda direction, name, net, *ends, **more: tag("PORT", dict(DIR=direction, NAME=name, SIGIS=more.pop("kind", "undef"), SIGNAME=net, **more), *(
@@ -98,7 +100,7 @@ def hwh(mhz=100.0, core="cam_core", stamp=None):
     ]
     pins = [tag("PORT", dict(DIR="O", LEFT=left, NAME=name, RIGHT=0, SIGIS="undef", SIGNAME=f"dma_{name}"),
                 tag("CONNECTIONS", {}, tag("CONNECTION", dict(INSTANCE="dma", PORT=name), indent=4), indent=3), indent=2) for name, left in (("led", 3), ("lamp", 2))]
-    root = tag("EDKSYSTEM", dict(EDWVERSION="1.2", TIMESTAMP=stamp or time.strftime("%a %b %d %H:%M:%S %Y"), VIVADOVERSION="none"),
+    root = tag("EDKSYSTEM", dict(EDWVERSION="1.2", TIMESTAMP=stamp, VIVADOVERSION="none"),
                tag("SYSTEMINFO", dict(ARCH="zynq", BOARD="tul.com.tw:pynq-z2:part0:1.0", DEVICE="7z020", NAME="smartcam", PACKAGE="clg400", SPEEDGRADE="-1"), indent=1),
                tag("EXTERNALPORTS", {}, *pins, indent=1), "  <EXTERNALINTERFACES/>", tag("MODULES", {}, *modules, indent=1))
     return ('<?xml version="1.0" encoding="UTF-8" standalone="no" ?>\n'

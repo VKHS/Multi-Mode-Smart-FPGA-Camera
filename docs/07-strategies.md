@@ -68,11 +68,11 @@ bitstream.
 | bitstream | `smartcam_serial.bit` | `smartcam.bit` | `smartcam_stream.bit` (MNIST) |
 | products per clock | 1 | 304 | 368 |
 | bits of weights, activations | 8 or 4, 8 | 8 or 4, 8 | 4, 4 |
-| look-up tables, of 53,200 | 3,515 (7 %) | 10,376 (20 %) | 15,448 (29 %) |
+| look-up tables, of 53,200 | 3,473 (7 %) | 10,379 (20 %) | 15,424 (29 %) |
 | flip-flops, of 106,400 | 2,977 (3 %) | 10,343 (10 %) | 11,751 (11 %) |
 | DSP slices, of 220 | 2 (1 %) | 176 (80 %) | 76 (35 %) |
 | block memories, of 140 | 114 (81 %) | 114 (81 %) | 0 (0 %) |
-| highest clock after routing | 109 MHz | 108 MHz | 144 MHz |
+| highest clock after routing | 112 MHz | 114 MHz | 134 MHz |
 | MNIST, width 0.25, per second at 100 MHz | 225 | 19,849 | 91,827 |
 | CIFAR-10, width 0.25, per second at 100 MHz | 50 | 7,138 | 23,992 |
 | CIFAR-10, width 1, per second at 100 MHz | 4.7 | 1,228 | does not fit |

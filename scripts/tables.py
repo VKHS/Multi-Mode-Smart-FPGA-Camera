@@ -8,6 +8,7 @@ A block between <!-- table:name --> and <!-- end --> is replaced as a whole, a v
 import csv
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -170,6 +171,19 @@ def overlays():
     return table(["file", "look-up tables", "flip-flops", "DSP slices", "block memories", "possible clock", "clock used"], rows, ["---"] + ["---:"] * 6)
 
 
+def seeds():
+    """How much of the clock is luck: results/overlay_seeds.json holds the runs of overlay/build.sh with other seeds, on GitHub's processors."""
+    names = {"multi": "multi-mode engine", "serial": "one multiplier", "stream_cifar10": "one circuit per layer, CIFAR-10"}
+    d, b = load("overlay_seeds"), load("overlay_build")
+    rows = []
+    for n, name in names.items():
+        v = d[n]
+        best = max(v, key=v.get)
+        assert abs(b[n]["mhz"] - v[best]) < 0.01, f"{n}: the file in overlay/ is not the one of the best seed"
+        rows.append([name, len(v), f"{min(v.values()):.0f} MHz", f"{statistics.median(v.values()):.0f} MHz", f"{v[best]:.0f} MHz (seed {best})"])
+    return table(["design", "seeds tried", "slowest", "median", "fastest, the one in the file"], rows, ["---"] + ["---:"] * 4)
+
+
 # ------------------------------------------------------------------ chapters 9 and 10
 def switching():
     d = load("reconfiguration")
@@ -241,7 +255,7 @@ def bitstream():
             raise Missing(f"bitstream.json, {n}")
         v, c = d[n], d[n]["cells"]
         rows.append([f"`{n}.bit`", f"{v['switches']:,}", f"{c['LUT']:,}", f"{c['flip-flop']:,}", c.get("DSP48E1", 0), f"{c.get('RAMB18', 0) / 2:g}", f"{sum(r['sums'] for r in v['rows']):,}", v["errors"]])
-    return table(["read back from", "closed switches", "look-up tables", "flip-flops", "DSP slices", "block RAMs", "sums", "errors"], rows, ["---"] + ["---:"] * 7)
+    return table(["read back from", "closed switches", "look-up tables", "flip-flops", "DSP slices", "BRAMs", "sums", "errors"], rows, ["---"] + ["---:"] * 7)
 
 
 # ------------------------------------------------------------------ chapters 13 and 14
@@ -301,7 +315,7 @@ def glance():
     return table(["dataset", "mode", "accuracy", "two ARM cores, NEON", "logic, 100 MHz", "pictures per second"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
 
 
-TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
+TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, seeds, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
 
 
 # ------------------------------------------------------------------ chapter 15
