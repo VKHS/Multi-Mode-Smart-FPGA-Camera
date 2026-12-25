@@ -4,6 +4,8 @@
     python sim/test_plain.py --write          # writes tb/vectors/ anew from the trained networks and the test pictures
     python sim/test_plain.py --only mnist_stream --simulator iverilog
 
+What stands in the registers and memories before the reset must not matter: Icarus begins with unknown values, Verilator with zeros and twice with random numbers.
+
 | files                      | accelerator               | pictures                                              |
 |----------------------------|---------------------------|-------------------------------------------------------|
 | `mnist_in.hex`, `_out.hex`   | multi-mode engine         | the first digit of MNIST in all four modes             |
@@ -79,8 +81,9 @@ def write():
         print(f"{name}: {len(a):,} words in, {len(b)} out")
 
 
-def simulate(name, simulator, gaps=False):
-    """Returns the last line of the test bench."""
+def simulate(name, simulator, gaps=False, seed=0):
+    """Returns the last line of the test bench. seed: Verilator begins with random numbers in all registers and memories instead of zeros. In Icarus they are
+    unknown at the beginning, in any case."""
     task, define = name.split("_")[0], DESIGN[name]
     circuit = "" if name not in ROW or task == "mnist" else f"_{task}"
     out = ROOT / "build" / "plain" / f"{simulator}_{define or 'ENGINE'}{circuit}"
@@ -92,14 +95,15 @@ def simulate(name, simulator, gaps=False):
         exe, build = ["vvp", str(out / "sim")], ["iverilog", "-g2005", "-s", "tb_smartcam", *d, "-o", str(out / "sim"), *sources]
     else:
         exe = [str(out / "Vtb_smartcam")]
-        build = ["verilator", "--binary", "--timing", "-j", "2", "-O3", "-Wno-fatal", "-Wno-lint", "-Wno-style", *d, "--Mdir", str(out), "--top-module", "tb_smartcam", *sources]
+        build = ["verilator", "--binary", "--timing", "-j", "2", "-O3", "--x-initial", "unique", "--x-assign", "unique", "-Wno-fatal", "-Wno-lint", "-Wno-style", *d, "--Mdir", str(out), "--top-module", "tb_smartcam", *sources]
     newest = max((ROOT / s).stat().st_mtime for s in sources)
     done = out / ("sim" if simulator == "iverilog" else "Vtb_smartcam")
     if not done.exists() or done.stat().st_mtime < newest:
         r = subprocess.run(build, cwd=ROOT, capture_output=True, text=True)
         if r.returncode or (simulator == "iverilog" and r.stderr):           # Icarus fills narrow port expressions with zeros, so its warnings count as errors
             raise RuntimeError((r.stdout + r.stderr)[-3000:])
-    r = subprocess.run([*exe, f"+in=tb/vectors/{name}_in.hex", f"+out=tb/vectors/{name}_out.hex", *(["+gaps"] if gaps else [])], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run([*exe, f"+in=tb/vectors/{name}_in.hex", f"+out=tb/vectors/{name}_out.hex", *(["+gaps"] if gaps else []),
+                        *([f"+verilator+rand+reset+{2 if seed else 0}", f"+verilator+seed+{seed or 1}"] if simulator == "verilator" else [])], cwd=ROOT, capture_output=True, text=True)
     return [line for line in r.stdout.splitlines() if line.startswith(("PASS", "FAIL"))][-1] if "PASS" in r.stdout or "FAIL" in r.stdout else r.stdout[-500:] + r.stderr[-500:]
 
 
@@ -118,11 +122,12 @@ def main():
             print(f"{simulator}: not installed")
             continue
         for name in a.only:
-            for gaps in (False, True)[:1 if a.no_gaps else 2]:
+            for gaps, seed in [(g, s) for s in ((0, 1, 2) if simulator == "verilator" else (0,)) for g in (False, True) if not (g and a.no_gaps)]:
                 t = time.time()
-                line = simulate(name, simulator, gaps)
+                line = simulate(name, simulator, gaps, seed)
                 bad += not line.startswith("PASS")
-                print(f"{simulator:9s} {name:13s} {'pauses at random' if gaps else 'no pauses':16s} {line}   {time.time() - t:.0f} s", flush=True)
+                start = "unknown" if simulator == "iverilog" else f"random {seed}" if seed else "zero"
+                print(f"{simulator:9s} {name:14s} start: {start:8s} {'pauses at random' if gaps else 'no pauses':16s} {line}   {time.time() - t:.0f} s", flush=True)
     return bad
 
 

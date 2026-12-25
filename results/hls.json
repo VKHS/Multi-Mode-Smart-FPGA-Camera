@@ -49,6 +49,15 @@
   "task": "mnist",
   "profile": "w50_r32",
   "bits": 8,
+  "numbers": "watched",
+  "words": 3860,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w50_r32",
+  "bits": 8,
   "numbers": "amd",
   "words": 3860,
   "different": 0
@@ -71,6 +80,15 @@
   "profile": "w25_r32",
   "bits": 8,
   "numbers": "checked",
+  "words": 2452,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w25_r32",
+  "bits": 8,
+  "numbers": "watched",
   "words": 2452,
   "different": 0
  },
@@ -109,6 +127,15 @@
   "task": "mnist",
   "profile": "w100_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 1940,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w100_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 1940,
   "different": 0
@@ -131,6 +158,15 @@
   "profile": "w75_r16",
   "bits": 8,
   "numbers": "checked",
+  "words": 1588,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w75_r16",
+  "bits": 8,
+  "numbers": "watched",
   "words": 1588,
   "different": 0
  },
@@ -169,6 +205,15 @@
   "task": "mnist",
   "profile": "w50_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w50_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -191,6 +236,15 @@
   "profile": "w25_r16",
   "bits": 8,
   "numbers": "checked",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "bits": 8,
+  "numbers": "watched",
   "words": 628,
   "different": 0
  },
@@ -253,6 +307,15 @@
   "task": "mnist",
   "profile": "w50_r32",
   "bits": 4,
+  "numbers": "watched",
+  "words": 3860,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w50_r32",
+  "bits": 4,
   "numbers": "amd",
   "words": 3860,
   "different": 0
@@ -275,6 +338,15 @@
   "profile": "w25_r32",
   "bits": 4,
   "numbers": "checked",
+  "words": 2452,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w25_r32",
+  "bits": 4,
+  "numbers": "watched",
   "words": 2452,
   "different": 0
  },
@@ -313,6 +385,15 @@
   "task": "mnist",
   "profile": "w100_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 1940,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w100_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 1940,
   "different": 0
@@ -335,6 +416,15 @@
   "profile": "w75_r16",
   "bits": 4,
   "numbers": "checked",
+  "words": 1588,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w75_r16",
+  "bits": 4,
+  "numbers": "watched",
   "words": 1588,
   "different": 0
  },
@@ -373,6 +463,15 @@
   "task": "mnist",
   "profile": "w50_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w50_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -395,6 +494,15 @@
   "profile": "w25_r16",
   "bits": 4,
   "numbers": "checked",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "bits": 4,
+  "numbers": "watched",
   "words": 628,
   "different": 0
  },
@@ -433,6 +541,15 @@
   "task": "mnist",
   "profile": "w50_r20",
   "bits": 8,
+  "numbers": "watched",
+  "words": 1520,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w50_r20",
+  "bits": 8,
   "numbers": "amd",
   "words": 1520,
   "different": 0
@@ -463,6 +580,15 @@
   "task": "mnist",
   "profile": "w50_r28",
   "bits": 8,
+  "numbers": "watched",
+  "words": 2960,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "mnist",
+  "profile": "w50_r28",
+  "bits": 8,
   "numbers": "amd",
   "words": 2960,
   "different": 0
@@ -517,6 +643,15 @@
   "task": "fashion",
   "profile": "w50_r32",
   "bits": 8,
+  "numbers": "watched",
+  "words": 3860,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w50_r32",
+  "bits": 8,
   "numbers": "amd",
   "words": 3860,
   "different": 0
@@ -539,6 +674,15 @@
   "profile": "w25_r32",
   "bits": 8,
   "numbers": "checked",
+  "words": 2452,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w25_r32",
+  "bits": 8,
+  "numbers": "watched",
   "words": 2452,
   "different": 0
  },
@@ -577,6 +721,15 @@
   "task": "fashion",
   "profile": "w100_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 1940,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w100_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 1940,
   "different": 0
@@ -599,6 +752,15 @@
   "profile": "w75_r16",
   "bits": 8,
   "numbers": "checked",
+  "words": 1588,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w75_r16",
+  "bits": 8,
+  "numbers": "watched",
   "words": 1588,
   "different": 0
  },
@@ -637,6 +799,15 @@
   "task": "fashion",
   "profile": "w50_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -659,6 +830,15 @@
   "profile": "w25_r16",
   "bits": 8,
   "numbers": "checked",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "bits": 8,
+  "numbers": "watched",
   "words": 628,
   "different": 0
  },
@@ -721,6 +901,15 @@
   "task": "fashion",
   "profile": "w50_r32",
   "bits": 4,
+  "numbers": "watched",
+  "words": 3860,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w50_r32",
+  "bits": 4,
   "numbers": "amd",
   "words": 3860,
   "different": 0
@@ -743,6 +932,15 @@
   "profile": "w25_r32",
   "bits": 4,
   "numbers": "checked",
+  "words": 2452,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w25_r32",
+  "bits": 4,
+  "numbers": "watched",
   "words": 2452,
   "different": 0
  },
@@ -781,6 +979,15 @@
   "task": "fashion",
   "profile": "w100_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 1940,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w100_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 1940,
   "different": 0
@@ -803,6 +1010,15 @@
   "profile": "w75_r16",
   "bits": 4,
   "numbers": "checked",
+  "words": 1588,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w75_r16",
+  "bits": 4,
+  "numbers": "watched",
   "words": 1588,
   "different": 0
  },
@@ -841,6 +1057,15 @@
   "task": "fashion",
   "profile": "w50_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -863,6 +1088,15 @@
   "profile": "w25_r16",
   "bits": 4,
   "numbers": "checked",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "bits": 4,
+  "numbers": "watched",
   "words": 628,
   "different": 0
  },
@@ -901,6 +1135,15 @@
   "task": "fashion",
   "profile": "w50_r12",
   "bits": 8,
+  "numbers": "watched",
+  "words": 560,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "fashion",
+  "profile": "w50_r12",
+  "bits": 8,
   "numbers": "amd",
   "words": 560,
   "different": 0
@@ -1015,6 +1258,15 @@
   "task": "cifar10",
   "profile": "w25_r24",
   "bits": 8,
+  "numbers": "watched",
+  "words": 3764,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "cifar10",
+  "profile": "w25_r24",
+  "bits": 8,
   "numbers": "amd",
   "words": 3764,
   "different": 0
@@ -1073,6 +1325,15 @@
   "profile": "w25_r16",
   "bits": 8,
   "numbers": "checked",
+  "words": 1684,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "bits": 8,
+  "numbers": "watched",
   "words": 1684,
   "different": 0
  },
@@ -1195,6 +1456,15 @@
   "task": "cifar10",
   "profile": "w25_r24",
   "bits": 4,
+  "numbers": "watched",
+  "words": 3764,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "cifar10",
+  "profile": "w25_r24",
+  "bits": 4,
   "numbers": "amd",
   "words": 3764,
   "different": 0
@@ -1253,6 +1523,15 @@
   "profile": "w25_r16",
   "bits": 4,
   "numbers": "checked",
+  "words": 1684,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "bits": 4,
+  "numbers": "watched",
   "words": 1684,
   "different": 0
  },
@@ -1447,6 +1726,15 @@
   "task": "tinyimagenet",
   "profile": "w25_r32",
   "bits": 8,
+  "numbers": "watched",
+  "words": 2064,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "tinyimagenet",
+  "profile": "w25_r32",
+  "bits": 8,
   "numbers": "amd",
   "words": 2064,
   "different": 0
@@ -1609,6 +1897,15 @@
   "task": "tinyimagenet",
   "profile": "w25_r32",
   "bits": 4,
+  "numbers": "watched",
+  "words": 2064,
+  "different": 0
+ },
+ {
+  "design": "smart",
+  "task": "tinyimagenet",
+  "profile": "w25_r32",
+  "bits": 4,
   "numbers": "amd",
   "words": 2064,
   "different": 0
@@ -1663,6 +1960,15 @@
   "task": "mnist",
   "profile": "w50_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "mnist",
+  "profile": "w50_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -1693,6 +1999,15 @@
   "task": "mnist",
   "profile": "w25_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 628,
   "different": 0
@@ -1715,6 +2030,15 @@
   "profile": "w25_r12",
   "bits": 8,
   "numbers": "checked",
+  "words": 362,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "mnist",
+  "profile": "w25_r12",
+  "bits": 8,
+  "numbers": "watched",
   "words": 362,
   "different": 0
  },
@@ -1753,6 +2077,15 @@
   "task": "mnist",
   "profile": "w50_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "mnist",
+  "profile": "w50_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -1783,6 +2116,15 @@
   "task": "mnist",
   "profile": "w25_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 628,
   "different": 0
@@ -1805,6 +2147,15 @@
   "profile": "w25_r12",
   "bits": 4,
   "numbers": "checked",
+  "words": 362,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "mnist",
+  "profile": "w25_r12",
+  "bits": 4,
+  "numbers": "watched",
   "words": 362,
   "different": 0
  },
@@ -1843,6 +2194,15 @@
   "task": "fashion",
   "profile": "w50_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -1873,6 +2233,15 @@
   "task": "fashion",
   "profile": "w25_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 628,
   "different": 0
@@ -1895,6 +2264,15 @@
   "profile": "w25_r12",
   "bits": 8,
   "numbers": "checked",
+  "words": 362,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "fashion",
+  "profile": "w25_r12",
+  "bits": 8,
+  "numbers": "watched",
   "words": 362,
   "different": 0
  },
@@ -1933,6 +2311,15 @@
   "task": "fashion",
   "profile": "w50_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 980,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 980,
   "different": 0
@@ -1963,6 +2350,15 @@
   "task": "fashion",
   "profile": "w25_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 628,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "fashion",
+  "profile": "w25_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 628,
   "different": 0
@@ -1985,6 +2381,15 @@
   "profile": "w25_r12",
   "bits": 4,
   "numbers": "checked",
+  "words": 362,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "fashion",
+  "profile": "w25_r12",
+  "bits": 4,
+  "numbers": "watched",
   "words": 362,
   "different": 0
  },
@@ -2035,6 +2440,15 @@
   "task": "cifar10",
   "profile": "w25_r16",
   "bits": 8,
+  "numbers": "watched",
+  "words": 1684,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "bits": 8,
   "numbers": "amd",
   "words": 1684,
   "different": 0
@@ -2057,6 +2471,15 @@
   "profile": "w25_r12",
   "bits": 8,
   "numbers": "checked",
+  "words": 956,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "cifar10",
+  "profile": "w25_r12",
+  "bits": 8,
+  "numbers": "watched",
   "words": 956,
   "different": 0
  },
@@ -2107,6 +2530,15 @@
   "task": "cifar10",
   "profile": "w25_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 1684,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 1684,
   "different": 0
@@ -2137,6 +2569,15 @@
   "task": "cifar10",
   "profile": "w25_r12",
   "bits": 4,
+  "numbers": "watched",
+  "words": 956,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "cifar10",
+  "profile": "w25_r12",
+  "bits": 4,
   "numbers": "amd",
   "words": 956,
   "different": 0
@@ -2179,6 +2620,15 @@
   "task": "tinyimagenet",
   "profile": "w25_r32",
   "bits": 8,
+  "numbers": "watched",
+  "words": 2064,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "tinyimagenet",
+  "profile": "w25_r32",
+  "bits": 8,
   "numbers": "amd",
   "words": 2064,
   "different": 0
@@ -2201,6 +2651,15 @@
   "profile": "w25_r28",
   "bits": 8,
   "numbers": "checked",
+  "words": 1764,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "tinyimagenet",
+  "profile": "w25_r28",
+  "bits": 8,
+  "numbers": "watched",
   "words": 1764,
   "different": 0
  },
@@ -2251,6 +2710,15 @@
   "task": "tinyimagenet",
   "profile": "w25_r32",
   "bits": 4,
+  "numbers": "watched",
+  "words": 2064,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "tinyimagenet",
+  "profile": "w25_r32",
+  "bits": 4,
   "numbers": "amd",
   "words": 2064,
   "different": 0
@@ -2273,6 +2741,15 @@
   "profile": "w25_r28",
   "bits": 4,
   "numbers": "checked",
+  "words": 1764,
+  "different": 0
+ },
+ {
+  "design": "serial",
+  "task": "tinyimagenet",
+  "profile": "w25_r28",
+  "bits": 4,
+  "numbers": "watched",
   "words": 1764,
   "different": 0
  },
@@ -2311,6 +2788,15 @@
   "task": "mnist",
   "profile": "w25_r32",
   "bits": 4,
+  "numbers": "watched",
+  "words": 70,
+  "different": 0
+ },
+ {
+  "design": "stream",
+  "task": "mnist",
+  "profile": "w25_r32",
+  "bits": 4,
   "numbers": "amd",
   "words": 70,
   "different": 0
@@ -2333,6 +2819,15 @@
   "profile": "w25_r16",
   "bits": 4,
   "numbers": "checked",
+  "words": 70,
+  "different": 0
+ },
+ {
+  "design": "stream",
+  "task": "mnist",
+  "profile": "w25_r16",
+  "bits": 4,
+  "numbers": "watched",
   "words": 70,
   "different": 0
  },
@@ -2371,6 +2866,15 @@
   "task": "fashion",
   "profile": "w50_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 70,
+  "different": 0
+ },
+ {
+  "design": "stream",
+  "task": "fashion",
+  "profile": "w50_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 70,
   "different": 0
@@ -2401,6 +2905,15 @@
   "task": "cifar10",
   "profile": "w25_r16",
   "bits": 4,
+  "numbers": "watched",
+  "words": 70,
+  "different": 0
+ },
+ {
+  "design": "stream",
+  "task": "cifar10",
+  "profile": "w25_r16",
+  "bits": 4,
   "numbers": "amd",
   "words": 70,
   "different": 0
@@ -2423,6 +2936,15 @@
   "profile": "w25_r32",
   "bits": 4,
   "numbers": "checked",
+  "words": 70,
+  "different": 0
+ },
+ {
+  "design": "stream",
+  "task": "cifar10",
+  "profile": "w25_r32",
+  "bits": 4,
+  "numbers": "watched",
   "words": 70,
   "different": 0
  },

@@ -17,7 +17,7 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 | a formula → integers and every version of them | sums of networks made by hand, bytes that only move | [`sim/test_known.py`](../sim/test_known.py), [Chapter 16](16-synthetic.md) | 7,437,532 numbers right |
 | integers → one multiplier | every word of every map | `sim/test_rtl.py --serial` | 34,968 words equal |
 | integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 13,330 sums equal |
-| integers → HLS C++, three designs | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 847,082 words equal |
+| integers → HLS C++, three designs | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 934,104 words equal |
 | everything above with all test pictures of four datasets | every sum | [`reproduce.py`](../reproduce.py), [Chapter 19](19-reproduce.md) | 94,305,760 sums equal |
 | driver + DMA + accelerator, three designs, fast and slow memory | sums, clocks, registers | [`sim/test_overlay.py`](../sim/test_overlay.py) | 5,360 sums equal |
 | the same with damaged words, a memory that sleeps, resets at any time | sums, clocks | [`sim/test_faults.py`](../sim/test_faults.py) | 2,202 accidents, not one wrong answer |
@@ -27,6 +27,9 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 Random networks reach the corners of the arithmetic better than trained ones: negative sums, sums that overflow the range of a byte, weights of −127 and 127 only, all widths, all sizes, maps with an odd number of columns, maps that overlap in the memory. Trained networks then show that the real thing works, with real pictures.
 
 The streams are also interrupted at random, on both sides, because a DMA does that. The results have to stay the same.
+
+They must not depend on luck either. The [plain test bench](19-reproduce.md#194-in-any-simulator) begins with zeros, with unknown values and with random numbers in all registers and memories: the circuits do not care what was there before the reset. The C++ for the processor and for HLS also runs in programs that stop at the first undefined
+operation, at the first access outside of an array and at the first number that two threads use at the same time (GCC's sanitizers). None of them stops.
 
 Equality has a weak spot: if the reference were wrong, everything would be equally wrong. That is why one row of the table needs no reference. The answers of its networks [follow from a formula](16-synthetic.md#161-networks-whose-answers-are-known), and an error in the reference would show at once.
 

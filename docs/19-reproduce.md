@@ -77,7 +77,7 @@ vlog rtl/*.v tb/tb_smartcam.v && vsim -c tb_smartcam -do "run -all; quit"       
 | `mnist_stream_...` | one circuit per layer, `-DSTREAM` | the first three digits, one behind the other |
 | `fashion_stream_...`, `cifar10_stream_...` | the same with `rtl/nets/fashion.v` or `cifar10.v` in the place of `rtl/cam_stream_net.v` | the first two garments, the first two photos |
 
-`+gaps` makes sender and receiver pause at random, `+vcd` writes the waves of the ports. [`sim/test_plain.py`](../sim/test_plain.py) writes the files and runs all of them with Icarus and Verilator.
+`+gaps` makes sender and receiver pause at random, `+vcd` writes the waves of the ports. [`sim/test_plain.py`](../sim/test_plain.py) writes the files and runs all of them with Icarus and Verilator, in Verilator also with random numbers in all registers and memories before the reset.
 
 The second simulator has paid for itself. The first run in Icarus gave wrong sums in every layer, although Verilator, Yosys and the gates in the bitstream agreed. A sum with 20 bits was connected to a port with 25; Icarus 12 fills the missing bits of such an expression with zeros, the others with its sign, as the standard asks. One line with an
 explicit width ended the argument, and now a warning about a width counts as an error.

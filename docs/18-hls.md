@@ -145,12 +145,14 @@ keeps the report short.
 
 | what is compared | where | |
 |---|---|---|
-| random networks of all sizes, every word of every layer, three kinds of numbers | [`sim/test_hls.py`](../sim/test_hls.py) | <!-- v:words hls -->847,082<!-- /v --> words, 0 differ |
+| random networks of all sizes, every word of every layer, up to four times (below) | [`sim/test_hls.py`](../sim/test_hls.py) | <!-- v:words hls -->934,104<!-- /v --> words, 0 differ |
 | networks whose answers follow from a formula | [`sim/test_known.py`](../sim/test_known.py) | [Section 16.1](16-synthetic.md#161-networks-whose-answers-are-known) |
 | all test pictures of four datasets in all modes | [`reproduce.py`](../reproduce.py) `--parts hls` | [`results/`](../results/README.md) |
 | behind the DMA, with the program of the board | [`tb/hls_block.sv`](../tb/hls_block.sv) | the same |
 
-The last row works like this: the simulated overlay stays as it is, registers, DMA, clocks and all, but in the place of the Verilog accelerator sits a small module that hands every word to the C++ function and brings its answers back. The driver does not notice.
+The random networks run up to four times: with plain integers; with integers that stop the program at the first value too wide for its type, and memories that count their ports; in a program that stops at the first operation that C++ leaves undefined, such as an overflow or a shift by too much, because a compiler and a synthesis tool may make different things of those; and with AMD's own `ap_int`.
+
+The last row of the table works like this: the simulated overlay stays as it is, registers, DMA, clocks and all, but in the place of the Verilog accelerator sits a small module that hands every word to the C++ function and brings its answers back. The driver does not notice.
 
 ```bash
 python sim/test_hls.py                                                            # three minutes

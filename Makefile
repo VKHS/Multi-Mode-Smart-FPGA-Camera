@@ -4,7 +4,7 @@
 #   make quick                the same for MNIST with 200 pictures, four minutes on two cores
 #   make test                 the tests of all parts
 #   make rtl                  plain Verilog test bench with real pictures (Icarus and Verilator)
-#   make hls                  the three accelerators in C++, three kinds of numbers
+#   make hls                  the three accelerators in C++ against the reference, four kinds of runs
 #   make amd                  Vitis HLS and Vivado: reports and overlays (needs AMD's tools, hours)
 #   make bitstreams           the overlays with Yosys, nextpnr and Project X-Ray (overlay/README.md says where they come from)
 #   make container            a Docker image with fixed versions

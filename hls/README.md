@@ -22,7 +22,7 @@ Each design of [`rtl/`](../rtl/README.md) exists here a second time, as C++. The
 With a normal compiler, no tool of AMD needed:
 
 ```bash
-python sim/test_hls.py                                        # every word of every layer, random networks, all three designs, three kinds of numbers
+python sim/test_hls.py                                        # every word of every layer, random networks, all three designs, four kinds of runs
 python reproduce.py mnist --parts hls                         # all test pictures of MNIST, all modes
 ```
 
@@ -40,7 +40,7 @@ The driver runs with the HLS blocks as with the others, `python3 pynq/run.py mni
 
 | | |
 |---|---|
-| all words of all layers equal to the reference, on random networks of all sizes, with plain integers, with integers that check their width, and with **AMD's own `ap_int`** from its open repository | yes, [`sim/test_hls.py`](../sim/test_hls.py) |
+| all words of all layers equal to the reference, on random networks of all sizes, with plain integers, with integers that check their width, in a program that stops at the first undefined operation, and with **AMD's own `ap_int`** from its open repository | yes, [`sim/test_hls.py`](../sim/test_hls.py) |
 | all 10,000 test pictures of MNIST, Fashion-MNIST, CIFAR-10 and Tiny ImageNet, all modes | yes, [`results/`](../results/README.md) |
 | behind the DMA, with the program of the board | yes, in simulation: [`tb/hls_block.sv`](../tb/hls_block.sv) puts the C++ in the place of the Verilog |
 | pragmas, bounds of loops, dividers: what a compiler skips and the tool would complain about | yes, as text: [`tests/test_hls_rules.py`](../tests/test_hls_rules.py), and [Section 18.6](../docs/18-hls.md#186-what-no-compiler-says) |
