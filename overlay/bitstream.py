@@ -14,6 +14,7 @@ configuration guide UG470. Three facts about the format that the functions below
 """
 import argparse
 import json
+import os
 import re
 import struct
 import sys
@@ -204,7 +205,7 @@ def build_words(frames, part):
 
 
 def write_bit(path, words, name):
-    t = time.localtime()
+    t = time.gmtime(int(os.environ["SOURCE_DATE_EPOCH"])) if "SOURCE_DATE_EPOCH" in os.environ else time.localtime()         # a fixed date for files that can be compared
     field = lambda key, text: key.encode() + struct.pack(">H", len(text) + 1) + text.encode() + b"\0"
     head = bytes.fromhex("0009 0ff00ff00ff00ff000 0001".replace(" ", ""))
     head += field("a", f"{name};UserID=0XFFFFFFFF;Version=nextpnr") + field("b", "7z020clg400")

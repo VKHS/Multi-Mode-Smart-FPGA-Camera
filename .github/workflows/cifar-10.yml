@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       serial:
-        description: "pictures for the Verilog with one multiplier, in each mode; 10000 is the complete test set and takes three hours"
+        description: "pictures for the Verilog with one multiplier, in each mode; 10000 is the complete test set and takes two to four hours"
         default: "1000"
 permissions:
   contents: read

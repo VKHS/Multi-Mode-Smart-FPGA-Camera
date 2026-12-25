@@ -51,6 +51,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - {name: "PS · Python, C++, Cortex-A9 code", id: ps, parts: "reference ps", packages: "qemu-user g++-arm-linux-gnueabihf"}
+          - {name: "PL · Verilog, engine, eco and fast", id: rtl-1, parts: rtl, modes: "eco fast", packages: verilator}
+          - {name: "PL · Verilog, engine, balanced", id: rtl-2, parts: rtl, modes: balanced, packages: verilator}
+          - {name: "PL · Verilog, engine, accurate", id: rtl-3, parts: rtl, modes: accurate, packages: verilator}
+          - {name: "PL · Verilog, one multiplier, eco and fast", id: serial-1, parts: serial, modes: "eco fast", packages: verilator}
+          - {name: "PL · Verilog, one multiplier, balanced", id: serial-2, parts: serial, modes: balanced, packages: verilator}
+          - {name: "PL · Verilog, one multiplier, accurate, first half", id: serial-3, parts: serial, modes: accurate, share: 1/2, packages: verilator}
+          - {name: "PL · Verilog, one multiplier, accurate, second half", id: serial-4, parts: serial, modes: accurate, share: 2/2, packages: verilator}
           - {name: "PL · Verilog, one circuit per layer; HLS C++, three designs", id: others, parts: "stream hls", packages: verilator}
           - {name: "PS + PL · driver, DMA, accelerators", id: system, parts: system, packages: verilator}
     steps:
@@ -71,7 +79,8 @@ jobs:
         env:
           MODES: ${{ matrix.modes }}
           SERIAL: ${{ inputs.serial }}
-        run: python -u reproduce.py "$DATASET" --parts ${{ matrix.parts }} ${MODES:+--modes $MODES} --serial "$SERIAL" --no-collect
+          SHARE: ${{ matrix.share }}
+        run: python -u reproduce.py "$DATASET" --parts ${{ matrix.parts }} ${MODES:+--modes $MODES} --serial "$SERIAL" ${SHARE:+--share $SHARE} --no-collect
       - uses: actions/upload-artifact@v6
         if: always()
         with:

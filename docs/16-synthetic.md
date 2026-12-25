@@ -97,9 +97,9 @@ The generator uses whole numbers only: random numbers from a counter, noise from
 
 ```python
 from camnet.synthetic import shapes, with_noise, Observer
-x, y, how = shapes(1000, contrast=20, sigma=16)       # pictures, classes, and how each was made
-fainter, how2 = with_noise(how, contrast=10)          # the same shapes in the same noise, half as bright
-p = Observer(32).posterior(x, how)                    # the true probability of each class for each picture
+x, y, how = shapes(1000, contrast=20, sigma=16)   # pictures, classes, how each was made
+fainter, how2 = with_noise(how, contrast=10)      # the same shapes and noise, half as bright
+p = Observer(32).posterior(x, how)                # the true probability of each class
 ```
 
 The last line is the point of it all. There are 27,945 different ways in which a shape can lie in the picture. For each of them the noise is normally distributed and has a known strength, so the probability of the picture $x$ is known, and Bayes' rule gives the probability of each class:

@@ -8,6 +8,7 @@ A block between <!-- table:name --> and <!-- end --> is replaced as a whole, a v
 import csv
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -163,10 +164,24 @@ def timing():
 
 def overlays():
     b = load("overlay_build")
-    names = {"multi": "smartcam.bit", "serial": "smartcam_serial.bit", "stream": "smartcam_stream.bit", "stream_fashion": "smartcam_stream_fashion.bit"}
+    names = {"multi": "smartcam.bit", "serial": "smartcam_serial.bit", "stream": "smartcam_stream.bit", "stream_fashion": "smartcam_stream_fashion.bit",
+             "stream_cifar10": "smartcam_stream_cifar10.bit"}
     rows = [[f"`{f}`", f"{b[n]['lut']:,} ({100 * b[n]['lut'] / 53200:.0f} %)", f"{b[n]['ff']:,} ({100 * b[n]['ff'] / 106400:.0f} %)", f"{b[n]['dsp']} ({100 * b[n]['dsp'] / 220:.0f} %)", f"{b[n]['bram36']:g} ({100 * b[n]['bram36'] / 140:.0f} %)",
              f"{b[n]['mhz']:.0f} MHz", "100 MHz"] for n, f in names.items() if n in b]
     return table(["file", "look-up tables", "flip-flops", "DSP slices", "block memories", "possible clock", "clock used"], rows, ["---"] + ["---:"] * 6)
+
+
+def seeds():
+    """How much of the clock is luck: results/overlay_seeds.json holds the runs of overlay/build.sh with other seeds, on GitHub's processors."""
+    names = {"multi": "multi-mode engine", "serial": "one multiplier", "stream_cifar10": "one circuit per layer, CIFAR-10"}
+    d, b = load("overlay_seeds"), load("overlay_build")
+    rows = []
+    for n, name in names.items():
+        v = d[n]
+        best = max(v, key=v.get)
+        assert abs(b[n]["mhz"] - v[best]) < 0.01, f"{n}: the file in overlay/ is not the one of the best seed"
+        rows.append([name, len(v), f"{min(v.values()):.0f} MHz", f"{statistics.median(v.values()):.0f} MHz", f"{v[best]:.0f} MHz (seed {best})"])
+    return table(["design", "seeds tried", "slowest", "median", "fastest, the one in the file"], rows, ["---"] + ["---:"] * 4)
 
 
 # ------------------------------------------------------------------ chapters 9 and 10
@@ -235,12 +250,12 @@ def negative():
 
 def bitstream():
     d, rows = load("bitstream"), []
-    for n in ("smartcam", "smartcam_serial", "smartcam_stream", "smartcam_stream_fashion"):
+    for n in ("smartcam", "smartcam_serial", "smartcam_stream", "smartcam_stream_fashion", "smartcam_stream_cifar10"):
         if n not in d:
             raise Missing(f"bitstream.json, {n}")
         v, c = d[n], d[n]["cells"]
         rows.append([f"`{n}.bit`", f"{v['switches']:,}", f"{c['LUT']:,}", f"{c['flip-flop']:,}", c.get("DSP48E1", 0), f"{c.get('RAMB18', 0) / 2:g}", f"{sum(r['sums'] for r in v['rows']):,}", v["errors"]])
-    return table(["file, read back", "switches that are closed", "look-up tables", "flip-flops", "DSP slices", "block memories", "sums compared", "errors in sums, clocks, bits"], rows, ["---"] + ["---:"] * 7)
+    return table(["read back from", "switches", "look-up tables", "flip-flops", "DSPs", "block RAMs", "sums", "errors"], rows, ["---"] + ["---:"] * 7)
 
 
 # ------------------------------------------------------------------ chapters 13 and 14
@@ -273,7 +288,8 @@ def speed():
 
 def resources():
     d = load("synthesis")
-    rows = [[v["what"], f"[`{n}`](../rtl)" if n not in ("cam_dma", "cam_regs") else f"[`{n}`](../overlay/rtl)", f"{v['lut']:,}", f"{v['ff']:,}", v["dsp"], f"{v['bram36']:g}"] for n, v in d["blocks"].items()]
+    rows = [[v["what"], f"[`{n.replace('_cifar10', '')}`]({'../overlay/rtl' if n in ('cam_dma', 'cam_regs') else '../rtl'})", f"{v['lut']:,}", f"{v['ff']:,}", v["dsp"], f"{v['bram36']:g}"]
+            for n, v in d["blocks"].items() if not n.endswith("_whole")]                   # the chains with whole windows are for Section 10.6
     rows.append(["**the chip**", "XC7Z020", "**53,200**", "**106,400**", "**220**", "**140**"])
     return table(["block", "module", "look-up tables", "flip-flops", "DSP slices", "block memories"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
 
@@ -299,7 +315,7 @@ def glance():
     return table(["dataset", "mode", "accuracy", "two ARM cores, NEON", "logic, 100 MHz", "pictures per second"], rows, ["---", "---", "---:", "---:", "---:", "---:"])
 
 
-TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
+TABLES = [profiles, training, sharing, bits, processor, designs, timing, overlays, seeds, switching, cascade, fourbit, checks, negative, bitstream, accuracy, speed, resources, expected, glance]
 
 
 # ------------------------------------------------------------------ chapter 15
@@ -457,10 +473,10 @@ def datasets(folder="../"):
     for tag, t in SETS.items():
         s, r = summary(tag), runs(tag)
         m, n = s["modes"], s["pictures"]
-        right = lambda a: f"{100 * a['right'] / n:.2f} %"
-        rows.append([f"**[{NAMES[t]}]({folder}results/{tag}/README.md)**", f"[![{tag}]({URL}/actions/workflows/{tag}.yml/badge.svg?branch=main)]({URL}/actions/workflows/{tag}.yml?query=branch%3Amain)",
-                     *(right(m[k]) for k in ("eco", "fast", "balanced", "accurate")), right(m["stream"]) if "stream" in m else "", f"{len({q['implementation'] for q in r})}", f"{sum(int(q['sums']) for q in r):,}, 0 differ"])
-    return table(["dataset, page", "tag, last run", "`eco`", "`fast`", "`balanced`", "`accurate`", "`stream`", "implementations", "sums compared"], rows, ["---", "---"] + ["---:"] * 7)
+        right = lambda a: f"{100 * a['right'] / n:.2f}"
+        rows.append([f"**[{NAMES[t]}]({folder}results/{tag}/README.md)**<br>[![{tag}]({URL}/actions/workflows/{tag}.yml/badge.svg?branch=main)]({URL}/actions/workflows/{tag}.yml?query=branch%3Amain)",
+                     *(right(m[k]) for k in ("eco", "fast", "balanced", "accurate")), right(m["stream"]) if "stream" in m else "", f"{sum(int(q['sums']) for q in r):,}"])
+    return table(["dataset,&nbsp;tag,&nbsp;last&nbsp;run", "`eco` %", "`fast` %", "`balanced` %", "`accurate` %", "`stream` %", "sums compared, all equal"], rows, ["---"] + ["---:"] * 6)
 
 
 def datasets_front():

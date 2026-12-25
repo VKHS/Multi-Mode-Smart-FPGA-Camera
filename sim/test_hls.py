@@ -1,11 +1,11 @@
 """The three accelerators in C++ (hls/) in C simulation against the NumPy reference: the same programs and words as for the Verilog.
 
     python sim/test_hls.py                           # random networks of all tasks, every word of every layer
-    python sim/test_hls.py --numbers native checked  # without AMD's number types, which are fetched from GitHub
+    python sim/test_hls.py --numbers native checked watched         # without AMD's number types, which are fetched from GitHub
     python sim/test_hls.py --keep build/hls          # writes words for Vitis HLS (hls/run_hls.tcl): <design>.bin and the right answers
 
-Each case runs with native integers; the smaller ones once more with integers that check their width and memories that check their ports, and with AMD's
-own ap_int.
+Each case runs with native integers; the smaller ones again with integers that check their width and memories that check their ports, with a program that
+stops at the first undefined operation, and with AMD's own ap_int.
 """
 import argparse
 import json

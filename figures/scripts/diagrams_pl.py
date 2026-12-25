@@ -372,10 +372,10 @@ def window_parts():
         for j in range(3):
             new = j == 2
             shelf(x0 + 3.05 + 0.62 * j, 3.72 + 0.6 * (2 - i), 0.42, 0.42, 1, TINT["dw"] if new else TINT["mem"], EDGE["dw"] if new else EDGE["mem"])
-    c.arrow([(x0 + 2.45, 4.52), (x0 + 2.86, 4.52)], color=SOFT)
-    c.text(x0 + 2.65, 4.68, "12", color=SOFT)
-    c.text(x0 + 3.88, 5.66, "one channel of the window", color=SOFT)
-    c.text(x0 + 3.88, 5.36, "36 flip-flops", bold=True)
+    c.arrow([(x0 + 2.45, 4.83), (x0 + 4.27, 4.83)], color=DW, zorder=6)                # between two rows of registers, to the new column
+    c.text(x0 + 2.72, 4.97, "12", color=SOFT)
+    c.text(x0 + 3.88, 5.73, "one channel of the window", color=SOFT)
+    c.text(x0 + 3.88, 5.51, "36 flip-flops", bold=True)
     c.block(x0 + 1.5, 2.62, 1.6, 0.68, "Delay line", "64 places of 24 bits", kind="mem", size=TICK)
     c.arrow([(x0 + 2.3, 4.05), (x0 + 2.3, 3.3)], color=SOFT)
     c.arrow([(x0 + 3.1, 2.96), (x0 + 3.55, 2.96), (x0 + 3.55, 3.66)], color=SOFT)

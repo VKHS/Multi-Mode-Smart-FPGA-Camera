@@ -16,16 +16,20 @@ An accelerator is easy to get almost right. A network forgives small errors: wit
 | the same with 400 architectures drawn by lot | every word of every map, clocks | [`sim/test_shapes.py`](../sim/test_shapes.py) | 3,503,401 words equal |
 | a formula → integers and every version of them | sums of networks made by hand, bytes that only move | [`sim/test_known.py`](../sim/test_known.py), [Chapter 16](16-synthetic.md) | 7,437,532 numbers right |
 | integers → one multiplier | every word of every map | `sim/test_rtl.py --serial` | 34,968 words equal |
-| integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 5,790 sums equal |
-| integers → HLS C++ | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 764,536 words equal |
+| integers → one circuit per layer | every sum | [`sim/test_stream.py`](../sim/test_stream.py) | 13,330 sums equal |
+| integers → HLS C++, three designs | every word of every map | [`sim/test_hls.py`](../sim/test_hls.py) | 934,104 words equal |
+| everything above with all test pictures of four datasets | every sum | [`reproduce.py`](../reproduce.py), [Chapter 19](19-reproduce.md) | 105,174,400 sums equal |
 | driver + DMA + accelerator, three designs, fast and slow memory | sums, clocks, registers | [`sim/test_overlay.py`](../sim/test_overlay.py) | 5,360 sums equal |
 | the same with damaged words, a memory that sleeps, resets at any time | sums, clocks | [`sim/test_faults.py`](../sim/test_faults.py) | 2,202 accidents, not one wrong answer |
-| the bits of the `.bit` files, read back into gates | sums, clocks, registers | [`sim/test_bitstream.py`](../sim/test_bitstream.py) | 920 sums equal |
+| the bits of the `.bit` files, read back into gates | sums, clocks, registers | [`sim/test_bitstream.py`](../sim/test_bitstream.py) | 980 sums equal |
 <!-- end -->
 
 Random networks reach the corners of the arithmetic better than trained ones: negative sums, sums that overflow the range of a byte, weights of −127 and 127 only, all widths, all sizes, maps with an odd number of columns, maps that overlap in the memory. Trained networks then show that the real thing works, with real pictures.
 
 The streams are also interrupted at random, on both sides, because a DMA does that. The results have to stay the same.
+
+They must not depend on luck either. The [plain test bench](19-reproduce.md#194-in-any-simulator) begins with zeros, with unknown values and with random numbers in all registers and memories: the circuits do not care what was there before the reset. The C++ for the processor and for HLS also runs in programs that stop at the first undefined
+operation, at the first access outside of an array and at the first number that two threads use at the same time (GCC's sanitizers). None of them stops.
 
 Equality has a weak spot: if the reference were wrong, everything would be equally wrong. That is why one row of the table needs no reference. The answers of its networks [follow from a formula](16-synthetic.md#161-networks-whose-answers-are-known), and an error in the reference would show at once.
 
@@ -49,7 +53,7 @@ A test that never fails proves nothing. So single bits were changed on purpose, 
 
 ## 12.4 The bits themselves
 
-The bitstreams of this repository are not made by AMD's tools but by open-source ones: Yosys, nextpnr, and a writer for the bit file in [`overlay/bitstream.py`](../overlay/bitstream.py) that uses the database of Project X-Ray. That is one more reason for a test that goes to the end.
+The bitstreams of this repository are not made by AMD's tools but by open-source ones: Yosys, nextpnr, and a writer for the bit file in [`overlay/bitstream.py`](../overlay/bitstream.py) that uses the database of Project X-Ray. From the same Verilog they come out [the same to the last bit](19-reproduce.md#196-the-bitstreams-from-the-verilog-to-the-last-bit), here and on GitHub's processors. But equal is not yet right, and that is one more reason for a test that goes to the end.
 
 [`overlay/readback.py`](../overlay/readback.py) reads a `.bit` file and turns it back into a circuit: every configuration bit that is set becomes a switch, a truth table, a flip-flop, a memory, or a DSP slice. It uses no file of the synthesis or the placement. The result is Verilog, and it goes into the same simulation as the original, with the
 same Python driver.
@@ -61,12 +65,13 @@ The second one showed in the same way, with one multiplier in the chip. Its weig
 16,384 × 2 bits. On a board both errors would have looked the same: plausible times, senseless answers, and nothing that points to a memory.
 
 <!-- table:bitstream -->
-| file, read back | switches that are closed | look-up tables | flip-flops | DSP slices | block memories | sums compared | errors in sums, clocks, bits |
+| read back from | switches | look-up tables | flip-flops | DSPs | block RAMs | sums | errors |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| `smartcam.bit` | 258,697 | 10,581 | 10,343 | 176 | 114 | 720 | 0 |
-| `smartcam_serial.bit` | 108,316 | 4,198 | 2,977 | 2 | 114 | 80 | 0 |
-| `smartcam_stream.bit` | 262,774 | 21,127 | 14,156 | 76 | 0 | 60 | 0 |
-| `smartcam_stream_fashion.bit` | 257,386 | 21,137 | 14,106 | 70 | 0 | 60 | 0 |
+| `smartcam.bit` | 257,371 | 10,633 | 10,343 | 176 | 114 | 720 | 0 |
+| `smartcam_serial.bit` | 108,818 | 4,100 | 2,977 | 2 | 114 | 80 | 0 |
+| `smartcam_stream.bit` | 230,799 | 19,007 | 11,751 | 76 | 0 | 60 | 0 |
+| `smartcam_stream_fashion.bit` | 225,256 | 18,896 | 11,670 | 70 | 0 | 60 | 0 |
+| `smartcam_stream_cifar10.bit` | 411,083 | 29,462 | 16,829 | 82 | 0 | 60 | 0 |
 <!-- end -->
 
 The files hold more look-up tables than the netlists in [Section 13.3](13-results.md#133-resources), because some of them only pass a signal on to a carry chain or a flip-flop.
@@ -81,17 +86,20 @@ No board was at hand. Simulation cannot show the voltage, the temperature, or th
 ## 12.6 Run it
 
 ```bash
-python -m pytest -q tests                              # seconds: arithmetic, compiler, engines on small random networks
-python sim/test_rtl.py                                 # every word of every layer, all tasks and profiles
+python -m pytest -q tests          # the tests of all parts, two minutes
+python sim/test_rtl.py             # every word of every layer, all tasks and profiles
 python sim/test_rtl.py --serial
 python sim/test_rtl.py --trained --images 2
-python sim/test_stream.py && python sim/test_hls.py && python sim/test_ps.py
-python sim/test_plain.py                               # the test bench in plain Verilog, with real pictures, in Icarus and Verilator
-python reproduce.py mnist                              # a complete test set through everything: chapter 19
-python sim/test_overlay.py                             # the board program on the three simulated overlays
+python sim/test_stream.py          # one circuit per layer
+python sim/test_hls.py             # the three designs in C++
+python sim/test_ps.py              # the processor engine, on the PC and as ARM code
+python sim/test_plain.py           # plain Verilog, real pictures, Icarus and Verilator
+python sim/test_overlay.py         # the board program on the simulated overlays
 python sim/test_bitstream.py overlay/smartcam.bit --database prjxray-db
-python sim/test_faults.py && python sim/test_shapes.py # accidents, and 400 networks drawn by lot (chapter 15)
-python sim/test_web.py                                 # the version for browsers: the same sums, maps and clocks (chapter 17)
+python sim/test_faults.py          # accidents (chapter 15)
+python sim/test_shapes.py          # 400 networks drawn by lot (chapter 15)
+python sim/test_web.py             # the version for browsers (chapter 17)
+python reproduce.py mnist          # a complete test set through everything (chapter 19)
 ```
 
 GitHub runs all of them on every push and keeps the result files as artifacts.

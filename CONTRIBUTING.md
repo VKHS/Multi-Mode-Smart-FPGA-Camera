@@ -7,9 +7,9 @@ A report from a real board, a question that the chapters leave open, a network w
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/VKHS/Multi-Mode-Smart-FPGA-Camera) gives you a machine in the browser with everything installed. On your own PC with Ubuntu:
 
 ```bash
-git clone https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera && cd Multi-Mode-Smart-FPGA-Camera
+git clone https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera smartcam && cd smartcam
 pip install -r requirements.txt && sudo apt-get install -y g++ verilator
-python pynq/smoke.py --simulate          # does everything work? No board and no download needed
+python pynq/smoke.py --simulate          # does everything work? No board, no download
 ```
 
 ## Good first steps

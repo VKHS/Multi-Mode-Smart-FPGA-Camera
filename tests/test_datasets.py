@@ -148,3 +148,51 @@ def test_reproduction_notices_one_wrong_sum(ten_digits, capsys):
     note.add("PL", "a wrong one", "eco", right)
     assert reproduce.collect(case, [note.path.parent], False) == 1
     assert "NOT reproduced" in capsys.readouterr().out
+
+
+def test_a_busy_server_is_asked_again(tmp_path, monkeypatch):
+    """GitHub's file server answers 503 now and then. That must not end an hour of work; an address that does not exist has to end it at once."""
+    import threading
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    asked = []
+
+    class Server(BaseHTTPRequestHandler):
+        def do_GET(self):
+            asked.append(self.path)
+            code = 404 if self.path == "/none" else 503 if len(asked) < 3 else 200
+            self.send_response(code)
+            self.end_headers()
+            self.wfile.write(b"the file" if code == 200 else b"busy")
+
+        def log_message(self, *a):
+            pass
+
+    monkeypatch.setattr(data, "DATA", tmp_path)
+    monkeypatch.setenv("no_proxy", "*")
+    server = HTTPServer(("127.0.0.1", 0), Server)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        address = f"http://127.0.0.1:{server.server_port}"
+        assert data._get([f"{address}/file"], waits=(0, 0, 0, 0)).read() == b"the file" and len(asked) == 3
+        asked.clear()
+        with pytest.raises(RuntimeError, match="404"):
+            data._get([f"{address}/none"], waits=(0, 0, 0, 0))
+        assert asked == ["/none"]
+    finally:
+        server.shutdown()
+
+
+def test_shares_of_several_machines_become_one_row():
+    from reproduce import joined
+
+    def row(first, n, clocks=7):
+        return dict(implementation="V", mode="eco", pictures=n, sums=10 * n, different=0, right=n // 2, clocks=clocks, **({"first": first} if first else {}))
+
+    def pictures(*rows):
+        return [r["pictures"] for r in joined(rows)]
+
+    assert pictures(row(5000, 5000), row(0, 5000)) == [10000] and joined([row(0, 5000), row(5000, 5000)])[0]["sums"] == 100000
+    assert pictures(row(0, 200), row(0, 5000), row(5000, 5000)) == [10000]                 # an older, shorter run does not disturb
+    assert pictures(row(0, 10000), row(5000, 5000)) == [10000]                             # nor does a share of what is there already
+    assert pictures(row(0, 4000), row(5000, 5000)) == [4000] and pictures(row(5000, 5000)) == []        # a gap: only what is in front of it

@@ -137,17 +137,17 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 255342,
+  "switches": 257371,
   "cells": {
-   "LUT": 10618,
    "flip-flop": 10343,
+   "LUT": 10633,
    "CARRY4": 859,
-   "MUXF7/F8": 237,
+   "MUXF7/F8": 229,
    "LUT as shift register": 438,
    "LUT as memory": 880,
    "DSP48E1": 176,
    "RAMB18": 228,
-   "clock buffer": 9
+   "clock buffer": 7
   },
   "processor_inputs": {
    "constant 0": 1553,
@@ -181,20 +181,20 @@
     "profile": "w25_r32",
     "sums": 60,
     "different": 0,
-    "clocks": 2319,
-    "clocks_in_batch": 1396.5,
+    "clocks": 2317,
+    "clocks_in_batch": 1396.0,
     "answer": "7 (92 %), mode only, 0.02 ms in the logic",
     "label": 7
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 253463,
+  "switches": 230799,
   "cells": {
-   "LUT": 19928,
-   "flip-flop": 14118,
-   "CARRY4": 1447,
-   "MUXF7/F8": 1070,
-   "LUT as memory": 1880,
+   "LUT": 19007,
+   "CARRY4": 1481,
+   "flip-flop": 11751,
+   "MUXF7/F8": 1169,
+   "LUT as memory": 1960,
    "LUT as shift register": 53,
    "DSP48E1": 76,
    "clock buffer": 7
@@ -231,22 +231,22 @@
     "profile": "w25_r32",
     "sums": 60,
     "different": 0,
-    "clocks": 2319,
-    "clocks_in_batch": 1396.5,
+    "clocks": 2317,
+    "clocks_in_batch": 1396.0,
     "answer": "ankle boot (72 %), mode only, 0.02 ms in the logic",
     "label": 9
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 259880,
+  "switches": 225256,
   "cells": {
-   "LUT": 21101,
-   "flip-flop": 14106,
-   "CARRY4": 1507,
-   "MUXF7/F8": 626,
-   "LUT as memory": 1880,
-   "LUT as shift register": 59,
-   "DSP48E1": 71,
+   "LUT": 18896,
+   "flip-flop": 11670,
+   "CARRY4": 1469,
+   "MUXF7/F8": 1167,
+   "LUT as memory": 1960,
+   "LUT as shift register": 57,
+   "DSP48E1": 70,
    "clock buffer": 7
   },
   "processor_inputs": {
@@ -321,17 +321,17 @@
    }
   ],
   "bits_without_meaning": 0,
-  "switches": 107899,
+  "switches": 108818,
   "cells": {
-   "LUT": 4209,
+   "LUT": 4100,
    "flip-flop": 2977,
    "CARRY4": 251,
-   "MUXF7/F8": 309,
-   "LUT as memory": 224,
+   "MUXF7/F8": 323,
    "LUT as shift register": 16,
+   "LUT as memory": 224,
    "DSP48E1": 2,
    "RAMB18": 228,
-   "clock buffer": 7
+   "clock buffer": 9
   },
   "processor_inputs": {
    "constant 0": 1552,
@@ -353,6 +353,56 @@
   "clocks": 14154689,
   "read": 7333,
   "written": 109,
+  "violations": 0
+ },
+ "smartcam_stream_cifar10": {
+  "kind": "one circuit per layer",
+  "errors": 0,
+  "rows": [
+   {
+    "task": "cifar10",
+    "mode": "only",
+    "profile": "w25_r32",
+    "sums": 60,
+    "different": 0,
+    "clocks": 7772,
+    "clocks_in_batch": 5069.0,
+    "answer": "cat (74 %), mode only, 0.08 ms in the logic",
+    "label": 3
+   }
+  ],
+  "bits_without_meaning": 0,
+  "switches": 411083,
+  "cells": {
+   "LUT": 29462,
+   "CARRY4": 1850,
+   "flip-flop": 16829,
+   "MUXF7/F8": 2196,
+   "LUT as memory": 4384,
+   "LUT as shift register": 113,
+   "DSP48E1": 82,
+   "clock buffer": 7
+  },
+  "processor_inputs": {
+   "constant 0": 1553,
+   "open": 21,
+   "signal": 200,
+   "high": {
+    "EMIOUART0RX": 1,
+    "EMIOUART1RX": 1,
+    "FPGAIDLEN": 1,
+    "SAXIHP0ARBURST": 1,
+    "SAXIHP0ARCACHE": 2,
+    "SAXIHP0ARSIZE": 2,
+    "SAXIHP0AWBURST": 1,
+    "SAXIHP0AWCACHE": 2,
+    "SAXIHP0AWSIZE": 2,
+    "SAXIHP0WSTRB": 8
+   }
+  },
+  "clocks": 55405,
+  "read": 4943,
+  "written": 70,
   "violations": 0
  }
 }

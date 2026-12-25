@@ -230,7 +230,8 @@ class Accelerator:
             x = np.random.default_rng(0).integers(0, 256, (n.profiles[name].size,) * 2 + (n.colours,), np.uint8)
             if (self.run(task, name, x)[0] != run(n, name, x[None])[0]).any():
                 raise RuntimeError(f"this overlay holds another network than {task}, {name}. Each design with one circuit per layer belongs to one file of weights: "
-                                   'nets={"mnist": Network.load("mnist_stream")} to smartcam_stream.bit, {"fashion": Network.load("fashion_stream")} to smartcam_stream_fashion.bit')
+                                   'nets={"mnist": Network.load("mnist_stream")} to smartcam_stream.bit, {"fashion": Network.load("fashion_stream")} to smartcam_stream_fashion.bit, '
+                                   '{"cifar10": Network.load("cifar10_stream")} to smartcam_stream_cifar10.bit')
 
     def run(self, task, name, picture):
         """One picture [r, r, colours] of the profile's size -> sums of the classes, best class."""

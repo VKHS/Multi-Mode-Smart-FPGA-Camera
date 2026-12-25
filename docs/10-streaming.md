@@ -20,6 +20,7 @@ Every layer now needs its own weights in every clock, and 368 multipliers that w
 |---|---:|---:|---:|
 | MNIST, width 0.25, 32 × 32 | 98.20 % | 99.13 % | **98.73 %** |
 | Fashion-MNIST, width 0.25, 32 × 32 | 86.96 % | 89.66 % | **88.75 %** |
+| CIFAR-10, width 0.25, 32 × 32 | 73.67 % | 83.64 % | **82.12 %** |
 <!-- end -->
 
 The 4-bit network is *better* than the 8-bit profile of the same size. The reason is not the bits. It is trained alone, while the narrow profile shares its weights with three wider ones: that is the price of sharing, measured.
@@ -41,7 +42,7 @@ of 16 windows a picture follows the other every 1,089 clocks: exactly the limit.
 
 ## 10.4 Same driver, other chip
 
-The circuit understands the command stream of the engine: it takes the pixels, skips tables and layer commands, and answers with the same sums and the same status word. `SmartCamera` does not notice the difference. One picture takes <!-- v:chain mnist alone -->?<!-- /v --> clocks from the first pixel to the last sum, because it has to pass all stations; in a row, a picture is
+The circuit understands the command stream of the engine: it takes the pixels, skips tables and layer commands, and answers with the same sums and the same status word. `SmartCamera` does not notice the difference. One picture takes <!-- v:chain mnist alone -->2,317<!-- /v --> clocks from the first pixel to the last sum, because it has to pass all stations; in a row, a picture is
 finished every 1,089 clocks, since two or three of them are under way at the same time:
 
 <p align="center"><img src="../figures/results/chain_schedule.png" width="100%"></p>
@@ -52,7 +53,7 @@ Latency and throughput are two different things here, for the first time. A came
 
 A photo asks for more than a digit: three colours, seven layers instead of six, twice the channels. The same generator makes its chain from the same modules, with three small additions.
 
-**Three bytes, one pixel.** Red, green and blue arrive one after the other; `st_pixel` puts them together. So a pixel takes at least three clocks, and one pixel per clock is out of reach. That fits, because it would need more than 1,800 products per clock. The chain is made for four clocks per pixel, 4,096 per picture, and gets along with <!-- v:chain cifar10 products -->?<!-- /v -->.
+**Three bytes, one pixel.** Red, green and blue arrive one after the other; `st_pixel` puts them together. So a pixel takes at least three clocks, and one pixel per clock is out of reach. That fits, because it would need more than 1,800 products per clock. The chain is made for four clocks per pixel, 4,096 per picture, and gets along with <!-- v:chain cifar10 products -->462<!-- /v -->.
 
 **Colours for 24 channels.** The first layer has three groups of eight filters that read RGBRGBRG ([Section 3.2](03-networks.md#32-the-first-layer-needs-no-special-unit)). In a chain this order costs nothing: `st_colours` is only wiring.
 
@@ -63,17 +64,17 @@ no window: its first row, and one step behind its end.
 
 | | MNIST | CIFAR-10 |
 |---|---:|---:|
-| products per clock, requantisers | <!-- v:chain mnist products -->?<!-- /v -->, <!-- v:chain mnist lanes -->?<!-- /v --> | <!-- v:chain cifar10 products -->?<!-- /v -->, <!-- v:chain cifar10 lanes -->?<!-- /v --> |
-| clocks from picture to picture | <!-- v:chain mnist pace -->?<!-- /v --> | <!-- v:chain cifar10 pace -->?<!-- /v --> |
-| clocks of one picture alone | <!-- v:chain mnist alone -->?<!-- /v --> | <!-- v:chain cifar10 alone -->?<!-- /v --> |
-| pictures per second at 100 MHz | <!-- v:chain mnist fps -->?<!-- /v --> | <!-- v:chain cifar10 fps -->?<!-- /v --> |
-| faster than the engine on a network of the same size | <!-- v:chain mnist times -->?<!-- /v --> times | <!-- v:chain cifar10 times -->?<!-- /v --> times |
-| look-up tables, flip-flops, DSP slices after synthesis | <!-- v:synth cam_stream -->?<!-- /v --> | <!-- v:synth cam_stream_cifar10 -->?<!-- /v --> |
-| accuracy, four bits everywhere | <!-- v:chain mnist accuracy -->?<!-- /v --> % | <!-- v:chain cifar10 accuracy -->?<!-- /v --> % |
+| products per clock, requantisers | <!-- v:chain mnist products -->368<!-- /v -->, <!-- v:chain mnist lanes -->35<!-- /v --> | <!-- v:chain cifar10 products -->462<!-- /v -->, <!-- v:chain cifar10 lanes -->27<!-- /v --> |
+| clocks from picture to picture | <!-- v:chain mnist pace -->1,089<!-- /v --> | <!-- v:chain cifar10 pace -->4,168<!-- /v --> |
+| clocks of one picture alone | <!-- v:chain mnist alone -->2,317<!-- /v --> | <!-- v:chain cifar10 alone -->7,772<!-- /v --> |
+| pictures per second at 100 MHz | <!-- v:chain mnist fps -->92,000<!-- /v --> | <!-- v:chain cifar10 fps -->24,000<!-- /v --> |
+| faster than the engine on a network of the same size | <!-- v:chain mnist times -->4.6<!-- /v --> times | <!-- v:chain cifar10 times -->3.4<!-- /v --> times |
+| look-up tables, flip-flops, DSP slices after synthesis | <!-- v:synth cam_stream -->14,237, 10,442, 76<!-- /v --> | <!-- v:synth cam_stream_cifar10 -->25,487, 15,520, 82<!-- /v --> |
+| accuracy, four bits everywhere | <!-- v:chain mnist accuracy -->98.73<!-- /v --> % | <!-- v:chain cifar10 accuracy -->82.12<!-- /v --> % |
 
 ## 10.6 Windows in parts
 
-The first version of the CIFAR-10 chain computed the right sums and never became a bitstream. A window of its last stations holds nine pixels of 64 channels, 2,304 bits, and it stands still for 64 clocks while the depthwise step takes 36 of them in each. So 2,304 flip-flops needed 2,304 wires to a handful of multiplexers, in four stations, and the router
+The first version of the CIFAR-10 chain computed the right sums and never became a bitstream. A window of its last stations holds nine pixels of 64 channels, 2,304 bits, and it stands still for 64 clocks while the depthwise step takes 36 of them in each. So 2,304 flip-flops needed 2,304 wires to a handful of multiplexers, twice, and half as many in a third station, and the router
 gave up. The weights were not the problem, and neither were the multipliers. The wires were.
 
 <p align="center"><img src="../figures/diagrams/window_parts.png" width="100%"></p>
@@ -83,7 +84,13 @@ step still gets nine values per channel and clock, and the walk over the picture
 
 Layers with stride 2 keep their whole windows. There all windows come in every second row and wait in a queue for the depthwise step, so they have to be complete.
 
-WHAT_IT_GAVE
+| after synthesis | windows of all channels at once | windows in parts |
+|---|---:|---:|
+| chain for MNIST: look-up tables, flip-flops, DSP slices | <!-- v:synth cam_stream_whole -->14,887, 12,930, 76<!-- /v --> | <!-- v:synth cam_stream -->14,237, 10,442, 76<!-- /v --> |
+| chain for CIFAR-10 | <!-- v:synth cam_stream_cifar10_whole -->27,852, 23,332, 82<!-- /v --> | <!-- v:synth cam_stream_cifar10 -->25,487, 15,520, 82<!-- /v --> |
+
+The table does not show the largest gain, because wires are not counted in it. With whole windows the router was still in its second round after eight minutes, and it was stopped there. With windows in parts every wire has found its way after <!-- v:build stream_cifar10 rounds -->15<!-- /v --> rounds, and the chain can run at <!-- v:build stream_cifar10 mhz -->123<!-- /v --> MHz:
+[`smartcam_stream_cifar10.bit`](../overlay/README.md).
 
 The older version is still there for comparison: `python -m camnet.streaming cifar10 --whole-windows --verilog whole.v --hls whole.h`.
 
@@ -99,11 +106,16 @@ explains it.
 * Change the network by changing the bitstream: possible, see [Section 9.3](09-modes.md#93-the-alternative-reconfiguring-the-fpga).
 
 ```bash
-python -m camnet.streaming mnist                                      # writes rtl/cam_stream_net.v and hls/stream_net.h; also fashion, cifar10
-python -m camnet.streaming my.npz --clocks 2048 --verilog my.v --hls my.h        # another network, another pace
-python sim/test_stream.py                                             # five random networks, five foldings, grey and in colour
-python sim/test_stream.py --trained cifar10 200                       # the circuit with real photos; also mnist, fashion
-python reproduce.py cifar-10 --parts stream                           # all 10,000 of them
+# writes rtl/cam_stream_net.v and hls/stream_net.h; also fashion, cifar10
+python -m camnet.streaming mnist
+# another network, another pace
+python -m camnet.streaming my.npz --clocks 2048 --verilog my.v --hls my.h
+# five random networks, five foldings, grey and in colour
+python sim/test_stream.py
+# the circuit with real photos; also mnist, fashion
+python sim/test_stream.py --trained cifar10 200
+# all 10,000 of them
+python reproduce.py cifar-10 --parts stream
 ```
 
 ---

@@ -41,11 +41,11 @@ POINT:
         const s<17> m = TIMES(f, w);
 #pragma HLS BIND_OP variable=m op=mul impl=dsp
         sum = int(m) + (i == 0 ? 0 : int(sum));
-        if (i != ci - 1) i++;                         // the next input
+        if (i != ci - 1) i++;                // the next input
         else {
-            ...                                       // the sum is complete: back to eight bits, and store it
+            ...                              // the sum is complete: eight bits, and store it
             i = 0;
-            o++;                                      // the next output
+            o++;                             // the next output
         }
     }
 ```
@@ -63,17 +63,17 @@ those of the network and the one that brings a sum back to eight bits.
 304 products per clock need 304 operands per clock. `UNROLL` copies the body of a loop, and `ARRAY_PARTITION` splits an array into as many memories as the copies need:
 
 ```cpp
-memory<uint64_t, 2048> pw[16];                        // 2,048 rows of 128 weights: sixteen memories of eight bytes
+memory<uint64_t, 2048> pw[16];               // 2,048 rows of 128 weights
 
 #pragma HLS ARRAY_PARTITION variable=pw complete dim=1
 
 POINT:
-    for (int n = 0; n < count; n++) {                 // pairs of pixels, groups of 16 outputs, groups of 8 inputs
+    for (int n = 0; n < count; n++) {        // pairs of pixels, 16 outputs, 8 inputs
 #pragma HLS PIPELINE II=1
         for (int k = 0; k < 16; k++) {
 #pragma HLS UNROLL
             ...
-            chain<8>(w, x0, x1, s0, s1);              // 8 DSP slices, 16 products, two sums
+            chain<8>(w, x0, x1, s0, s1);     // 8 DSP slices, 16 products, two sums
 ```
 
 `chain()` is the packing of [Section 5.3](05-integers.md#53-two-products-in-one-dsp-slice): two pixels share a weight, one slice computes both products, and three bits modulo 8 repair the carry between the two fields. In Verilog the cascade of slices is drawn; in C++ it is a sum in a loop, and the tool has to recognise it.
@@ -92,7 +92,9 @@ A chain of circuits is where HLS feels most natural. Every part is a function wi
 
 ```cpp
 template <int PIXELS, int CI, int CO, int P, int I>
-void pointwise(hls::stream<Pixel<CI, 4>> &in, flags &go_in, hls::stream<Pixel<CO, 4>> &out, flags &go, const s<4> w[CO][CI], const Factor k[CO]);
+void pointwise(hls::stream<Pixel<CI, 4>> &in, flags &go_in,
+               hls::stream<Pixel<CO, 4>> &out, flags &go,
+               const s<4> w[CO][CI], const Factor k[CO]);
 ```
 
 The five numbers in the angle brackets are the folding: how many pixels, channels, outputs and inputs per clock. [`camnet/streaming.py`](../camnet/streaming.py) computes them once ([Section 10.1](10-streaming.md#101-folding)) and writes the same chain in both languages: [`rtl/cam_stream_net.v`](../rtl/cam_stream_net.v) and [`hls/stream_net.h`](../hls/stream_net.h).
@@ -110,11 +112,21 @@ have to prove that no iteration reads what the one before it has just written, a
 A pipeline with an interval of one starts one iteration per clock. So the clocks of a design are the iterations of its loops, and for every start of a loop the depth of its pipeline once more. The C simulation counts both:
 
 <!-- table:hls_clocks -->
+| design | picture | iterations in C++ | starts of a pipeline | clocks in Verilog |
+|---|---|---:|---:|---:|
+| one multiplier | MNIST, width 0.25, 16 × 16 | 102,656 | 881 | 111,409 |
+|  | CIFAR-10, width 0.5, 16 × 16 | 1,505,024 | 1,393 | 1,518,419 |
+| multi-mode engine | MNIST, width 0.25, 16 × 16 | 1,808 | 98 | 1,678 |
+|  | MNIST, width 1, 32 × 32 | 21,712 | 194 | 14,584 |
+|  | CIFAR-10, width 1, 32 × 32 | 114,736 | 258 | 81,449 |
+|  | Tiny ImageNet, width 1, 64 × 64 | 145,456 | 462 | 102,569 |
+| one circuit per layer | MNIST, width 0.25, 32 × 32 | 1,089 | 1 | 1,089 |
+|  | CIFAR-10, width 0.25, 32 × 32 | 4,168 | 1 | 4,168 |
 <!-- end -->
 
 How deep the pipelines become is up to the tool; ten to twenty clocks are usual at 100 MHz. The one multiplier then needs about the time of the Verilog. The engine loses the overlap of its two halves. The chain keeps its pace, because its slowest process decides, as in the Verilog, and starts once per picture.
 
-The starts are easy to overlook. The first version of the engine changed between its halves after every pair of pixels, as the Verilog does. It had the same iterations, but <!-- v:hls starts before -->?<!-- /v --> starts for a CIFAR-10 picture in the mode `accurate`: as much time again as all iterations together. Now there are <!-- v:hls starts -->?<!-- /v -->.
+The starts are easy to overlook. The first version of the engine changed between its halves after every pair of pixels, as the Verilog does. It had the same iterations, but <!-- v:hls starts before -->8,354<!-- /v --> starts for a CIFAR-10 picture in the mode `accurate`: as much time again as all iterations together. Now there are <!-- v:hls starts -->258<!-- /v -->.
 
 ## 18.6 What no compiler says
 
@@ -135,16 +147,21 @@ keeps the report short.
 
 | what is compared | where | |
 |---|---|---|
-| random networks of all sizes, every word of every layer, three kinds of numbers | [`sim/test_hls.py`](../sim/test_hls.py) | <!-- v:words hls -->?<!-- /v --> words, 0 differ |
+| random networks of all sizes, every word of every layer, up to four times (below) | [`sim/test_hls.py`](../sim/test_hls.py) | <!-- v:words hls -->934,104<!-- /v --> words, 0 differ |
+| the words for the tool's own test bench, compiled by GCC and by Clang, the compiler inside Vitis HLS, there with AMD's types and the switches of `run_hls.tcl` | [`tests/test_accelerators.py`](../tests/test_accelerators.py) | five designs, no warning, 0 differ |
 | networks whose answers follow from a formula | [`sim/test_known.py`](../sim/test_known.py) | [Section 16.1](16-synthetic.md#161-networks-whose-answers-are-known) |
 | all test pictures of four datasets in all modes | [`reproduce.py`](../reproduce.py) `--parts hls` | [`results/`](../results/README.md) |
 | behind the DMA, with the program of the board | [`tb/hls_block.sv`](../tb/hls_block.sv) | the same |
 
-The last row works like this: the simulated overlay stays as it is, registers, DMA, clocks and all, but in the place of the Verilog accelerator sits a small module that hands every word to the C++ function and brings its answers back. The driver does not notice.
+The random networks run up to four times: with plain integers; with integers that stop the program at the first value too wide for its type, and memories that count their ports; in a program that stops at the first operation that C++ leaves undefined, such as an overflow or a shift by too much, because a compiler and a synthesis tool may make different things of those; and with AMD's own `ap_int`.
+
+The last row of the table works like this: the simulated overlay stays as it is, registers, DMA, clocks and all, but in the place of the Verilog accelerator sits a small module that hands every word to the C++ function and brings its answers back. The driver does not notice.
 
 ```bash
-python sim/test_hls.py                                                            # three minutes
-python pynq/run.py mnist --overlay smartcam_hls.bit --simulate --images 1000      # the camera program with the C++ engine
+# random networks, every word of every layer: three minutes
+python sim/test_hls.py
+# the camera program with the C++ engine behind the simulated DMA
+python pynq/run.py mnist --overlay smartcam_hls.bit --simulate --images 1000
 ```
 
 ## 18.8 To the chip
@@ -152,8 +169,10 @@ python pynq/run.py mnist --overlay smartcam_hls.bit --simulate --images 1000    
 Vitis HLS and Vivado turn the C++ into an overlay. Both are free for this chip, but large, and they were **not** at hand for this repository. So the steps below have been tried with a stand-in that writes down every command, not with the tools, and no resource or clock of the C++ version is quoted anywhere.
 
 ```bash
-scripts/amd.sh hls                                  # simulation, synthesis, export; the reports go to results/amd/
-scripts/amd.sh hls_smart hls_serial hls_stream      # overlays: overlay/vivado/smartcam_hls.bit and so on; also hls_stream_fashion, hls_stream_cifar10
+# simulation, synthesis, export; the reports go to results/amd/
+scripts/amd.sh hls
+# overlays: overlay/vivado/smartcam_hls.bit and so on
+scripts/amd.sh hls_smart hls_serial hls_stream hls_stream_fashion hls_stream_cifar10
 ```
 
 What to look at in the first report:
@@ -168,7 +187,7 @@ If you have the tools: these reports are the most useful thing that you could ad
 
 | | Verilog | HLS C++ |
 |---|---|---|
-| lines: one multiplier, engine, chain | 340, 820, 410 | 230, 370, 290 |
+| lines: one multiplier, engine, chain | 340, 820, 490 | 230, 370, 360 |
 | simulation of a picture on a PC | 4 ms to 4 s | 0.2 to 50 ms |
 | who decides about a clock more or less | you | the tool, and you argue with it through pragmas |
 | overlap of two units that share a memory | written down once | needs a second memory |

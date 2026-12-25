@@ -13,30 +13,43 @@ python reproduce.py tiny-imagenet        # runs all of this again and compares, 
 
 ## Accuracy
 
-| mode | network | products | right, of 10,000 | accuracy | 95 % interval | right among the first five | clocks per picture | pictures per second at 100 MHz |
+| mode | network | products | right, of 10,000 | right, % | 95 % interval | in the first five, % | clocks per picture | per second at 100 MHz |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| `eco` | width 0.75, 32 × 32 pixels | 3.68 M | 3,248 | **32.48 %** | 31.57 to 33.40 % | 59.60 % | 18,721 | 5,342 |
-| `fast` | width 0.75, 48 × 48 pixels | 8.28 M | 3,887 | **38.87 %** | 37.92 to 39.83 % | 65.88 % | 38,848 | 2,574 |
-| `balanced` | width 1, 48 × 48 pixels | 13.65 M | 4,218 | **42.18 %** | 41.22 to 43.15 % | 69.54 % | 58,924 | 1,697 |
-| `accurate` | width 1, 64 × 64 pixels | 24.26 M | 4,780 | **47.80 %** | 46.82 to 48.78 % | 74.35 % | 102,569 | 975 |
-| `auto` | `fast`, and `accurate` for 94 % of the pictures |  | 4,781 | **47.81 %** | 46.83 to 48.79 % |  | 135,058 | 740 |
+| `eco` | width 0.75, 32&nbsp;×&nbsp;32 | 3.68 M | 3,248 | **32.48** | 31.57 to 33.40 | 59.60 | 18,721 | 5,342 |
+| `fast` | width 0.75, 48&nbsp;×&nbsp;48 | 8.28 M | 3,887 | **38.87** | 37.92 to 39.83 | 65.88 | 38,848 | 2,574 |
+| `balanced` | width 1, 48&nbsp;×&nbsp;48 | 13.65 M | 4,218 | **42.18** | 41.22 to 43.15 | 69.54 | 58,924 | 1,697 |
+| `accurate` | width 1, 64&nbsp;×&nbsp;64 | 24.26 M | 4,780 | **47.80** | 46.82 to 48.78 | 74.35 | 102,569 | 975 |
+| `auto` | `fast`, and `accurate` for 94 % of the pictures |  | 4,781 | **47.81** | 46.83 to 48.79 |  | 135,058 | 740 |
 
 `auto` asks `fast` first, and `accurate` as well when the confidence stays below 0.8. There is no `stream` here: the design with one circuit per layer has room for small networks only, and two hundred classes need a large one.
 
 ## The same integers everywhere
 
 The tables say how many test pictures an implementation has worked on. For every one of them the sums of all 200 classes are equal to the reference, so the answers are, too:
-**0 implementations, 0 sums compared, 0 differ.**
+**17 implementations, 90,616,000 sums compared, 0 differ.**
 
 ### On the processor (PS)
 
 | implementation | code | `eco` | `fast` | `balanced` | `accurate` |
 |---|---|---:|---:|---:|---:|
+| Python, NumPy | [`camnet/integers.py`](../../camnet/integers.py) | 10,000 | 10,000 | 10,000 | 10,000 |
+| C++, plain loops, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
+| C++, vectors by hand, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
+| C++, vectors by the compiler, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
+| C++, plain loops, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
+| C++, vectors by hand, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
+| C++, vectors by the compiler, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
 
 ### In the logic (PL)
 
 | implementation | code | `eco` | `fast` | `balanced` | `accurate` |
 |---|---|---:|---:|---:|---:|
+| Verilog, multi-mode engine | [`rtl/cam_core.v`](../../rtl/cam_core.v) | 10,000 | 10,000 | 10,000 | 10,000 |
+| Verilog, one multiplier | [`rtl/cam_serial.v`](../../rtl/cam_serial.v) | 10,000 | 10,000 | 10,000 | 10,000 |
+| HLS C++ with AMD's ap_int, multi-mode engine | [`hls/smart_cam.cpp`](../../hls/smart_cam.cpp) | 200 | 200 | 200 | 200 |
+| HLS C++ with AMD's ap_int, one multiplier | [`hls/serial_cam.cpp`](../../hls/serial_cam.cpp) | 50 | 50 | 50 | 50 |
+| HLS C++, multi-mode engine | [`hls/smart_cam.cpp`](../../hls/smart_cam.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
+| HLS C++, one multiplier | [`hls/serial_cam.cpp`](../../hls/serial_cam.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |
 
 The Verilog is simulated with Verilator, clock by clock. The C++ for Vitis HLS runs as C simulation, once with plain integers and once with AMD's own `ap_int`; no synthesis report of it exists yet ([`hls/`](../../hls/README.md)).
 
@@ -46,6 +59,12 @@ The [program of the board](../../pynq/smartcam.py) sends the pictures through re
 
 | implementation | code | `eco` | `fast` | `balanced` | `accurate` |
 |---|---|---:|---:|---:|---:|
+| driver, DMA, HLS C++, multi-mode engine | [`tb/hls_block.sv`](../../tb/hls_block.sv) | 1,000 | 1,000 | 1,000 | 1,000 |
+| driver, DMA, HLS C++, one multiplier | [`tb/hls_block.sv`](../../tb/hls_block.sv) | 1,000 | 1,000 | 1,000 | 1,000 |
+| driver, DMA, Verilog, multi-mode engine | [`overlay/rtl/cam_pl.v`](../../overlay/rtl/cam_pl.v) | 1,000 | 1,000 | 1,000 | 1,000 |
+| driver, DMA, Verilog, one multiplier | [`overlay/rtl/cam_pl.v`](../../overlay/rtl/cam_pl.v) | 20 | 20 | 20 | 20 |
+
+Fewer pictures than 10,000 in a cell mean that a slower simulation stopped there on purpose; they are the first ones of the test set.
 
 ### The bits in the files
 

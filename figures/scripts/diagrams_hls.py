@@ -87,7 +87,7 @@ def hls_chain():
     names = ["source", "window 1", "depthwise 1", "pointwise 1", "classes"]
     tone = [("#bfe9de", "picture 1"), ("#5cc9ae", "picture 2"), (TINT["mode"], "end")]
     x0, unit, top, step = 1.55, 0.0021, 2.62, 0.34
-    offs = [0, 34, 47, 60, 1764]                                         # clocks after the first pixel, from results/rtl_stream_schedule.json (MNIST)
+    offs = [0, 34, 47, 60, 1762]                                         # clocks after the first pixel, from results/rtl_stream_schedule.json (MNIST)
     length = [1024, 1089, 1054, 1054, 555]
     for r, (n, o, d) in enumerate(zip(names, offs, length)):
         yy = top - r * step

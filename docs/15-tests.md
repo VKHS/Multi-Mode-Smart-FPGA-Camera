@@ -15,12 +15,12 @@ Without a board, the first two take `--simulate`. The others run on a PC only.
 ## 15.1 The smoke test
 
 ```bash
-python3 pynq/smoke.py                      # on the PYNQ-Z2, in a terminal of its Jupyter page
-python3 pynq/smoke.py --simulate           # on a PC, with the simulated chip
+python3 pynq/smoke.py               # on the PYNQ-Z2, in a terminal of its Jupyter page
+python3 pynq/smoke.py --simulate    # on a PC, with the simulated chip
 ```
 
 ```
-  1  files                                 ok  weights of 6 networks, 4 overlays for the xc7z020clg400
+  1  files                                 ok  weights of 7 networks, 5 overlays for the xc7z020clg400
   2  Python and its packages               ok  Python 3.13.18, NumPy 2.5.3, Machine x86_64
   3  the engine of the processor, in C++   ok  120 pictures in all modes, the right sums
   4  the overlay                           ok  multi-mode engine, 100 MHz
@@ -37,7 +37,7 @@ python3 pynq/smoke.py --simulate           # on a PC, with the simulated chip
 13 ok, 4 skipped, 0 failed, 0 not tried, 13 s. Report: build/smoke.json
 ```
 
-Nothing has to be downloaded: [`pynq/smoke.npz`](../pynq/smoke.npz) holds thirty test pictures, one per class of MNIST, Fashion-MNIST and CIFAR-10, with the right sums of every mode. Three pictures of each set are hard ones, so that the adaptive mode has something to do. `--all` adds Tiny ImageNet and the three other overlays, `--soak 10` ten minutes of mixed
+Nothing has to be downloaded: [`pynq/smoke.npz`](../pynq/smoke.npz) holds thirty test pictures, one per class of MNIST, Fashion-MNIST and CIFAR-10, with the right sums of every mode. Three pictures of each set are hard ones, so that the adaptive mode has something to do. `--all` adds Tiny ImageNet and the four other overlays, `--soak 10` ten minutes of mixed
 pictures with every sum compared, and `--processor` leaves the logic out.
 
 The order is the idea. Each step uses at most three parts more than the steps before it, so **the first step that fails names the culprit**, and the steps that depend on it are not tried:

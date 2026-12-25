@@ -67,8 +67,8 @@ charged with a low and a high latency, both measured on Zynq-7000 chips; they gi
 The result is a fast classifier, without any logic: 80 to 120 CIFAR-10 pictures per second with the largest network, more than 700 with the smallest at full resolution. For a webcam that is enough. The logic has to offer more than "it runs": ten times the speed, a processor that is free for other work, and room for several looks per frame.
 
 ```bash
-python sim/test_ps.py                         # all versions on the PC and as ARM code, against the reference
-python experiments/ps_profile.py              # the times of this chapter (needs QEMU with plugins, see ps/README.md)
+python sim/test_ps.py               # all versions, on the PC and as ARM code
+python experiments/ps_profile.py    # the times of this chapter; needs QEMU with plugins
 ```
 
 ---

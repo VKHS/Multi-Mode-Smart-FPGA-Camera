@@ -96,7 +96,7 @@ def dataset(tag, version=None, results=None, report=None):
     for folder in ("sums", "first_picture"):
         (out / folder).mkdir()
     for mode, name in case.modes.items():
-        np.save(out / "sums" / f"{mode}.npy", case.expected(mode))
+        np.save(out / "sums" / f"{mode}.npy", case.expected(mode).astype("<i4"))
         trace = []
         run(case.net(mode), name, case.pictures(mode)[:1], trace)
         maps = {f"layer{i // 2 + 1}_{'pointwise' if i % 2 else 'depthwise'}": m[0] for i, m in enumerate(trace)}

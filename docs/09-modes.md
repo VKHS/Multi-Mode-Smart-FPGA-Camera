@@ -46,7 +46,7 @@ The configuration of the XC7Z020 has 4.05 MB. The port through which the process
 | another **mode** of any task in the chip | nothing: the next picture has other commands | **0** |
 | constants of a guest mode | 776 to 1,520 words with every picture | 8 to 15 µs per picture |
 | another **task** | all tables, 38,314 words of 8 bytes | 0.38 ms |
-| another circuit, only the frames that differ | 1.97 MB | 5 to 14 ms |
+| another circuit, only the frames that differ | 1.96 MB | 5 to 14 ms |
 | another circuit, the whole chip | 4.05 MB | 10 to 28 ms |
 <!-- end -->
 
@@ -103,8 +103,12 @@ cam.select(mode="accurate")              # no transfer, no waiting
 a = cam(frame)
 a = cam.adaptive(frame, limit=0.8)       # fast first; a.mode says who answered
 p = cam.many(tiles)                      # several views of one frame in one transfer
-a, place = cam.find(frame)               # what stands out in the frame, and where: the fast network searches, the accurate one decides
-three = cam.mixed([("mnist", "eco", one), ("fashion", "accurate", two), ("cifar10", "fast", three)])      # three networks, one transfer
+a, place = cam.find(frame)               # the fast network searches, the accurate decides
+
+# three pictures, three networks, one transfer
+three = cam.mixed([("mnist", "eco", one),
+                   ("fashion", "accurate", two),
+                   ("cifar10", "fast", three)])
 ```
 
 `find` is explained in [Section 15.3](15-tests.md#153-what-the-demonstrations-have-found), `mixed` drives the three cameras of [Section 15.2](15-tests.md#152-demonstrations-that-are-tests).

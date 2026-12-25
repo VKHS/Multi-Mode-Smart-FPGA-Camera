@@ -115,7 +115,8 @@ def dataset(task):
             pace = next((int(r["clocks"]) for r in csv.DictReader(f) if r["implementation"] == "Verilog, one circuit per layer" and r["clocks"]), None)
         if pace:
             ring(ax, 1e8 / pace, acc("stream"), CHAIN, "P", 10, zorder=4)
-            ax.annotate("one circuit\nper layer", (1e8 / pace, acc("stream")), textcoords="offset points", xytext=(0, 9), ha="center", va="bottom", fontsize=TICK, color=CHAIN, linespacing=1.1)
+            place = dict(xytext=(10, 0), ha="left", va="center") if task == "cifar10" else dict(xytext=(0, 9), ha="center", va="bottom")        # where no other word stands
+            ax.annotate("one circuit\nper layer", (1e8 / pace, acc("stream")), textcoords="offset points", fontsize=TICK, color=CHAIN, linespacing=1.1, **place)
             ys = ys + [acc("stream")]
     for (text, color, xs), dark in zip((("one\nmultiplier", *series[0][1:]), ("two ARM\ncores, model", *series[1][1:]), ("multi-mode\nengine", *series[2][1:])), ("#2c8a71", PS, "#00806a")):
         ax.annotate(text, (xs[0], acc("eco")), textcoords="offset points", xytext=(0, -8), ha="center", va="top", fontsize=TICK, color=dark, linespacing=1.1)

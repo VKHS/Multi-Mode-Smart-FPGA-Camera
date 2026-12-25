@@ -88,7 +88,7 @@ jobs:
         run: python sim/test_rtl.py --serial
       - name: One circuit per layer, chains for five networks
         run: python sim/test_stream.py
-      - name: HLS C++, three designs, with plain integers, with checked widths, with AMD's ap_int
+      - name: HLS C++, three designs, with plain integers, with checked widths, stopping at undefined operations, with AMD's ap_int
         run: python sim/test_hls.py
       - name: The test bench in plain Verilog, real pictures, in two simulators
         run: |
@@ -230,12 +230,12 @@ jobs:
   bitstream:
     name: 7 · the gates in ${{ matrix.file }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     needs: simple
     strategy:
       fail-fast: false
       matrix:
-        file: [smartcam, smartcam_serial, smartcam_stream, smartcam_stream_fashion]
+        file: [smartcam, smartcam_serial, smartcam_stream, smartcam_stream_fashion, smartcam_stream_cifar10]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
