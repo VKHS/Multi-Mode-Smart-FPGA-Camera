@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no" ?>
 <!-- Written by overlay/hwh.py for the overlay that overlay/build.sh makes with Yosys and nextpnr. Vivado was not involved. -->
-<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Sat Dec 19 23:28:44 2026" VIVADOVERSION="none">
+<EDKSYSTEM EDWVERSION="1.2" TIMESTAMP="Fri Dec 25 14:09:20 2026" VIVADOVERSION="none">
   <SYSTEMINFO ARCH="zynq" BOARD="tul.com.tw:pynq-z2:part0:1.0" DEVICE="7z020" NAME="smartcam" PACKAGE="clg400" SPEEDGRADE="-1"/>
   <EXTERNALPORTS>
     <PORT DIR="O" LEFT="3" NAME="led" RIGHT="0" SIGIS="undef" SIGNAME="dma_led">

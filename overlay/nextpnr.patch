@@ -1,5 +1,49 @@
+diff --git a/common/place/placer1.cc b/common/place/placer1.cc
+index 0f3cbb26..6c1cdd50 100644
+--- a/common/place/placer1.cc
++++ b/common/place/placer1.cc
+@@ -231,7 +231,7 @@ class SAPlacer
+                 }
+             }
+             require_legal = false;
+-            diameter = 3;
++            diameter = cfg.refineDiameter;
+             log_info("Running simulated annealing placer for refinement.\n");
+         }
+         auto saplace_start = std::chrono::high_resolution_clock::now();
+@@ -255,7 +255,7 @@ class SAPlacer
+         wirelen_t min_wirelen = curr_wirelen_cost;
+ 
+         int n_no_progress = 0;
+-        temp = refine ? 1e-7 : cfg.startTemp;
++        temp = refine ? cfg.refineTemp : cfg.startTemp;
+ 
+         // Main simulated annealing loop
+         for (int iter = 1;; iter++) {
+@@ -1240,6 +1240,8 @@ Placer1Cfg::Placer1Cfg(Context *ctx)
+     netShareWeight = ctx->setting<float>("placer1/netShareWeight", 0);
+     minBelsForGridPick = ctx->setting<int>("placer1/minBelsForGridPick", 64);
+     startTemp = ctx->setting<float>("placer1/startTemp", 1);
++    refineTemp = ctx->setting<float>("placer1/refineTemp", 1e-7);
++    refineDiameter = ctx->setting<int>("placer1/refineDiameter", 3);
+     timingFanoutThresh = std::numeric_limits<int>::max();
+     timing_driven = ctx->setting<bool>("timing_driven");
+     hpwl_scale_x = 1;
+diff --git a/common/place/placer1.h b/common/place/placer1.h
+index 1ec3991e..34bee038 100644
+--- a/common/place/placer1.h
++++ b/common/place/placer1.h
+@@ -30,6 +30,8 @@ struct Placer1Cfg
+     float constraintWeight, netShareWeight;
+     int minBelsForGridPick;
+     float startTemp;
++    float refineTemp;   // where the refinement of another placer's result begins
++    int refineDiameter;
+     int timingFanoutThresh;
+     bool timing_driven;
+     int hpwl_scale_x, hpwl_scale_y;
 diff --git a/himbaechel/uarch/xilinx/xilinx.cc b/himbaechel/uarch/xilinx/xilinx.cc
-index 16ae8ab5..9e891879 100644
+index 16ae8ab5..6305541a 100644
 --- a/himbaechel/uarch/xilinx/xilinx.cc
 +++ b/himbaechel/uarch/xilinx/xilinx.cc
 @@ -18,6 +18,8 @@
@@ -11,7 +55,7 @@ index 16ae8ab5..9e891879 100644
  #include <queue>
  
  #include "himbaechel_api.h"
-@@ -69,6 +71,12 @@ po::options_description XilinxImpl::getUArchOptions()
+@@ -69,6 +71,14 @@ po::options_description XilinxImpl::getUArchOptions()
      po::options_description specific("Xilinx specific options");
      specific.add_options()("fasm", po::value<std::string>(), "fasm bitstream output file");
      specific.add_options()("xdc", po::value<std::string>(), "name of constraints file");
@@ -21,13 +65,25 @@ index 16ae8ab5..9e891879 100644
 +                           "file with lines 'prefix x0 y0 x1 y1 [type ...]': cells whose name starts with the prefix stay inside the rectangle");
 +    specific.add_options()("spread", po::value<double>(),
 +                           "area of a LUT and of a flip-flop in the static placer, as a multiple of the usual one");
++    specific.add_options()("anneal", po::value<std::string>(),
++                           "distance:temperature, where the annealing behind the static placer begins (3:1e-7)");
      return specific;
  }
  
-@@ -297,6 +305,51 @@ void XilinxImpl::prePlace()
+@@ -297,6 +307,61 @@ void XilinxImpl::prePlace()
      assign_cell_tags();
      index_control_sets();
      cell_tags_set = true;
++    if (ctx->args.options.count("anneal")) {
++        // In a chip that is half full the legaliser moves cells far from where the static placer wants them. The annealing
++        // behind it usually takes only improvements within three tiles; a warmer start over a longer distance brings them back
++        const std::string start = ctx->args.options["anneal"].as<std::string>();
++        const size_t colon = start.find(':');
++        if (colon == std::string::npos)
++            log_error("anneal: distance:temperature, for example 12:4e-6\n");
++        ctx->settings[ctx->id("placer1/refineDiameter")] = start.substr(0, colon);
++        ctx->settings[ctx->id("placer1/refineTemp")] = start.substr(colon + 1);
++    }
 +    if (ctx->args.options.count("floorplan")) {
 +        std::ifstream in(ctx->args.options["floorplan"].as<std::string>());
 +        if (!in)
@@ -76,7 +132,7 @@ index 16ae8ab5..9e891879 100644
  }
  
  void XilinxImpl::postPlace()
-@@ -391,7 +444,11 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
+@@ -391,7 +456,11 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
          comb.bel_area[id_DSP48E1_DSP48E1] = StaticRect(1.0f, 3.0f);
          comb.spacer_rect = StaticRect(1.0f, 3.0f);
      }
@@ -89,7 +145,7 @@ index 16ae8ab5..9e891879 100644
          if (ci->type != id_SLICE_LUTX)
              return {};
          auto tags = get_tags(ci);
-@@ -402,17 +459,17 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
+@@ -402,17 +471,17 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
          } else {
              switch (tags->lut.input_count) { // sliding scale, smaller LUTs pack better
              case 6:
@@ -113,7 +169,7 @@ index 16ae8ab5..9e891879 100644
              default:
                  NPNR_ASSERT_FALSE("unhandled LUT input count");
              }
-@@ -804,4 +861,41 @@ struct XilinxArch : HimbaechelArch
+@@ -804,4 +873,41 @@ struct XilinxArch : HimbaechelArch
  } xilinxArch;
  } // namespace
  

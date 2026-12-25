@@ -38,7 +38,7 @@ def main():
         for name in MODES[task].values():
             out[f"{task}/{name}"] = run(net, name, data.resize(d.x_test[pick], net.profiles[name].size))
         print(f"{task}: test pictures {pick}")
-    for task, file in (("mnist", "mnist_stream"), ("fashion", "fashion_stream")):
+    for task, file in (("mnist", "mnist_stream"), ("fashion", "fashion_stream"), ("cifar10", "cifar10_stream")):
         net = Network.load(file)
         (name,) = net.own
         out[f"{file}/{name}"] = run(net, name, data.resize(out[f"{task}/pictures"], net.profiles[name].size))

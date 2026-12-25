@@ -1,13 +1,13 @@
 {
  "full_bytes": 4045564,
  "frames": 10008,
- "frames_changed": 4828,
- "runs": 55,
- "partial_bytes": 1974012,
+ "frames_changed": 4800,
+ "runs": 57,
+ "partial_bytes": 1963540,
  "full_ms_best": 10.11391,
  "full_ms_driver": 27.900441379310344,
- "partial_ms_best": 4.93503,
- "partial_ms_driver": 13.613875862068966,
+ "partial_ms_best": 4.90885,
+ "partial_ms_driver": 13.541655172413794,
  "tables_words": 38314,
  "tables_clocks": 38314,
  "tasks": [
@@ -15,6 +15,6 @@
   "fashion",
   "cifar10"
  ],
- "saved_per_picture_us": 39.4654,
- "pictures_until_it_pays": 706.9595488531813
+ "saved_per_picture_us": 39.49,
+ "pictures_until_it_pays": 706.5191536923359
 }

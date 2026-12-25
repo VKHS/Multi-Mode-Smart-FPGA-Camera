@@ -40,7 +40,7 @@ def main():
     print(f"compiled in {time.time() - t:.0f} s", flush=True)
     board = Board(exe=exe)
     kind = board.read(0x60) & 255
-    task = "fashion" if "fashion" in name else "mnist"
+    task = next((t for t in ("fashion", "cifar10") if t in name), "mnist")
     nets = {task: Network.load(f"{task}_stream")} if kind == 3 else None
     tasks = ["mnist"] if kind == 1 else [k for k in ("mnist", "fashion", "cifar10") if (WEIGHTS / f"{k}.npz").exists()]
     cam = SmartCamera(board, tasks=tasks, nets=nets)
