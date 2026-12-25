@@ -47,7 +47,7 @@ jobs:
           mkdir -p ~/nextpnr && cp -r build/nextpnr-himbaechel build/share ~/nextpnr/
 
   bits:
-    name: ${{ matrix.file }}
+    name: ${{ matrix.file }} ${{ matrix.n }}
     needs: tools
     runs-on: ubuntu-24.04
     timeout-minutes: 90
@@ -55,11 +55,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {design: multi, file: smartcam}
-          - {design: serial, file: smartcam_serial}
-          - {design: stream, file: smartcam_stream}
-          - {design: stream_fashion, file: smartcam_stream_fashion}
-          - {design: stream_cifar10, file: smartcam_stream_cifar10}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 1}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 2}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 3}
+          - {design: stream_cifar10, file: smartcam_stream_cifar10, n: 4}
     env:
       DESIGN: ${{ matrix.design }}
       FILE: ${{ matrix.file }}
@@ -87,6 +86,7 @@ jobs:
       - name: The same files as in overlay/?
         run: |
           cd "build/overlay/$DESIGN"
+          lscpu | grep "Model name"; g++ --version | head -1; ldd --version | head -1; grep "Checksum\|final iter" pnr.log; grep "at iteration" pnr.log | tail -1; grep "iter=.*overused" pnr.log
           sha256sum top.json top.fasm "$FILE.bit" "$FILE.hwh"
           { echo "### \`$FILE.bit\`"; grep -h "Max frequency" pnr.log | tail -1; echo; } >> "$GITHUB_STEP_SUMMARY"
           if grep -E " $FILE\.(bit|hwh)\$" "$GITHUB_WORKSPACE/overlay/SHA256SUMS" | sha256sum -c -; then
@@ -97,7 +97,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: always()
         with:
-          name: ${{ matrix.file }}
+          name: ${{ matrix.file }}-${{ matrix.n }}
           path: |
             build/overlay/${{ matrix.design }}/*.bit
             build/overlay/${{ matrix.design }}/*.hwh

@@ -27,26 +27,26 @@ python reproduce.py cifar-10        # runs all of this again and compares, byte 
 ## The same integers everywhere
 
 The tables say how many test pictures an implementation has worked on. For every one of them the sums of all 10 classes are equal to the reference, so the answers are, too:
-**22 implementations, 1,664,160 sums compared, 0 differ.**
+**22 implementations, 4,460,800 sums compared, 0 differ.**
 
 ### On the processor (PS)
 
 | implementation | code | `eco` | `fast` | `balanced` | `accurate` | `stream` |
 |---|---|---:|---:|---:|---:|---:|
 | Python, NumPy | [`camnet/integers.py`](../../camnet/integers.py) | 10,000 | 10,000 | 10,000 | 10,000 | 10,000 |
-| C++, plain loops, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 40 | 40 | 40 | 40 |  |
-| C++, vectors by hand, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 40 | 40 | 40 | 40 |  |
-| C++, vectors by the compiler, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 40 | 40 | 40 | 40 |  |
-| C++, plain loops, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 40 | 40 | 40 | 40 |  |
-| C++, vectors by hand, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 40 | 40 | 40 | 40 |  |
-| C++, vectors by the compiler, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 40 | 40 | 40 | 40 |  |
+| C++, plain loops, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |  |
+| C++, vectors by hand, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |  |
+| C++, vectors by the compiler, this PC | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |  |
+| C++, plain loops, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |  |
+| C++, vectors by hand, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |  |
+| C++, vectors by the compiler, Cortex-A9 in [QEMU](https://www.qemu.org) | [`ps/engine.cpp`](../../ps/engine.cpp) | 10,000 | 10,000 | 10,000 | 10,000 |  |
 
 ### In the logic (PL)
 
 | implementation | code | `eco` | `fast` | `balanced` | `accurate` | `stream` |
 |---|---|---:|---:|---:|---:|---:|
-| Verilog, multi-mode engine | [`rtl/cam_core.v`](../../rtl/cam_core.v) | 40 | 40 | 40 | 40 |  |
-| Verilog, one multiplier | [`rtl/cam_serial.v`](../../rtl/cam_serial.v) | 4 | 4 | 4 | 4 |  |
+| Verilog, multi-mode engine | [`rtl/cam_core.v`](../../rtl/cam_core.v) | 10,000 | 10,000 | 10,000 | 10,000 |  |
+| Verilog, one multiplier | [`rtl/cam_serial.v`](../../rtl/cam_serial.v) | 200 | 200 | 200 | 200 |  |
 | Verilog, one circuit per layer | [`rtl/cam_stream.v`](../../rtl/cam_stream.v) |  |  |  |  | 10,000 |
 | HLS C++ with AMD's ap_int, multi-mode engine | [`hls/smart_cam.cpp`](../../hls/smart_cam.cpp) | 200 | 200 | 200 | 200 |  |
 | HLS C++ with AMD's ap_int, one multiplier | [`hls/serial_cam.cpp`](../../hls/serial_cam.cpp) | 50 | 50 | 50 | 50 |  |

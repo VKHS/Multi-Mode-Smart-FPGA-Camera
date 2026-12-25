@@ -20,6 +20,7 @@ cd "$(dirname "$0")/.."
 design=${1:?which design: multi, serial, stream, stream_fashion or stream_cifar10}; freq=${2:-}; seed=${3:-1}
 out=build/overlay/$design
 mkdir -p "$out"
+export SOURCE_DATE_EPOCH=${SOURCE_DATE_EPOCH:-1798200000}         # the date in the files, 25 December 2026: the same sources give the same files on any day
 net=cam_stream_net.v
 case $design in
   multi)   define="";       core=cam_core;   name=smartcam;        freq=${freq:-115}; options="--vopt spread=3.0 --vopt floorplan=overlay/floorplan.txt"
