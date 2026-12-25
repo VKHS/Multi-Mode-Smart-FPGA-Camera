@@ -1,0 +1,5 @@
+# prefix                     x0 y0  x1  y1
+u_pl.u_core.u_front          0 105 110 156
+u_pl.u_core.u_back          64   0 186 156
+u_pl.u_core.u_feature        0 105 186 156
+u_pl.u_core                 64   0 186 156

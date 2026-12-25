@@ -1,0 +1,88 @@
+# Your own classes, in a fork: put photos into mine/<class>/, and this run makes the network for the board. How and why: docs/17-your-classes.md
+name: my classes
+on:
+  push:
+    branches: [main]
+    paths: ["mine/**", "!mine/README.md"]
+  workflow_dispatch:
+    inputs:
+      layers:
+        description: "all layers learn on: better, and the more so the more photos there are; ten minutes"
+        type: boolean
+        default: false
+permissions:
+  contents: write                                    # stores weights/mine.npz in the fork
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  learn:
+    name: learn
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      done: ${{ steps.look.outputs.photos }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+      - name: Are there photos?
+        id: look
+        run: |
+          n=$(find mine -mindepth 2 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' -o -iname '*.webp' -o -iname '*.bmp' \) | wc -l)
+          echo "$n photos"
+          if [ "$n" -gt 0 ]; then echo "photos=yes" >> "$GITHUB_OUTPUT"
+          else echo "::notice::There are no photos yet. Put them into mine/<class>/ in your fork: mine/README.md"; fi
+      - uses: actions/setup-python@v6
+        if: steps.look.outputs.photos
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        if: steps.look.outputs.photos
+        with:
+          install: verilator
+      - if: steps.look.outputs.photos
+        run: pip install -r requirements.txt
+      - name: The classifier learns
+        if: steps.look.outputs.photos
+        run: python -m camnet.teach mine weights/mine.npz --report build/mine.json
+      - name: All layers learn on
+        if: steps.look.outputs.photos && inputs.layers
+        run: |
+          pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+          python train/mine.py mine weights/mine.npz --threads "$(nproc)" --report build/mine.json
+      - name: The network in the simulated chip
+        if: steps.look.outputs.photos
+        run: python sim/test_mine.py weights/mine.npz mine | tee build/mine.log
+      - name: The report on the page of this run
+        if: steps.look.outputs.photos
+        run: |
+          python scripts/summary.py build/mine.json >> "$GITHUB_STEP_SUMMARY"
+          { echo; echo '```'; cat build/mine.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v6
+        if: steps.look.outputs.photos
+        with:
+          name: mine
+          path: |
+            weights/mine.npz
+            build/mine.json
+      - name: Store it in the repository
+        if: steps.look.outputs.photos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add weights/mine.npz
+          git diff --cached --quiet && exit 0
+          git commit -m "My classes"
+          git push
+
+  page:
+    name: your page
+    needs: learn
+    if: needs.learn.outputs.done
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/page.yml

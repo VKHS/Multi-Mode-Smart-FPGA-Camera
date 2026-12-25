@@ -1,0 +1,9 @@
+# the same bytes on every system: a bitstream that Git for Windows treats as text is no bitstream any more
+* text=auto eol=lf
+*.bit binary
+*.npz binary
+*.png binary
+*.gif binary
+*.jpg binary
+# the notebooks are lessons with pictures in them; the languages of this project are Python, Verilog and C++
+*.ipynb linguist-documentation

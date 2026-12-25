@@ -1,0 +1,3 @@
+# the accelerator lies to the right of column 64, the DMA and the registers at the processing system
+# prefix                     x0 y0  x1  y1
+u_pl.u_core                 64   0 186 156

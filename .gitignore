@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+build/
+/data/*
+!/data/README.md
+obj_dir/
+*.vcd
+*.fst
+.venv/
+.pytest_cache/
+.ipynb_checkpoints/
+/overlay/vivado/
+/pynq/files/

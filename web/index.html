@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart FPGA camera: try it in your browser</title>
+<meta name="description" content="Write a digit, show it an object or teach it your own things. This page computes the same integers as the neural networks in a PYNQ-Z2, and lets you watch the chip decide how hard to look.">
+<meta property="og:title" content="Multi-Mode Smart FPGA Camera: try it in your browser">
+<meta property="og:description" content="One circuit on a PYNQ-Z2, many neural networks. Write a digit, make it harder, teach it your own things.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/">
+<meta property="og:image" content="https://vkhs.github.io/Multi-Mode-Smart-FPGA-Camera/preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c81e6e">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="page.css">
+<script type="module" src="page.js"></script>
+</head>
+<body>
+
+<header class="board">
+  <div class="width">
+    <nav>
+      <span>Multi-Mode Smart FPGA Camera</span>
+      <a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/tree/main/docs">How it works</a>
+      <a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera">Code on GitHub</a>
+    </nav>
+    <h1>Write a digit. The chip decides how hard to look.</h1>
+    <p class="lead">One circuit on a PYNQ-Z2 carries a whole family of neural networks. A small, fast one looks at every picture, and a large one is asked only when the small one is not sure. This page computes the same integers as the circuit.</p>
+
+    <fieldset id="networks" class="choice"><legend>What does it look for?</legend></fieldset>
+
+    <div class="flow">
+      <section class="see" aria-label="The picture">
+        <div class="sheet"><canvas id="frame" width="480" height="480" tabindex="0" aria-label="Write here with the mouse or a finger"></canvas><p id="hint">Write a digit here</p></div>
+        <div id="sources" class="choice"></div>
+        <div id="tools"></div>
+      </section>
+      <svg class="wire" viewBox="0 0 60 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <section class="chip" aria-label="The chip at work">
+        <canvas id="chip" role="img" aria-label="Every look-up table, flip-flop, memory and multiplier of the design at its real place in the chip. The parts light up when they work."></canvas>
+        <p id="now">&nbsp;</p>
+        <ul class="legend"><li class="front">front end, 48 products per clock</li><li class="back">back end, 256 products per clock</li><li class="memory">feature memory</li><li class="control">control</li></ul>
+      </section>
+      <svg class="wire" viewBox="0 0 60 64" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <section class="say" aria-live="polite" aria-label="The answer">
+        <p id="answer">&nbsp;</p>
+        <p id="sure">&nbsp;</p>
+        <div id="top"></div>
+        <p id="why">&nbsp;</p>
+      </section>
+    </div>
+  </div>
+</header>
+
+<main class="width">
+  <noscript><p>This page needs JavaScript. The project itself does not: <a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera">read it on GitHub</a>.</p></noscript>
+  <p id="trouble" hidden></p>
+
+  <section>
+    <h2>How long each network looks</h2>
+    <p>Time in the chip at 100 MHz, drawn to scale. Every stretch of a bar is one layer. Choose a row to watch that network above.</p>
+    <div id="modes"></div>
+  </section>
+
+  <section>
+    <h2>Make it harder</h2>
+    <p>Take away light, sharpness or contrast, or add noise. The small pictures beside the bars show what is left of it. Which network gives up first? In noise it is often the large one: a small network reads averages of several pixels, and averages are quiet. <a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/blob/main/docs/16-synthetic.md#168-real-pictures-computed-disturbances">Chapter 16</a> has the measurements.</p>
+    <div id="harder"></div>
+  </section>
+
+  <section>
+    <h2>What every layer sees</h2>
+    <p>Twelve channels of each layer, exactly the bytes in the feature memory. White is zero.</p>
+    <div id="layers"></div>
+  </section>
+
+  <section id="teach">
+    <h2>Teach it your own things</h2>
+    <p>Show it a few things with your webcam, or give it photos. All layers stay as they are and only the last step learns, so thirty pictures of each thing are enough and it takes a second. The network that you get runs on the board with the same bitstream.</p>
+    <div class="school">
+      <div class="desk">
+        <canvas id="desk" width="480" height="480" role="img" aria-label="What the webcam sees"></canvas>
+        <p id="said">&nbsp;</p>
+        <button id="eye" type="button">Turn on the webcam</button>
+      </div>
+      <div>
+        <div id="things"></div>
+        <button id="another" type="button">Add a thing</button>
+        <button id="learn" type="button" class="main" disabled>Learn</button>
+        <button id="save" type="button" hidden>Save mine.npz</button>
+        <p id="report" aria-live="polite">Take pictures of at least two things. One of them can be the empty place.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Put it on a board</h2>
+    <p>The bitstream is part of the repository, and it was built without Vivado. In a terminal of a PYNQ-Z2 with a webcam:</p>
+<pre>git clone https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera smartcam &amp;&amp; cd smartcam
+python3 pynq/smoke.py                          # does everything work?
+python3 pynq/camera.py                         # live: http://&lt;address of the board&gt;:8080
+python3 pynq/camera.py --network mine.npz      # with the things that you have taught it</pre>
+    <p>No board? On a PC the same programs run on a simulation of the chip: add <code>--simulate</code>.</p>
+    <p>So far the bitstream has been checked by reading it back into gates and simulating those. If you have a board, <a href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/issues/new?template=board-report.yml">tell us how it went</a>: the first reports from real boards get a place on the main page.</p>
+    <p class="doors"><a class="button main" href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera">Star it or fork it on GitHub</a> <a class="button" href="https://github.com/VKHS/Multi-Mode-Smart-FPGA-Camera/tree/main/docs">Read the chapters</a></p>
+  </section>
+</main>
+
+<footer class="width">
+  <p id="check">&nbsp;</p>
+  <p>What you write, show or teach stays in this browser. Nothing is sent anywhere.</p>
+  <p>Abdolvahab Khalili Sadaghiani, Linköping University. MIT licence. Typeface: B612, made for the displays of aircraft cockpits.</p>
+</footer>
+</body>
+</html>

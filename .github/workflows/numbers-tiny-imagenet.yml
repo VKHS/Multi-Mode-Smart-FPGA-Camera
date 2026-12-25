@@ -1,0 +1,13 @@
+name: numbers of tiny-imagenet
+on:
+  push:
+    branches: [numbers-rtl]
+permissions:
+  contents: read
+jobs:
+  all:
+    name: tiny-imagenet
+    uses: ./.github/workflows/dataset.yml
+    with:
+      dataset: tiny-imagenet
+      serial: "400"

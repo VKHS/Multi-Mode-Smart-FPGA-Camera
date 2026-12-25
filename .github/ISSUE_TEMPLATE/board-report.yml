@@ -1,0 +1,35 @@
+name: It runs (or does not) on my board
+description: Results from a real board. The first reports get a place on the main page.
+title: "Board report: "
+labels: [board report]
+body:
+  - type: dropdown
+    id: board
+    attributes:
+      label: Which board?
+      options: [PYNQ-Z2, PYNQ-Z1, Arty Z7-20, another board with a Zynq-7020, something else]
+    validations: {required: true}
+  - type: input
+    id: image
+    attributes:
+      label: Which image is on the SD card?
+      placeholder: "PYNQ 3.0.1"
+    validations: {required: true}
+  - type: textarea
+    id: smoke
+    attributes:
+      label: What does the smoke test print?
+      description: "`python3 pynq/smoke.py`, all lines. If a step fails, they say which part of the way it was."
+      render: text
+    validations: {required: true}
+  - type: textarea
+    id: camera
+    attributes:
+      label: And the camera?
+      description: "`python3 pynq/camera.py` with a webcam, or with `--source demo:digits` without one. How many frames per second does the page show? A photo or a short film is very welcome."
+  - type: checkboxes
+    id: show
+    attributes:
+      label: The main page
+      options:
+        - label: My name on GitHub and this report may be linked on the main page.

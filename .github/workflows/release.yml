@@ -1,0 +1,77 @@
+# A tag like v1.0.0, or this workflow started by hand, makes a release: everything that a board needs in one file, unpacked and tried before it is published.
+# The text comes from CHANGELOG.md. Then every dataset gets a release with a tag of its own, mnist-v1.0.0 and so on, with everything that belongs to it.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "a version with a section in CHANGELOG.md, for example 1.0.0"
+        required: true
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: pack, unpack, try, publish
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.10"                     # as on a board with PYNQ 3
+      - run: pip install -r requirements.txt
+      - name: The text
+        run: |
+          awk -v v="## ${VERSION#v}" '$0 == v {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > /tmp/notes.md
+          test -s /tmp/notes.md || { echo "::error::CHANGELOG.md has no section ${VERSION#v}"; exit 1; }
+      - name: Pack
+        run: python scripts/pack.py "$VERSION"
+      - name: Does it work in an empty folder?
+        run: |
+          mkdir /tmp/board && unzip -q build/smartcam-*.zip -d /tmp/board && cd /tmp/board/smartcam
+          (cd overlay && sha256sum -c SHA256SUMS)
+          python pynq/smoke.py --processor
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v${VERSION#v}" build/smartcam-*.zip --target "$GITHUB_SHA" --title "Version ${VERSION#v}" --notes-file /tmp/notes.md
+
+  datasets:
+    name: tag and release for ${{ matrix.dataset }}
+    needs: release
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {dataset: mnist, name: mnist}
+          - {dataset: fashion-mnist, name: fashion}
+          - {dataset: cifar-10, name: cifar10}
+          - {dataset: tiny-imagenet, name: tinyimagenet}
+    env:
+      VERSION: ${{ inputs.version || github.ref_name }}
+      DATASET: ${{ matrix.dataset }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Test pictures
+        run: timeout 900 python -m camnet.data --test ${{ matrix.name }} || (git clone -q --depth 1 https://github.com/seshuad/IMagenet /tmp/tiny && python -m camnet.data --test --tiny /tmp/tiny/tiny-imagenet-200 ${{ matrix.name }})
+      - name: One folder with everything, and does it work on its own?
+        run: |
+          python scripts/pack.py --dataset "$DATASET" "$VERSION"
+          cp -r data build/package/"$DATASET"/ && cd build/package/"$DATASET" && python reproduce.py "$DATASET" --parts reference hls --no-amd
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/pages.py --absolute "$DATASET" > /tmp/notes.md
+          gh release create "$DATASET-v${VERSION#v}" build/smartcam-*-"$DATASET".zip --latest=false --target "$GITHUB_SHA" --title "$DATASET, version ${VERSION#v}" --notes-file /tmp/notes.md

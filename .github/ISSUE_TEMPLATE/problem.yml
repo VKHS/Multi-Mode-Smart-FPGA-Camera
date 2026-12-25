@@ -1,0 +1,20 @@
+name: Something is wrong
+description: A wrong number, a step that fails, a sentence that is not true.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, what did you expect, and what happened?
+    validations: {required: true}
+  - type: textarea
+    id: smoke
+    attributes:
+      label: What does the smoke test print?
+      description: "On a board `python3 pynq/smoke.py`, on a PC `python pynq/smoke.py --simulate`. Leave it out if the problem is in a document or on the page in the browser."
+      render: text
+  - type: input
+    id: where
+    attributes:
+      label: Where?
+      placeholder: "Ubuntu 24.04, Python 3.12, or the name of the browser"

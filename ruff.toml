@@ -1,0 +1,7 @@
+# Only what is a mistake everywhere: syntax errors, names that do not exist, names that nobody uses.
+line-length = 200
+extend-exclude = ["build", "*.ipynb"]
+
+[lint]
+select = ["E9", "F"]
+ignore = ["F403", "F405"]                # the figure scripts import everything from figures/scripts/style.py

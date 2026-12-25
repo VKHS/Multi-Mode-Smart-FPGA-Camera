@@ -1,0 +1,142 @@
+{
+ "device": {
+  "lut": 53200,
+  "ff": 106400,
+  "dsp": 220,
+  "bram36": 140
+ },
+ "blocks": {
+  "cam_core": {
+   "what": "multi-mode engine",
+   "lut": 9280,
+   "lut_logic": 8138,
+   "lut_memory": 704,
+   "lut_shift": 438,
+   "ff": 9046,
+   "carry4": 753,
+   "dsp": 176,
+   "bram36": 114.0
+  },
+  "cam_control": {
+   "what": "control",
+   "lut": 588,
+   "lut_logic": 588,
+   "lut_memory": 0,
+   "lut_shift": 0,
+   "ff": 801,
+   "carry4": 31,
+   "dsp": 0,
+   "bram36": 0.0
+  },
+  "cam_front": {
+   "what": "front end",
+   "lut": 2739,
+   "lut_logic": 1931,
+   "lut_memory": 512,
+   "lut_shift": 296,
+   "ff": 2772,
+   "carry4": 197,
+   "dsp": 32,
+   "bram36": 12.0
+  },
+  "cam_back": {
+   "what": "back end",
+   "lut": 5977,
+   "lut_logic": 5643,
+   "lut_memory": 192,
+   "lut_shift": 142,
+   "ff": 5302,
+   "carry4": 517,
+   "dsp": 144,
+   "bram36": 70.0
+  },
+  "cam_feature": {
+   "what": "feature memory",
+   "lut": 0,
+   "lut_logic": 0,
+   "lut_memory": 0,
+   "lut_shift": 0,
+   "ff": 0,
+   "carry4": 0,
+   "dsp": 0,
+   "bram36": 32.0
+  },
+  "cam_chain": {
+   "what": "one chain of eight slices",
+   "lut": 67,
+   "lut_logic": 67,
+   "lut_memory": 0,
+   "lut_shift": 0,
+   "ff": 255,
+   "carry4": 13,
+   "dsp": 8,
+   "bram36": 0.0
+  },
+  "cam_lane": {
+   "what": "one requantiser",
+   "lut": 52,
+   "lut_logic": 48,
+   "lut_memory": 0,
+   "lut_shift": 4,
+   "ff": 44,
+   "carry4": 0,
+   "dsp": 1,
+   "bram36": 0.0
+  },
+  "cam_serial": {
+   "what": "one multiplier",
+   "lut": 2570,
+   "lut_logic": 2506,
+   "lut_memory": 48,
+   "lut_shift": 16,
+   "ff": 1655,
+   "carry4": 146,
+   "dsp": 2,
+   "bram36": 114.0
+  },
+  "cam_stream": {
+   "what": "one circuit per layer, MNIST",
+   "lut": 15257,
+   "lut_logic": 13500,
+   "lut_memory": 1704,
+   "lut_shift": 53,
+   "ff": 12809,
+   "carry4": 1344,
+   "dsp": 76,
+   "bram36": 0.0
+  },
+  "cam_stream_cifar10": {
+   "what": "one circuit per layer, CIFAR-10",
+   "lut": 29359,
+   "lut_logic": 25168,
+   "lut_memory": 4080,
+   "lut_shift": 111,
+   "ff": 22821,
+   "carry4": 1606,
+   "dsp": 82,
+   "bram36": 0.0
+  },
+  "cam_dma": {
+   "what": "DMA",
+   "lut": 621,
+   "lut_logic": 445,
+   "lut_memory": 176,
+   "lut_shift": 0,
+   "ff": 717,
+   "carry4": 83,
+   "dsp": 0,
+   "bram36": 0.0
+  },
+  "cam_regs": {
+   "what": "register port",
+   "lut": 33,
+   "lut_logic": 33,
+   "lut_memory": 0,
+   "lut_shift": 0,
+   "ff": 122,
+   "carry4": 5,
+   "dsp": 0,
+   "bram36": 0.0
+  }
+ }
+}

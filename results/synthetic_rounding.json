@@ -1,0 +1,138 @@
+{
+ "data": "synthetic",
+ "pictures": 4000,
+ "noise": {
+  "4": {
+   "eco": {
+    "real": 0.57225,
+    "integers": 0.5485,
+    "other_answers": 0.19525
+   },
+   "fast": {
+    "real": 0.64825,
+    "integers": 0.63775,
+    "other_answers": 0.16
+   },
+   "balanced": {
+    "real": 0.68975,
+    "integers": 0.684,
+    "other_answers": 0.1095
+   },
+   "accurate": {
+    "real": 0.79975,
+    "integers": 0.7975,
+    "other_answers": 0.0595
+   }
+  },
+  "8": {
+   "eco": {
+    "real": 0.609,
+    "integers": 0.61075,
+    "other_answers": 0.103
+   },
+   "fast": {
+    "real": 0.674,
+    "integers": 0.6725,
+    "other_answers": 0.09375
+   },
+   "balanced": {
+    "real": 0.73625,
+    "integers": 0.73525,
+    "other_answers": 0.0745
+   },
+   "accurate": {
+    "real": 0.81425,
+    "integers": 0.8185,
+    "other_answers": 0.04375
+   }
+  },
+  "12": {
+   "eco": {
+    "real": 0.62175,
+    "integers": 0.62125,
+    "other_answers": 0.0965
+   },
+   "fast": {
+    "real": 0.68575,
+    "integers": 0.6845,
+    "other_answers": 0.0815
+   },
+   "balanced": {
+    "real": 0.74975,
+    "integers": 0.75275,
+    "other_answers": 0.06925
+   },
+   "accurate": {
+    "real": 0.818,
+    "integers": 0.82175,
+    "other_answers": 0.042
+   }
+  },
+  "16": {
+   "eco": {
+    "real": 0.63,
+    "integers": 0.627,
+    "other_answers": 0.0915
+   },
+   "fast": {
+    "real": 0.682,
+    "integers": 0.691,
+    "other_answers": 0.079
+   },
+   "balanced": {
+    "real": 0.75025,
+    "integers": 0.75375,
+    "other_answers": 0.0655
+   },
+   "accurate": {
+    "real": 0.81675,
+    "integers": 0.8205,
+    "other_answers": 0.0395
+   }
+  },
+  "20": {
+   "eco": {
+    "real": 0.6245,
+    "integers": 0.62325,
+    "other_answers": 0.08675
+   },
+   "fast": {
+    "real": 0.68225,
+    "integers": 0.68725,
+    "other_answers": 0.07725
+   },
+   "balanced": {
+    "real": 0.748,
+    "integers": 0.74975,
+    "other_answers": 0.062
+   },
+   "accurate": {
+    "real": 0.81525,
+    "integers": 0.8195,
+    "other_answers": 0.043
+   }
+  },
+  "24": {
+   "eco": {
+    "real": 0.6195,
+    "integers": 0.61375,
+    "other_answers": 0.0905
+   },
+   "fast": {
+    "real": 0.68425,
+    "integers": 0.68625,
+    "other_answers": 0.07875
+   },
+   "balanced": {
+    "real": 0.73775,
+    "integers": 0.74125,
+    "other_answers": 0.0765
+   },
+   "accurate": {
+    "real": 0.8125,
+    "integers": 0.815,
+    "other_answers": 0.048
+   }
+  }
+ }
+}

@@ -1,0 +1,173 @@
+diff --git a/himbaechel/uarch/xilinx/xilinx.cc b/himbaechel/uarch/xilinx/xilinx.cc
+index 16ae8ab5..9e891879 100644
+--- a/himbaechel/uarch/xilinx/xilinx.cc
++++ b/himbaechel/uarch/xilinx/xilinx.cc
+@@ -18,6 +18,8 @@
+  */
+ 
+ #include <boost/algorithm/string.hpp>
++#include <fstream>
++#include <sstream>
+ #include <queue>
+ 
+ #include "himbaechel_api.h"
+@@ -69,6 +71,12 @@ po::options_description XilinxImpl::getUArchOptions()
+     po::options_description specific("Xilinx specific options");
+     specific.add_options()("fasm", po::value<std::string>(), "fasm bitstream output file");
+     specific.add_options()("xdc", po::value<std::string>(), "name of constraints file");
++    specific.add_options()("macros-from", po::value<int>(),
++                           "place block RAMs and DSP slices only from this column of the tile grid on");
++    specific.add_options()("floorplan", po::value<std::string>(),
++                           "file with lines 'prefix x0 y0 x1 y1 [type ...]': cells whose name starts with the prefix stay inside the rectangle");
++    specific.add_options()("spread", po::value<double>(),
++                           "area of a LUT and of a flip-flop in the static placer, as a multiple of the usual one");
+     return specific;
+ }
+ 
+@@ -297,6 +305,51 @@ void XilinxImpl::prePlace()
+     assign_cell_tags();
+     index_control_sets();
+     cell_tags_set = true;
++    if (ctx->args.options.count("floorplan")) {
++        std::ifstream in(ctx->args.options["floorplan"].as<std::string>());
++        if (!in)
++            log_error("cannot open the floorplan\n");
++        std::string line;
++        pool<IdString> placed; // the first line that matches a cell decides
++        for (int n = 0; std::getline(in, line); n++) {
++            std::istringstream words(line.substr(0, line.find('#')));
++            std::string prefix, type;
++            int x0, y0, x1, y1;
++            if (!(words >> prefix >> x0 >> y0 >> x1 >> y1))
++                continue;
++            pool<std::string> types;
++            while (words >> type)
++                types.insert(type);
++            IdString name = ctx->idf("floorplan%d", n);
++            ctx->createRectangularRegion(name, x0, y0, std::min(x1, ctx->getGridDimX() - 1), std::min(y1, ctx->getGridDimY() - 1));
++            int count = 0;
++            for (auto &cell : ctx->cells) {
++                CellInfo *ci = cell.second.get();
++                // a carry chain or a DSP cascade moves as one piece: its first cell speaks for all
++                const std::string &who = cell.first.str(ctx);
++                if (placed.count(cell.first) || who.compare(0, prefix.size(), prefix) != 0 || ci->isPseudo())
++                    continue;
++                std::string t = ci->type.str(ctx);
++                if (!types.empty() && !std::any_of(types.begin(), types.end(), [&](const std::string &k) { return t.compare(0, k.size(), k) == 0; }))
++                    continue;
++                if (!ci->type.in(id_SLICE_LUTX, id_SLICE_FFX, id_CARRY4, id_SELMUX2_1, id_RAMB18E1_RAMB18E1, id_RAMB36E1_RAMB36E1, id_DSP48E1_DSP48E1))
++                    continue;
++                ctx->constrainCellToRegion(cell.first, name);
++                placed.insert(cell.first);
++                count++;
++            }
++            log_info("floorplan: %d cells of %s in X%dY%d to X%dY%d\n", count, prefix.c_str(), x0, y0, x1, y1);
++        }
++    }
++    if (ctx->args.options.count("macros-from")) {
++        // The columns next to the processor block are for the logic that talks to its ports
++        IdString name = ctx->id("macros");
++        ctx->createRectangularRegion(name, ctx->args.options["macros-from"].as<int>(), 0, ctx->getGridDimX() - 1,
++                                     ctx->getGridDimY() - 1);
++        for (auto &cell : ctx->cells)
++            if (cell.second->type.in(id_RAMB18E1_RAMB18E1, id_RAMB36E1_RAMB36E1, id_DSP48E1_DSP48E1))
++                ctx->constrainCellToRegion(cell.first, name);
++    }
+ }
+ 
+ void XilinxImpl::postPlace()
+@@ -391,7 +444,11 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
+         comb.bel_area[id_DSP48E1_DSP48E1] = StaticRect(1.0f, 3.0f);
+         comb.spacer_rect = StaticRect(1.0f, 3.0f);
+     }
+-    cfg.get_cell_area_override = [this](Context *ctx, const CellInfo *ci) -> std::optional<StaticRect> {
++    // A design that uses a small part of the logic collapses into a small part of the chip, and the wires there run out
++    const float spread = ctx->args.options.count("spread") ? float(ctx->args.options["spread"].as<double>()) : 1.0f;
++    cfg.cell_groups.at(0).cell_area[id_SLICE_LUTX] = StaticRect(1.0f, 0.125f * spread);
++    cfg.cell_groups.at(1).cell_area[id_SLICE_FFX] = StaticRect(1.0f, 0.0875f * spread);
++    cfg.get_cell_area_override = [this, spread](Context *ctx, const CellInfo *ci) -> std::optional<StaticRect> {
+         if (ci->type != id_SLICE_LUTX)
+             return {};
+         auto tags = get_tags(ci);
+@@ -402,17 +459,17 @@ void XilinxImpl::configurePlacerStatic(PlacerStaticCfg &cfg)
+         } else {
+             switch (tags->lut.input_count) { // sliding scale, smaller LUTs pack better
+             case 6:
+-                return {StaticRect(1.0f, 0.125f)};
++                return {StaticRect(1.0f, 0.125f * spread)};
+             case 5:
+-                return {StaticRect(1.0f, 0.125f)};
++                return {StaticRect(1.0f, 0.125f * spread)};
+             case 4:
+-                return {StaticRect(1.0f, 0.1f)};
++                return {StaticRect(1.0f, 0.1f * spread)};
+             case 3:
+-                return {StaticRect(1.0f, 0.08f)};
++                return {StaticRect(1.0f, 0.08f * spread)};
+             case 2:
+-                return {StaticRect(1.0f, 0.06f)};
++                return {StaticRect(1.0f, 0.06f * spread)};
+             case 1:
+-                return {StaticRect(1.0f, 0.04f)};
++                return {StaticRect(1.0f, 0.04f * spread)};
+             default:
+                 NPNR_ASSERT_FALSE("unhandled LUT input count");
+             }
+@@ -804,4 +861,41 @@ struct XilinxArch : HimbaechelArch
+ } xilinxArch;
+ } // namespace
+ 
++// Every signal of these two ports goes through a register in the processor block. The numbers are the largest of both
++// ports in timings/PSS2.sdf of prjxray-db (zynq7): clock to output 1.507 ns (SAXIHP0RDATA), setup 1.038 ns
++// (SAXIHP0RREADY); the smallest clock to output is 0.272 ns (SAXIHP0AWREADY).
++IdString XilinxImpl::get_ps7_clock(const CellInfo *cell, IdString port) const
++{
++    if (cell->type == id_PS7_PS7)
++        for (const char *prefix : {"MAXIGP0", "SAXIHP0"})
++            if (boost::starts_with(port.str(ctx), prefix))
++                return ctx->idf("%sACLK", prefix);
++    return IdString();
++}
++
++TimingPortClass XilinxImpl::getPortTimingClass(const CellInfo *cell, IdString port, int &clockInfoCount) const
++{
++    IdString clock = get_ps7_clock(cell, port);
++    if (clock == IdString())
++        return HimbaechelAPI::getPortTimingClass(cell, port, clockInfoCount);
++    clockInfoCount = (port == clock) ? 0 : 1;
++    if (port == clock)
++        return TMG_CLOCK_INPUT;
++    return cell->ports.at(port).type == PORT_OUT ? TMG_REGISTER_OUTPUT : TMG_REGISTER_INPUT;
++}
++
++TimingClockingInfo XilinxImpl::getPortClockingInfo(const CellInfo *cell, IdString port, int index) const
++{
++    IdString clock = get_ps7_clock(cell, port);
++    if (clock == IdString())
++        return HimbaechelAPI::getPortClockingInfo(cell, port, index);
++    TimingClockingInfo result;
++    result.clock_port = clock;
++    result.edge = RISING_EDGE;
++    result.setup = DelayPair(1038);
++    result.hold = DelayPair(0);
++    result.clockToQ = DelayQuad(272, 1507);
++    return result;
++}
++
+ NEXTPNR_NAMESPACE_END
+diff --git a/himbaechel/uarch/xilinx/xilinx.h b/himbaechel/uarch/xilinx/xilinx.h
+index b2ba8926..b64e440c 100644
+--- a/himbaechel/uarch/xilinx/xilinx.h
++++ b/himbaechel/uarch/xilinx/xilinx.h
+@@ -193,6 +193,11 @@ struct XilinxImpl : HimbaechelAPI
+     delay_t estimateDelay(WireId src, WireId dst) const override;
+     BoundingBox getRouteBoundingBox(WireId src, WireId dst) const override;
+ 
++    // Timing of the AXI ports of the processor block, which the chip database leaves out
++    IdString get_ps7_clock(const CellInfo *cell, IdString port) const;
++    TimingPortClass getPortTimingClass(const CellInfo *cell, IdString port, int &clockInfoCount) const override;
++    TimingClockingInfo getPortClockingInfo(const CellInfo *cell, IdString port, int index) const override;
++
+   private:
+     HimbaechelHelpers h;
+     void assign_cell_tags();

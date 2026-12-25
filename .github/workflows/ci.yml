@@ -1,0 +1,387 @@
+name: verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      train:
+        description: "train a supernet on the runner's CPUs and keep the weights as an artifact"
+        type: choice
+        options: [none, mnist, fashion, cifar10, tinyimagenet]
+        default: none
+      epochs:
+        description: "epochs in floating point"
+        default: "8"
+      quantised:
+        description: "epochs with rounding"
+        default: "3"
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pictures:
+    name: 0 · test pictures of the four datasets
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - id: cache
+        uses: actions/cache@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: actions/setup-python@v6
+        if: steps.cache.outputs.cache-hit != 'true'
+        with:
+          python-version: "3.12"
+      - name: Download, and compare the SHA-256 of the pixels
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          pip install -r requirements.txt
+          python -m camnet.data --test mnist fashion cifar10
+          timeout 900 python -m camnet.data --test tinyimagenet || (git clone -q --depth 1 https://github.com/seshuad/IMagenet /tmp/tiny && python -m camnet.data --test --tiny /tmp/tiny/tiny-imagenet-200 tinyimagenet)
+
+  unit:
+    name: 1 · arithmetic, compiler, small networks on every engine
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator tcl
+      - run: pip install -r requirements.txt ruff
+      - name: Names that do not exist, names that nobody uses
+        run: ruff check .
+      - name: Lint the Verilog
+        run: |
+          lint="verilator --lint-only -Wall -Wno-WIDTHEXPAND -Wno-WIDTHTRUNC -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME -Wno-PINCONNECTEMPTY -Wno-GENUNNAMED"
+          for top in cam_core cam_serial cam_stream; do $lint --top-module $top rtl/*.v; done
+          for net in fashion cifar10; do $lint --top-module cam_stream $(ls rtl/*.v | grep -v cam_stream_net) rtl/nets/$net.v; done
+      - name: Tests
+        run: python -m pytest -q tests
+
+  engines:
+    name: 2 · every word of every layer, random networks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator iverilog
+      - run: pip install -r requirements.txt
+      - name: Multi-mode engine, all tasks and profiles, 8 and 4 bits
+        run: python sim/test_rtl.py
+      - name: One multiplier
+        run: python sim/test_rtl.py --serial
+      - name: One circuit per layer, chains for five networks
+        run: python sim/test_stream.py
+      - name: HLS C++, three designs, with plain integers, with checked widths, with AMD's ap_int
+        run: python sim/test_hls.py
+      - name: The test bench in plain Verilog, real pictures, in two simulators
+        run: |
+          python sim/test_plain.py --simulator verilator
+          python sim/test_plain.py --simulator iverilog --no-gaps --only mnist_serial mnist mnist_stream
+      - name: Is a single wrong bit seen?
+        run: python sim/test_negative.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-engines
+          path: results/*.json
+
+  simple:
+    name: 3 · simple datasets, MNIST and Fashion-MNIST
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: [unit, pictures]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
+      - name: Test pictures
+        run: python -m camnet.data --test mnist fashion
+      - name: Accuracy of the integer networks, 10,000 pictures each
+        run: python experiments/accuracy.py mnist fashion mnist_stream fashion_stream
+      - name: The adaptive mode
+        run: python experiments/cascade.py mnist fashion
+      - name: Trained networks on the Verilog, every word
+        run: python sim/test_rtl.py --trained --images 2 --tasks mnist fashion
+      - name: 500 digits and 500 garments through their chains
+        run: python sim/test_stream.py --trained fashion 500 && python sim/test_stream.py --trained mnist 500
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-simple-datasets
+          path: results/*.json
+
+  medium:
+    name: 4 · medium datasets, CIFAR-10 and Tiny ImageNet
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: simple
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
+      - name: Test pictures
+        run: python -m camnet.data --test cifar10 tinyimagenet
+      - name: Accuracy of the integer networks, 10,000 pictures each
+        run: python experiments/accuracy.py cifar10 cifar10_w4 cifar10_w25_r32 cifar10_stream tinyimagenet
+      - name: The adaptive mode
+        run: python experiments/cascade.py cifar10 tinyimagenet
+      - name: Which section needs its bits?
+        run: python experiments/bits.py cifar10 --pictures 2000
+      - name: Trained networks on the Verilog, every word
+        run: python sim/test_rtl.py --trained --images 2 --tasks cifar10 tinyimagenet
+      - name: 200 photos through their chain
+        run: python sim/test_stream.py --trained cifar10 200
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-medium-datasets
+          path: results/*.json
+
+  processor:
+    name: 5 · the processor-only version, PC and ARM code
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: [unit, pictures]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: ./.github/actions/apt
+        with:
+          install: qemu-user g++-arm-linux-gnueabihf
+      - run: pip install -r requirements.txt
+      - name: Plain loops, compiler and NEON against the reference
+        run: |
+          python -m camnet.data --test mnist
+          python sim/test_ps.py
+
+  board:
+    name: 6 · overlays, the board's programs and the notebooks, simulated
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: simple
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt nbconvert ipykernel
+      - name: The set-up of the board
+        run: python pynq/setup_board.py cifar10 tinyimagenet
+      - name: Driver, DMA and three accelerators, fast and slow memory
+        run: python sim/test_overlay.py
+      - name: The command line of the board
+        run: python pynq/run.py mnist fashion cifar10 --images 50 --processor --simulate
+      - name: The five notebooks
+        env:
+          SMARTCAM_SIMULATE: "1"
+        run: jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=3000 --output-dir build/notebooks pynq/notebooks/*.ipynb
+      - uses: actions/upload-artifact@v6
+        with:
+          name: board-simulated
+          path: |
+            results/overlay.json
+            build/notebooks/*.ipynb
+
+  bitstream:
+    name: 7 · the gates in ${{ matrix.file }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: simple
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [smartcam, smartcam_serial, smartcam_stream, smartcam_stream_fashion]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: actions/checkout@v5
+        with:
+          repository: openXC7/prjxray-db
+          ref: 8d6875ce04dbc9917aae791811e2fa4a72217ab4
+          path: prjxray-db
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
+      - name: Take the file apart and build it again
+        run: python overlay/bitstream.py same overlay/${{ matrix.file }}.bit --database prjxray-db
+      - name: Bits to gates, and the board's driver on the gates
+        run: |
+          python -m camnet.data --test mnist fashion cifar10
+          python sim/test_bitstream.py overlay/${{ matrix.file }}.bit --database prjxray-db
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bitstream-${{ matrix.file }}
+          path: |
+            overlay/${{ matrix.file }}.bit
+            overlay/${{ matrix.file }}.hwh
+            results/bitstream.json
+
+  synthesis:
+    name: 8 · Yosys synthesis for the Zynq-7020
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        with:
+          install: yosys
+      - run: pip install numpy
+      - name: Every block and the three accelerators
+        run: python syn/synth.py
+      - uses: actions/upload-artifact@v6
+        with:
+          name: synthesis
+          path: results/synthesis.json
+
+  figures:
+    name: 9 · design space, tables and figures
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: [simple, medium]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/cache/restore@v5
+        with:
+          path: data
+          key: test-pictures-1
+      - uses: ./.github/actions/apt
+        with:
+          install: fonts-liberation
+      - run: pip install -r requirements.txt
+      - name: Engines of other sizes, from the clock model
+        run: python experiments/design_space.py
+      - name: Draw everything from the results
+        run: |
+          python -m camnet.data --test mnist fashion cifar10 tinyimagenet
+          for f in front diagrams_system diagrams_ps diagrams_pl diagrams_flow diagrams_chip diagrams_hls results datasets tests synthetic own; do python figures/scripts/$f.py; done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: figures
+          path: |
+            figures/*/*.png
+            figures/*/*.jpg
+
+  harder:
+    name: 10 · accidents, networks drawn by lot, changed circuits
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: ./.github/actions/apt
+        with:
+          install: verilator
+      - run: pip install -r requirements.txt
+      - name: Damaged words, a memory that sleeps, resets at any time, on three accelerators
+        run: python sim/test_faults.py
+      - name: 400 networks that nobody has designed, every word and every clock
+        run: python sim/test_shapes.py
+      - name: Twelve small changes of the Verilog that the tests have to notice
+        run: python sim/test_mutants.py --check 12 --seed ${{ github.run_number }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: results-harder
+          path: |
+            results/faults.json
+            results/rtl_shapes.json
+
+  container:
+    name: 11 · the container with fixed versions
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    needs: unit
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build it
+        run: docker build -t smartcam .
+      - name: 200 digits through every implementation
+        run: docker run --rm smartcam mnist --pictures 200 --serial 20
+
+  train:
+    name: training on the runner
+    if: github.event_name == 'workflow_dispatch' && inputs.train != 'none'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install PyTorch and the Python packages
+        run: |
+          pip install -r requirements.txt
+          pip install torch==2.9.1 --index-url https://download.pytorch.org/whl/cpu
+      - name: Supernet in floating point, then with rounding
+        run: python train/train.py ${{ inputs.train }} --epochs ${{ inputs.epochs }} --quantised ${{ inputs.quantised }} --threads $(nproc) --tag actions
+      - name: Integers and their accuracy
+        run: |
+          python train/export.py build/train/${{ inputs.train }}_actions.pt
+          python experiments/accuracy.py ${{ inputs.train }}_actions
+      - uses: actions/upload-artifact@v6
+        with:
+          name: trained-${{ inputs.train }}
+          path: |
+            weights/${{ inputs.train }}_actions.npz
+            results/*_actions.json

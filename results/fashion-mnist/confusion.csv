@@ -1,0 +1,61 @@
+mode,label,T-shirt,trousers,pullover,dress,coat,sandal,shirt,sneaker,bag,ankle boot
+eco,T-shirt,825,1,27,52,4,1,75,0,15,0
+eco,trousers,1,962,1,25,6,0,2,0,3,0
+eco,pullover,10,2,832,8,95,0,49,0,4,0
+eco,dress,23,9,15,884,33,0,35,0,1,0
+eco,coat,2,1,72,36,812,0,75,0,2,0
+eco,sandal,0,0,0,0,0,907,1,65,2,25
+eco,shirt,167,6,81,35,122,0,568,0,21,0
+eco,sneaker,0,0,0,0,0,19,0,954,0,27
+eco,bag,0,2,7,3,2,4,6,3,971,2
+eco,ankle boot,0,0,0,2,0,7,0,48,1,942
+fast,T-shirt,842,3,24,30,6,2,80,0,13,0
+fast,trousers,1,972,0,18,3,0,5,0,1,0
+fast,pullover,11,2,860,13,55,0,57,0,2,0
+fast,dress,15,8,13,905,29,0,29,0,1,0
+fast,coat,1,0,90,31,812,0,64,0,2,0
+fast,sandal,0,0,0,1,0,936,0,50,1,12
+fast,shirt,136,5,72,34,92,0,647,0,14,0
+fast,sneaker,0,0,0,0,0,14,0,962,0,24
+fast,bag,0,1,7,3,1,4,6,2,973,3
+fast,ankle boot,0,0,0,2,0,3,0,44,1,950
+balanced,T-shirt,842,1,23,21,4,2,97,0,9,1
+balanced,trousers,2,973,0,12,7,0,3,0,3,0
+balanced,pullover,8,1,855,7,65,0,62,0,2,0
+balanced,dress,13,6,12,878,37,1,53,0,0,0
+balanced,coat,1,2,38,26,863,1,67,0,2,0
+balanced,sandal,0,0,0,0,0,938,0,55,0,7
+balanced,shirt,106,1,51,24,95,1,711,0,11,0
+balanced,sneaker,0,0,0,0,0,12,0,974,0,14
+balanced,bag,4,2,0,0,5,5,6,1,974,3
+balanced,ankle boot,0,0,0,2,0,3,0,50,1,944
+accurate,T-shirt,884,2,10,14,4,1,79,0,5,1
+accurate,trousers,0,979,0,13,4,0,1,0,3,0
+accurate,pullover,16,1,895,8,31,0,49,0,0,0
+accurate,dress,5,2,8,922,26,0,36,0,1,0
+accurate,coat,1,1,24,19,898,0,56,0,1,0
+accurate,sandal,0,0,0,0,0,976,0,19,0,5
+accurate,shirt,96,0,35,20,75,0,770,0,4,0
+accurate,sneaker,0,0,0,0,0,8,0,976,0,16
+accurate,bag,2,0,2,3,3,2,2,0,984,2
+accurate,ankle boot,0,0,0,0,0,5,0,38,1,956
+auto,T-shirt,886,2,10,13,4,1,77,0,6,1
+auto,trousers,0,977,0,15,4,0,1,0,3,0
+auto,pullover,16,0,891,9,35,0,49,0,0,0
+auto,dress,4,2,8,924,26,0,35,0,1,0
+auto,coat,1,1,32,21,887,0,57,0,1,0
+auto,sandal,0,0,0,0,0,974,0,20,0,6
+auto,shirt,98,0,38,21,71,0,767,0,5,0
+auto,sneaker,0,0,0,0,0,7,0,977,0,16
+auto,bag,2,0,2,3,3,2,2,0,984,2
+auto,ankle boot,0,0,0,0,0,5,0,38,1,956
+stream,T-shirt,837,0,24,39,10,2,80,0,8,0
+stream,trousers,3,973,0,15,5,0,2,0,2,0
+stream,pullover,9,2,881,10,54,0,44,0,0,0
+stream,dress,9,4,14,900,32,0,40,0,1,0
+stream,coat,0,1,65,39,811,0,82,0,2,0
+stream,sandal,0,0,0,0,0,954,0,36,0,10
+stream,shirt,145,5,65,34,94,0,640,0,17,0
+stream,sneaker,0,0,0,0,0,12,0,960,0,28
+stream,bag,0,1,5,4,5,4,9,6,964,2
+stream,ankle boot,1,0,0,1,0,6,0,35,2,955

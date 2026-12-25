@@ -1,0 +1,1106 @@
+{
+ "data": "synthetic",
+ "rows": [
+  {
+   "test": "counting",
+   "version": "NumPy",
+   "what": "0 ... 9 pixels, 8 profiles",
+   "pictures": 248,
+   "numbers": 2480,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, plain",
+   "what": "0 ... 9 pixels, 8 profiles",
+   "pictures": 248,
+   "numbers": 2480,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, by the compiler",
+   "what": "0 ... 9 pixels, 8 profiles",
+   "pictures": 248,
+   "numbers": 2480,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, vectors by hand",
+   "what": "0 ... 9 pixels, 8 profiles",
+   "pictures": 248,
+   "numbers": 2480,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "HLS C++",
+   "what": "0 ... 9 pixels, 8 profiles",
+   "pictures": 86,
+   "numbers": 860,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "Verilog, multi-mode",
+   "what": "0 ... 9 pixels, 8 profiles",
+   "pictures": 86,
+   "numbers": 860,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "Verilog, one multiplier",
+   "what": "0 ... 9 pixels, 3 profiles",
+   "pictures": 28,
+   "numbers": 280,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "NumPy",
+   "what": "0 ... 9 red pixels, 12 profiles",
+   "pictures": 432,
+   "numbers": 4320,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, plain",
+   "what": "0 ... 9 red pixels, 11 profiles",
+   "pictures": 396,
+   "numbers": 3960,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, by the compiler",
+   "what": "0 ... 9 red pixels, 12 profiles",
+   "pictures": 432,
+   "numbers": 4320,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, vectors by hand",
+   "what": "0 ... 9 red pixels, 12 profiles",
+   "pictures": 432,
+   "numbers": 4320,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "HLS C++",
+   "what": "0 ... 9 red pixels, 11 profiles",
+   "pictures": 133,
+   "numbers": 1330,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "Verilog, multi-mode",
+   "what": "0 ... 9 red pixels, 12 profiles",
+   "pictures": 144,
+   "numbers": 1440,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "NumPy",
+   "what": "0 ... 199 red pixels, 12 profiles",
+   "pictures": 210,
+   "numbers": 42000,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, plain",
+   "what": "0 ... 199 red pixels, 11 profiles",
+   "pictures": 2304,
+   "numbers": 460800,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, by the compiler",
+   "what": "0 ... 199 red pixels, 12 profiles",
+   "pictures": 2504,
+   "numbers": 500800,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "C++, vectors by hand",
+   "what": "0 ... 199 red pixels, 12 profiles",
+   "pictures": 2712,
+   "numbers": 542400,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "HLS C++",
+   "what": "0 ... 199 red pixels, 11 profiles",
+   "pictures": 81,
+   "numbers": 16200,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "Verilog, multi-mode",
+   "what": "0 ... 199 red pixels, 12 profiles",
+   "pictures": 86,
+   "numbers": 17200,
+   "different": 0
+  },
+  {
+   "test": "counting",
+   "version": "Verilog, one circuit per layer",
+   "what": "0 ... 9 pixels, a circuit made for it",
+   "pictures": 10,
+   "numbers": 100,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "NumPy",
+   "what": "direction of a line, 8 profiles",
+   "pictures": 2880,
+   "numbers": 2880,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "C++, plain",
+   "what": "direction of a line, 8 profiles",
+   "pictures": 2880,
+   "numbers": 2880,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "C++, by the compiler",
+   "what": "direction of a line, 8 profiles",
+   "pictures": 2880,
+   "numbers": 2880,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "C++, vectors by hand",
+   "what": "direction of a line, 8 profiles",
+   "pictures": 2880,
+   "numbers": 2880,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "HLS C++",
+   "what": "direction of a line, 8 profiles",
+   "pictures": 224,
+   "numbers": 224,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "Verilog, multi-mode",
+   "what": "direction of a line, 8 profiles",
+   "pictures": 224,
+   "numbers": 224,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "Verilog, one multiplier",
+   "what": "direction of a line, 3 profiles",
+   "pictures": 80,
+   "numbers": 80,
+   "different": 0
+  },
+  {
+   "test": "lines",
+   "version": "NumPy",
+   "what": "the same with four bits",
+   "pictures": 24,
+   "numbers": 24,
+   "different": 0
+  },
+  {
+   "test": "moving",
+   "version": "NumPy",
+   "what": "bytes that only move, 24 architectures",
+   "pictures": 46,
+   "numbers": 1834672,
+   "different": 0
+  },
+  {
+   "test": "moving",
+   "version": "C++, plain",
+   "what": "bytes that only move, 24 architectures",
+   "pictures": 46,
+   "numbers": 736,
+   "different": 0
+  },
+  {
+   "test": "moving",
+   "version": "C++, by the compiler",
+   "what": "bytes that only move, 24 architectures",
+   "pictures": 46,
+   "numbers": 736,
+   "different": 0
+  },
+  {
+   "test": "moving",
+   "version": "C++, vectors by hand",
+   "what": "bytes that only move, 24 architectures",
+   "pictures": 46,
+   "numbers": 736,
+   "different": 0
+  },
+  {
+   "test": "moving",
+   "version": "HLS C++",
+   "what": "bytes that only move, 24 architectures",
+   "pictures": 46,
+   "numbers": 1834672,
+   "different": 0
+  },
+  {
+   "test": "moving",
+   "version": "Verilog, multi-mode",
+   "what": "bytes that only move, 24 architectures",
+   "pictures": 46,
+   "numbers": 1834672,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, plain",
+   "what": "mnist, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, by the compiler",
+   "what": "mnist, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, vectors by hand",
+   "what": "mnist, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "HLS C++",
+   "what": "mnist, 8 profiles",
+   "pictures": 56,
+   "numbers": 560,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, multi-mode",
+   "what": "mnist, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, one multiplier",
+   "what": "mnist, 3 profiles",
+   "pictures": 63,
+   "numbers": 630,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "by the book",
+   "what": "mnist, 7 profiles",
+   "pictures": 37,
+   "numbers": 370,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, plain",
+   "what": "fashion, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, by the compiler",
+   "what": "fashion, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, vectors by hand",
+   "what": "fashion, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "HLS C++",
+   "what": "fashion, 8 profiles",
+   "pictures": 56,
+   "numbers": 560,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, multi-mode",
+   "what": "fashion, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, one multiplier",
+   "what": "fashion, 3 profiles",
+   "pictures": 63,
+   "numbers": 630,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "by the book",
+   "what": "fashion, 7 profiles",
+   "pictures": 37,
+   "numbers": 370,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, plain",
+   "what": "cifar10, 11 profiles",
+   "pictures": 286,
+   "numbers": 2860,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, by the compiler",
+   "what": "cifar10, 12 profiles",
+   "pictures": 312,
+   "numbers": 3120,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, vectors by hand",
+   "what": "cifar10, 12 profiles",
+   "pictures": 312,
+   "numbers": 3120,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "HLS C++",
+   "what": "cifar10, 9 profiles",
+   "pictures": 78,
+   "numbers": 780,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, multi-mode",
+   "what": "cifar10, 12 profiles",
+   "pictures": 104,
+   "numbers": 1040,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "by the book",
+   "what": "cifar10, 4 profiles",
+   "pictures": 26,
+   "numbers": 260,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, plain",
+   "what": "tinyimagenet, 11 profiles",
+   "pictures": 286,
+   "numbers": 57200,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, by the compiler",
+   "what": "tinyimagenet, 12 profiles",
+   "pictures": 312,
+   "numbers": 62400,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, vectors by hand",
+   "what": "tinyimagenet, 12 profiles",
+   "pictures": 312,
+   "numbers": 62400,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "HLS C++",
+   "what": "tinyimagenet, 8 profiles",
+   "pictures": 70,
+   "numbers": 14000,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, multi-mode",
+   "what": "tinyimagenet, 12 profiles",
+   "pictures": 104,
+   "numbers": 20800,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "by the book",
+   "what": "tinyimagenet, 4 profiles",
+   "pictures": 26,
+   "numbers": 5200,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, plain",
+   "what": "shapes, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, by the compiler",
+   "what": "shapes, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "C++, vectors by hand",
+   "what": "shapes, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "HLS C++",
+   "what": "shapes, 8 profiles",
+   "pictures": 56,
+   "numbers": 560,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, multi-mode",
+   "what": "shapes, 8 profiles",
+   "pictures": 168,
+   "numbers": 1680,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, one multiplier",
+   "what": "shapes, 3 profiles",
+   "pictures": 63,
+   "numbers": 630,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "by the book",
+   "what": "shapes, 7 profiles",
+   "pictures": 37,
+   "numbers": 370,
+   "different": 0
+  },
+  {
+   "test": "extremes",
+   "version": "Verilog, one circuit per layer",
+   "what": "mnist_stream, 1 profile",
+   "pictures": 21,
+   "numbers": 210,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "C++, vectors by hand",
+   "what": "mnist, 8 profiles",
+   "pictures": 48,
+   "numbers": 480,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "HLS C++",
+   "what": "mnist, 8 profiles",
+   "pictures": 48,
+   "numbers": 480,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, multi-mode",
+   "what": "mnist, 8 profiles",
+   "pictures": 16,
+   "numbers": 160,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, one multiplier",
+   "what": "mnist, 3 profiles",
+   "pictures": 6,
+   "numbers": 60,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "C++, vectors by hand",
+   "what": "fashion, 8 profiles",
+   "pictures": 48,
+   "numbers": 480,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "HLS C++",
+   "what": "fashion, 8 profiles",
+   "pictures": 48,
+   "numbers": 480,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, multi-mode",
+   "what": "fashion, 8 profiles",
+   "pictures": 16,
+   "numbers": 160,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, one multiplier",
+   "what": "fashion, 3 profiles",
+   "pictures": 6,
+   "numbers": 60,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "C++, vectors by hand",
+   "what": "cifar10, 12 profiles",
+   "pictures": 108,
+   "numbers": 1080,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "HLS C++",
+   "what": "cifar10, 9 profiles",
+   "pictures": 81,
+   "numbers": 810,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, multi-mode",
+   "what": "cifar10, 12 profiles",
+   "pictures": 36,
+   "numbers": 360,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "C++, vectors by hand",
+   "what": "tinyimagenet, 12 profiles",
+   "pictures": 108,
+   "numbers": 21600,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "HLS C++",
+   "what": "tinyimagenet, 8 profiles",
+   "pictures": 72,
+   "numbers": 14400,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, multi-mode",
+   "what": "tinyimagenet, 12 profiles",
+   "pictures": 36,
+   "numbers": 7200,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "C++, vectors by hand",
+   "what": "shapes, 8 profiles",
+   "pictures": 48,
+   "numbers": 480,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "HLS C++",
+   "what": "shapes, 8 profiles",
+   "pictures": 48,
+   "numbers": 480,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, multi-mode",
+   "what": "shapes, 8 profiles",
+   "pictures": 16,
+   "numbers": 160,
+   "different": 0
+  },
+  {
+   "test": "shuffled",
+   "version": "Verilog, one multiplier",
+   "what": "shapes, 3 profiles",
+   "pictures": 6,
+   "numbers": 60,
+   "different": 0
+  },
+  {
+   "test": "driver",
+   "version": "Verilog, overlay and driver",
+   "what": "dots and lines, 4 modes",
+   "pictures": 136,
+   "numbers": 896,
+   "different": 0
+  },
+  {
+   "test": "planted",
+   "version": "NumPy",
+   "what": "errors in the reference, 10 of 10 found",
+   "pictures": 550,
+   "numbers": 10,
+   "different": 0
+  }
+ ],
+ "planted": {
+  "accuracy": 0.61275,
+  "pictures": 4000,
+  "rows": [
+   {
+    "error": "kernels mirrored, left and right",
+    "found": {
+     "counting": 280,
+     "lines": 6,
+     "moving": 26384,
+     "by the book": 10
+    },
+    "accuracy": 0.4175
+   },
+   {
+    "error": "kernels turned, rows and columns",
+    "found": {
+     "counting": 0,
+     "lines": 6,
+     "moving": 28418,
+     "by the book": 10
+    },
+    "accuracy": 0.61375
+   },
+   {
+    "error": "steps of two start one pixel late",
+    "found": {
+     "counting": 290,
+     "lines": 0,
+     "moving": 18064,
+     "by the book": 10
+    },
+    "accuracy": 0.2835
+   },
+   {
+    "error": "the rim is repeated outside, no zeros",
+    "found": {
+     "counting": 0,
+     "lines": 0,
+     "moving": 3593,
+     "by the book": 10
+    },
+    "accuracy": 0.24475
+   },
+   {
+    "error": "results cut off, not rounded",
+    "found": {
+     "counting": 380,
+     "lines": 9,
+     "moving": 31947,
+     "by the book": 10
+    },
+    "accuracy": 0.61325
+   },
+   {
+    "error": "largest result 254",
+    "found": {
+     "counting": 0,
+     "lines": 0,
+     "moving": 60,
+     "by the book": 10
+    },
+    "accuracy": 0.61325
+   },
+   {
+    "error": "negative results become 1",
+    "found": {
+     "counting": 380,
+     "lines": 0,
+     "moving": 3929,
+     "by the book": 10
+    },
+    "accuracy": 0.60325
+   },
+   {
+    "error": "multipliers lose their last bit",
+    "found": {
+     "counting": 0,
+     "lines": 0,
+     "moving": 0,
+     "by the book": 10
+    },
+    "accuracy": 0.6115
+   },
+   {
+    "error": "constants of the neighbouring channel",
+    "found": {
+     "counting": 390,
+     "lines": 11,
+     "moving": 32845,
+     "by the book": 10
+    },
+    "accuracy": 0.104
+   },
+   {
+    "error": "red and blue exchanged",
+    "found": {
+     "counting": 100,
+     "lines": 0,
+     "moving": 0,
+     "by the book": 0
+    },
+    "accuracy": 0.61275
+   }
+  ],
+  "weights": {
+   "tried": 3160,
+   "noticed": 3160
+  }
+ },
+ "clocks": {
+  "mnist w100_r32, Verilog, multi-mode": [
+   69,
+   14584,
+   14584
+  ],
+  "mnist w75_r32, Verilog, multi-mode": [
+   67,
+   10562,
+   10562
+  ],
+  "mnist w50_r32, Verilog, multi-mode": [
+   68,
+   6872,
+   6872
+  ],
+  "mnist w25_r32, Verilog, multi-mode": [
+   67,
+   5038,
+   5038
+  ],
+  "mnist w100_r16, Verilog, multi-mode": [
+   61,
+   4168,
+   4168
+  ],
+  "mnist w75_r16, Verilog, multi-mode": [
+   59,
+   3146,
+   3146
+  ],
+  "mnist w50_r16, Verilog, multi-mode": [
+   60,
+   2204,
+   2204
+  ],
+  "mnist w25_r16, Verilog, multi-mode": [
+   59,
+   1678,
+   1678
+  ],
+  "mnist w25_r32, Verilog, one multiplier": [
+   67,
+   444913,
+   444913
+  ],
+  "mnist w50_r16, Verilog, one multiplier": [
+   58,
+   248113,
+   248113
+  ],
+  "mnist w25_r16, Verilog, one multiplier": [
+   58,
+   111409,
+   111409
+  ],
+  "cifar10 w100_r32, Verilog, multi-mode": [
+   28,
+   81449,
+   81449
+  ],
+  "cifar10 w75_r32, Verilog, multi-mode": [
+   27,
+   49045,
+   49045
+  ],
+  "cifar10 w50_r32, Verilog, multi-mode": [
+   26,
+   27417,
+   27417
+  ],
+  "cifar10 w25_r32, Verilog, multi-mode": [
+   26,
+   14009,
+   14009
+  ],
+  "cifar10 w100_r24, Verilog, multi-mode": [
+   28,
+   46384,
+   46384
+  ],
+  "cifar10 w75_r24, Verilog, multi-mode": [
+   26,
+   28132,
+   28132
+  ],
+  "cifar10 w50_r24, Verilog, multi-mode": [
+   27,
+   15873,
+   15873
+  ],
+  "cifar10 w25_r24, Verilog, multi-mode": [
+   26,
+   8265,
+   8265
+  ],
+  "cifar10 w100_r16, Verilog, multi-mode": [
+   27,
+   21317,
+   21317
+  ],
+  "cifar10 w75_r16, Verilog, multi-mode": [
+   27,
+   13153,
+   13153
+  ],
+  "cifar10 w50_r16, Verilog, multi-mode": [
+   27,
+   7593,
+   7593
+  ],
+  "cifar10 w25_r16, Verilog, multi-mode": [
+   25,
+   4169,
+   4169
+  ],
+  "tinyimagenet w100_r64, Verilog, multi-mode": [
+   20,
+   102569,
+   102569
+  ],
+  "tinyimagenet w75_r64, Verilog, multi-mode": [
+   20,
+   66997,
+   66997
+  ],
+  "tinyimagenet w50_r64, Verilog, multi-mode": [
+   19,
+   40941,
+   40941
+  ],
+  "tinyimagenet w25_r64, Verilog, multi-mode": [
+   20,
+   24365,
+   24365
+  ],
+  "tinyimagenet w100_r48, Verilog, multi-mode": [
+   20,
+   58924,
+   58924
+  ],
+  "tinyimagenet w75_r48, Verilog, multi-mode": [
+   19,
+   38848,
+   38848
+  ],
+  "tinyimagenet w50_r48, Verilog, multi-mode": [
+   20,
+   24093,
+   24093
+  ],
+  "tinyimagenet w25_r48, Verilog, multi-mode": [
+   20,
+   14661,
+   14661
+  ],
+  "tinyimagenet w100_r32, Verilog, multi-mode": [
+   26,
+   27749,
+   27749
+  ],
+  "tinyimagenet w75_r32, Verilog, multi-mode": [
+   27,
+   18721,
+   18721
+  ],
+  "tinyimagenet w50_r32, Verilog, multi-mode": [
+   26,
+   12045,
+   12045
+  ],
+  "tinyimagenet w25_r32, Verilog, multi-mode": [
+   25,
+   7757,
+   7757
+  ],
+  "fashion w100_r32, Verilog, multi-mode": [
+   25,
+   14584,
+   14584
+  ],
+  "fashion w75_r32, Verilog, multi-mode": [
+   25,
+   10562,
+   10562
+  ],
+  "fashion w50_r32, Verilog, multi-mode": [
+   25,
+   6872,
+   6872
+  ],
+  "fashion w25_r32, Verilog, multi-mode": [
+   25,
+   5038,
+   5038
+  ],
+  "fashion w100_r16, Verilog, multi-mode": [
+   25,
+   4168,
+   4168
+  ],
+  "fashion w75_r16, Verilog, multi-mode": [
+   25,
+   3146,
+   3146
+  ],
+  "fashion w50_r16, Verilog, multi-mode": [
+   25,
+   2204,
+   2204
+  ],
+  "fashion w25_r16, Verilog, multi-mode": [
+   25,
+   1678,
+   1678
+  ],
+  "fashion w25_r32, Verilog, one multiplier": [
+   25,
+   444913,
+   444913
+  ],
+  "fashion w50_r16, Verilog, one multiplier": [
+   25,
+   248113,
+   248113
+  ],
+  "fashion w25_r16, Verilog, one multiplier": [
+   25,
+   111409,
+   111409
+  ],
+  "shapes w100_r32, Verilog, multi-mode": [
+   25,
+   14584,
+   14584
+  ],
+  "shapes w75_r32, Verilog, multi-mode": [
+   25,
+   10562,
+   10562
+  ],
+  "shapes w50_r32, Verilog, multi-mode": [
+   25,
+   6872,
+   6872
+  ],
+  "shapes w25_r32, Verilog, multi-mode": [
+   25,
+   5038,
+   5038
+  ],
+  "shapes w100_r16, Verilog, multi-mode": [
+   25,
+   4168,
+   4168
+  ],
+  "shapes w75_r16, Verilog, multi-mode": [
+   25,
+   3146,
+   3146
+  ],
+  "shapes w50_r16, Verilog, multi-mode": [
+   25,
+   2204,
+   2204
+  ],
+  "shapes w25_r16, Verilog, multi-mode": [
+   25,
+   1678,
+   1678
+  ],
+  "shapes w25_r32, Verilog, one multiplier": [
+   25,
+   444913,
+   444913
+  ],
+  "shapes w50_r16, Verilog, one multiplier": [
+   25,
+   248113,
+   248113
+  ],
+  "shapes w25_r16, Verilog, one multiplier": [
+   25,
+   111409,
+   111409
+  ]
+ }
+}

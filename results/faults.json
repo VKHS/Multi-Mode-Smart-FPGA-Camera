@@ -1,0 +1,248 @@
+{
+ "multi": {
+  "kind": "multi-mode engine",
+  "rows": [
+   {
+    "accident": "a word of the picture or of the commands arrives damaged",
+    "cases": 124,
+    "repeated": 124,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a word of the tables arrives damaged",
+    "cases": 60,
+    "repeated": 60,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "the memory refuses the answer",
+    "cases": 10,
+    "repeated": 10,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "the memory sleeps for longer than the driver waits",
+    "cases": 9,
+    "repeated": 6,
+    "silent": 0,
+    "refused": 6,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset in the middle of a transfer",
+    "cases": 400,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset while the tables are being loaded",
+    "cases": 100,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an answer that nobody fetches, then a reset",
+    "cases": 40,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "random words in place of commands",
+    "cases": 200,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an address without memory",
+    "cases": 2,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   }
+  ],
+  "forgotten_copies_noticed": {
+   "flush": true,
+   "invalidate": true
+  },
+  "protocol_errors": 0
+ },
+ "serial": {
+  "kind": "one multiplier",
+  "rows": [
+   {
+    "accident": "a word of the picture or of the commands arrives damaged",
+    "cases": 62,
+    "repeated": 62,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a word of the tables arrives damaged",
+    "cases": 60,
+    "repeated": 60,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "the memory refuses the answer",
+    "cases": 10,
+    "repeated": 10,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "the memory sleeps for longer than the driver waits",
+    "cases": 9,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset in the middle of a transfer",
+    "cases": 20,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset while the tables are being loaded",
+    "cases": 100,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an answer that nobody fetches, then a reset",
+    "cases": 5,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "random words in place of commands",
+    "cases": 10,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an address without memory",
+    "cases": 2,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   }
+  ],
+  "forgotten_copies_noticed": {
+   "flush": true,
+   "invalidate": true
+  },
+  "protocol_errors": 0
+ },
+ "stream": {
+  "kind": "one circuit per layer",
+  "rows": [
+   {
+    "accident": "a word of the picture or of the commands arrives damaged",
+    "cases": 158,
+    "repeated": 158,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a word of the tables arrives damaged",
+    "cases": 60,
+    "repeated": 60,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "the memory refuses the answer",
+    "cases": 10,
+    "repeated": 10,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "the memory sleeps for longer than the driver waits",
+    "cases": 9,
+    "repeated": 6,
+    "silent": 0,
+    "refused": 6,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset in the middle of a transfer",
+    "cases": 400,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "a reset while the tables are being loaded",
+    "cases": 100,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an answer that nobody fetches, then a reset",
+    "cases": 40,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "random words in place of commands",
+    "cases": 200,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   },
+   {
+    "accident": "an address without memory",
+    "cases": 2,
+    "repeated": 0,
+    "silent": 0,
+    "refused": 0,
+    "next_wrong": 0
+   }
+  ],
+  "forgotten_copies_noticed": {
+   "flush": true,
+   "invalidate": true
+  },
+  "protocol_errors": 0
+ }
+}

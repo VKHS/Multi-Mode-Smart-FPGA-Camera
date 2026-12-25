@@ -1,0 +1,13 @@
+name: numbers of cifar-10
+on:
+  push:
+    branches: [numbers-rtl]
+permissions:
+  contents: read
+jobs:
+  all:
+    name: cifar-10
+    uses: ./.github/workflows/dataset.yml
+    with:
+      dataset: cifar-10
+      serial: "10000"

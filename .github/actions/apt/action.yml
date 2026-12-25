@@ -1,0 +1,21 @@
+name: packages of Ubuntu
+description: apt-get that does not wait for ever when a mirror stands still
+inputs:
+  install:
+    description: names of the packages
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        PACKAGES: ${{ inputs.install }}
+        OPTIONS: -o Acquire::Retries=3 -o Acquire::http::Timeout=20 -o DPkg::Lock::Timeout=60
+      run: |
+        for attempt in 1 2 3; do
+          sudo timeout 120 apt-get $OPTIONS update && sudo timeout 240 apt-get $OPTIONS install -y $PACKAGES && exit 0
+          echo "::warning::apt-get has failed or taken too long, attempt $attempt of 3"
+          sudo dpkg --configure -a || true                                  # it may have been stopped in the middle
+          sudo sed -i '/azure/d' /etc/apt/apt-mirrors.txt || true           # the next attempt goes past the runner's own mirror
+        done
+        exit 1

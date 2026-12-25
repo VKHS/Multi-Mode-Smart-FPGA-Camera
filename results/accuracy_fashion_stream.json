@@ -1,0 +1,24 @@
+{
+ "data": "real",
+ "task": "fashion",
+ "bits": [
+  4,
+  4,
+  4,
+  4,
+  4,
+  4
+ ],
+ "profiles": {
+  "w25_r32": {
+   "top1": 0.8875,
+   "top5": 0.9961,
+   "confidence": 0.8063661448101704,
+   "macs": 397312,
+   "weights": 3160
+  }
+ },
+ "in_training": {
+  "w25_r32": 0.8863
+ }
+}
