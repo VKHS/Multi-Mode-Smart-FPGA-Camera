@@ -14,7 +14,7 @@
 #
 # Three options come from the patch. "floorplan" assigns regions of the chip to parts of the design; "spread" makes the placer leave more
 # room between the cells, because the wires of this chip run out before its logic does; "anneal" lets the last step of the placement begin
-# with longer and warmer moves (tiles:temperature), which shortens the wires of a chain by a quarter.
+# with longer and warmer moves (tiles:temperature), which shortens the wires of the largest chain by 38 %.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 design=${1:?which design: multi, serial, stream, stream_fashion or stream_cifar10}; freq=${2:-}; seed=${3:-1}
